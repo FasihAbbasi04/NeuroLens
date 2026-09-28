@@ -1,0 +1,35 @@
+feature,mean_abs_shap,biomarker,task
+sp_velocity_peaks_per_s,0.7302959779207099,Movement rhythm,spiral
+wv_line_residual_rms_mm,0.6882724947478929,Tremor,wave
+sp_speed_cv,0.6648360697028761,Movement consistency,spiral
+wv_mean_jerk,0.5771310645380604,Tremor / jerkiness,wave
+wv_speed_cv,0.5096414931819918,Movement consistency,wave
+sp_mean_jerk,0.4997955004394594,Tremor / jerkiness,spiral
+sp_spiral_turns,0.46232711118206155,Spiral accuracy,spiral
+wv_norm_jerk,0.39218226193884365,Tremor / jerkiness,wave
+wv_velocity_peaks_per_s,0.37609796948996926,Movement rhythm,wave
+wv_mean_speed,0.37054175984992815,Slowness of movement,wave
+wv_mean_acc,0.36293404326749207,Movement smoothness,wave
+wv_height_mm,0.3515951671354891,Drawing size,wave
+sp_mean_speed,0.3371710973492778,Slowness of movement,spiral
+wv_total_time,0.33301841479723937,Slowness of movement,wave
+sp_path_length_mm,0.29109247693595797,Drawing size,spiral
+sp_mean_acc,0.29097649957197114,Movement smoothness,spiral
+sp_spiral_rmse_rel,0.2786042614682927,Spiral accuracy,spiral
+sp_norm_jerk,0.2680609808107571,Tremor / jerkiness,spiral
+sp_pause_rate,0.25691931019252073,Freezing,spiral
+sp_total_time,0.22138255173042115,Slowness of movement,spiral
+wv_n_strokes,0.21346349748615023,Hesitation,wave
+wv_tremor_band_power,0.21232511240324925,Tremor,wave
+wv_path_length_mm,0.17765218945410122,Drawing size,wave
+sp_n_strokes,0.15387603832239846,Hesitation,spiral
+sp_height_mm,0.1429762059023163,Drawing size,spiral
+sp_growth_ratio_late_early,0.13772889151869372,Small handwriting (micrographia),spiral
+sp_quadrant_asymmetry,0.08911171275863364,One-sided impairment,spiral
+sp_tremor_band_power,0.06409242736290233,Tremor,spiral
+wv_width_mm,0.06324119525736151,Drawing size,wave
+wv_pause_rate,0.05454347485604349,Freezing,wave
+sp_width_mm,0.030113323453167522,Drawing size,spiral
+wv_lift_time_share,0.024114078876791303,Hesitation,wave
+sp_lift_time_share,0.021049065159408922,Hesitation,spiral
+sp_spiral_growth_mm_per_turn,0.008362045893367951,Small handwriting (micrographia),spiral

@@ -1,0 +1,104 @@
+{
+  "patient": {
+    "subject": "phw_001",
+    "disease": "PD",
+    "model": "pd_spiral",
+    "algorithm": "LogReg",
+    "probability": 0.708,
+    "threshold": 0.475,
+    "level": "Elevated",
+    "top_biomarkers": [
+      {
+        "feature": "sp_mean_jerk",
+        "biomarker": "Tremor / jerkiness",
+        "measure": "average jerk (sudden changes in acceleration)",
+        "task": "spiral",
+        "unit": "mm/s\u00b3",
+        "summary": "Tremor / jerkiness: average jerk (sudden changes in acceleration) in the spiral task is higher than 90% of healthy people, which raises the risk estimate.",
+        "value": 43637.2353,
+        "healthy_percentile": 100,
+        "band": "high",
+        "shap": 2.2371,
+        "effect": "raises risk"
+      },
+      {
+        "feature": "sp_mean_speed",
+        "biomarker": "Slowness of movement",
+        "measure": "average drawing speed",
+        "task": "spiral",
+        "unit": "mm/s",
+        "summary": "Slowness of movement: average drawing speed in the spiral task is higher than 90% of healthy people, which lowers the risk estimate.",
+        "value": 77.7671,
+        "healthy_percentile": 100,
+        "band": "high",
+        "shap": -1.3934,
+        "effect": "lowers risk"
+      },
+      {
+        "feature": "sp_velocity_peaks_per_s",
+        "biomarker": "Movement rhythm",
+        "measure": "speed peaks per second (higher when drawing briskly)",
+        "task": "spiral",
+        "unit": "/s",
+        "summary": "Movement rhythm: speed peaks per second (higher when drawing briskly) in the spiral task is within the healthy range, which lowers the risk estimate.",
+        "value": 14.9206,
+        "healthy_percentile": 86,
+        "band": "typical",
+        "shap": -1.335,
+        "effect": "lowers risk"
+      }
+    ],
+    "disclaimer": "Screening result only. This is not a diagnosis. Please consult a doctor."
+  },
+  "control": {
+    "subject": "phw_029",
+    "disease": "PD",
+    "model": "pd_spiral",
+    "algorithm": "LogReg",
+    "probability": 0.053,
+    "threshold": 0.475,
+    "level": "Low",
+    "top_biomarkers": [
+      {
+        "feature": "sp_mean_jerk",
+        "biomarker": "Tremor / jerkiness",
+        "measure": "average jerk (sudden changes in acceleration)",
+        "task": "spiral",
+        "unit": "mm/s\u00b3",
+        "summary": "Tremor / jerkiness: average jerk (sudden changes in acceleration) in the spiral task is within the healthy range, which lowers the risk estimate.",
+        "value": 13562.3541,
+        "healthy_percentile": 32,
+        "band": "typical",
+        "shap": -0.9037,
+        "effect": "lowers risk"
+      },
+      {
+        "feature": "sp_spiral_rmse_rel",
+        "biomarker": "Spiral accuracy",
+        "measure": "how far the line wanders from an even spiral",
+        "task": "spiral",
+        "unit": "",
+        "summary": "Spiral accuracy: how far the line wanders from an even spiral in the spiral task is lower than 90% of healthy people, which lowers the risk estimate.",
+        "value": 0.0201,
+        "healthy_percentile": 6,
+        "band": "low",
+        "shap": -0.7399,
+        "effect": "lowers risk"
+      },
+      {
+        "feature": "sp_speed_cv",
+        "biomarker": "Movement consistency",
+        "measure": "how much drawing speed varies",
+        "task": "spiral",
+        "unit": "",
+        "summary": "Movement consistency: how much drawing speed varies in the spiral task is within the healthy range, which lowers the risk estimate.",
+        "value": 0.3638,
+        "healthy_percentile": 75,
+        "band": "typical",
+        "shap": -0.5342,
+        "effect": "lowers risk"
+      }
+    ],
+    "disclaimer": "Screening result only. This is not a diagnosis. Please consult a doctor."
+  }
+}

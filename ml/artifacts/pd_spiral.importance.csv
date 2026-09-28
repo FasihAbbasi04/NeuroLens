@@ -1,0 +1,20 @@
+feature,mean_abs_shap,biomarker,task
+sp_speed_cv,1.1000547653536814,Movement consistency,spiral
+sp_mean_jerk,0.9300046611493425,Tremor / jerkiness,spiral
+sp_velocity_peaks_per_s,0.8113858269043115,Movement rhythm,spiral
+sp_spiral_turns,0.6077759336536106,Spiral accuracy,spiral
+sp_path_length_mm,0.5427069443536743,Drawing size,spiral
+sp_mean_speed,0.5276442616889748,Slowness of movement,spiral
+sp_mean_acc,0.46171141963615886,Movement smoothness,spiral
+sp_spiral_rmse_rel,0.4537659866255622,Spiral accuracy,spiral
+sp_norm_jerk,0.3861786686794986,Tremor / jerkiness,spiral
+sp_pause_rate,0.34049791563355564,Freezing,spiral
+sp_total_time,0.2474677191643951,Slowness of movement,spiral
+sp_width_mm,0.19077156049116123,Drawing size,spiral
+sp_quadrant_asymmetry,0.18329995461649767,One-sided impairment,spiral
+sp_n_strokes,0.16780165957479376,Hesitation,spiral
+sp_spiral_growth_mm_per_turn,0.16513178505922413,Small handwriting (micrographia),spiral
+sp_tremor_band_power,0.09497435469596835,Tremor,spiral
+sp_height_mm,0.05728819410947252,Drawing size,spiral
+sp_lift_time_share,0.04676853056593172,Hesitation,spiral
+sp_growth_ratio_late_early,0.01971042142032393,Small handwriting (micrographia),spiral

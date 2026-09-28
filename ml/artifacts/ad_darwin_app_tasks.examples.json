@@ -1,0 +1,104 @@
+{
+  "patient": {
+    "subject": "id_1",
+    "disease": "AD",
+    "model": "ad_darwin_app_tasks",
+    "algorithm": "RandomForest",
+    "probability": 0.92,
+    "threshold": 0.497,
+    "level": "Elevated",
+    "top_biomarkers": [
+      {
+        "feature": "total_time2",
+        "biomarker": "Processing speed",
+        "measure": "time to finish",
+        "task": "line drawing",
+        "unit": "ms",
+        "summary": "Processing speed: time to finish in the line drawing task is higher than 90% of healthy people, which raises the risk estimate.",
+        "value": 24870.0,
+        "healthy_percentile": 100,
+        "band": "high",
+        "shap": 0.1079,
+        "effect": "raises risk"
+      },
+      {
+        "feature": "air_time4",
+        "biomarker": "Planning pauses",
+        "measure": "time with the pen lifted",
+        "task": "circle tracing",
+        "unit": "ms",
+        "summary": "Planning pauses: time with the pen lifted in the circle tracing task is higher than 90% of healthy people, which raises the risk estimate.",
+        "value": 30625.0,
+        "healthy_percentile": 100,
+        "band": "high",
+        "shap": 0.057,
+        "effect": "raises risk"
+      },
+      {
+        "feature": "paper_time2",
+        "biomarker": "Processing speed",
+        "measure": "time with the pen on the surface",
+        "task": "line drawing",
+        "unit": "ms",
+        "summary": "Processing speed: time with the pen on the surface in the line drawing task is higher than 90% of healthy people, which raises the risk estimate.",
+        "value": 18785.0,
+        "healthy_percentile": 100,
+        "band": "high",
+        "shap": 0.0555,
+        "effect": "raises risk"
+      }
+    ],
+    "disclaimer": "Screening result only. This is not a diagnosis. Please consult a doctor."
+  },
+  "control": {
+    "subject": "id_90",
+    "disease": "AD",
+    "model": "ad_darwin_app_tasks",
+    "algorithm": "RandomForest",
+    "probability": 0.07,
+    "threshold": 0.497,
+    "level": "Low",
+    "top_biomarkers": [
+      {
+        "feature": "air_time2",
+        "biomarker": "Planning pauses",
+        "measure": "time with the pen lifted",
+        "task": "line drawing",
+        "unit": "ms",
+        "summary": "Planning pauses: time with the pen lifted in the line drawing task is lower than 90% of healthy people, which lowers the risk estimate.",
+        "value": 375.0,
+        "healthy_percentile": 0,
+        "band": "low",
+        "shap": -0.0612,
+        "effect": "lowers risk"
+      },
+      {
+        "feature": "total_time2",
+        "biomarker": "Processing speed",
+        "measure": "time to finish",
+        "task": "line drawing",
+        "unit": "ms",
+        "summary": "Processing speed: time to finish in the line drawing task is lower than 90% of healthy people, which lowers the risk estimate.",
+        "value": 3615.0,
+        "healthy_percentile": 0,
+        "band": "low",
+        "shap": -0.0582,
+        "effect": "lowers risk"
+      },
+      {
+        "feature": "total_time24",
+        "biomarker": "Processing speed",
+        "measure": "time to finish",
+        "task": "clock drawing",
+        "unit": "ms",
+        "summary": "Processing speed: time to finish in the clock drawing task is within the healthy range, which lowers the risk estimate.",
+        "value": 36975.0,
+        "healthy_percentile": 30,
+        "band": "typical",
+        "shap": -0.0412,
+        "effect": "lowers risk"
+      }
+    ],
+    "disclaimer": "Screening result only. This is not a diagnosis. Please consult a doctor."
+  }
+}

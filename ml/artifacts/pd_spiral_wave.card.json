@@ -1,0 +1,88 @@
+{
+  "name": "pd_spiral_wave",
+  "disease": "PD",
+  "algorithm": "LogReg",
+  "version": "0.1.0",
+  "trained_at": "2026-09-28T19:34:50",
+  "dataset": "ParkinsonHW (phone finger drawing, 28 PD / 30 HC)",
+  "features": [
+    "sp_mean_speed",
+    "sp_speed_cv",
+    "sp_mean_acc",
+    "sp_mean_jerk",
+    "sp_norm_jerk",
+    "sp_velocity_peaks_per_s",
+    "sp_total_time",
+    "sp_lift_time_share",
+    "sp_n_strokes",
+    "sp_pause_rate",
+    "sp_path_length_mm",
+    "sp_width_mm",
+    "sp_height_mm",
+    "sp_spiral_rmse_rel",
+    "sp_spiral_growth_mm_per_turn",
+    "sp_spiral_turns",
+    "sp_tremor_band_power",
+    "sp_quadrant_asymmetry",
+    "sp_growth_ratio_late_early",
+    "wv_mean_speed",
+    "wv_speed_cv",
+    "wv_mean_acc",
+    "wv_mean_jerk",
+    "wv_norm_jerk",
+    "wv_velocity_peaks_per_s",
+    "wv_total_time",
+    "wv_lift_time_share",
+    "wv_n_strokes",
+    "wv_pause_rate",
+    "wv_path_length_mm",
+    "wv_width_mm",
+    "wv_height_mm",
+    "wv_tremor_band_power",
+    "wv_line_residual_rms_mm"
+  ],
+  "validation": "nested CV: inner 5-fold GridSearch (AUC), outer 10-fold x 3 repeats",
+  "nested_cv": {
+    "accuracy": 0.9266666666666666,
+    "sensitivity": 0.8944444444444444,
+    "specificity": 0.9555555555555556,
+    "f1": 0.9131746031746032,
+    "auc": 0.9666666666666667,
+    "accuracy_sd": 0.09605234843483391,
+    "sensitivity_sd": 0.1881719547292199,
+    "specificity_sd": 0.1152486345472535,
+    "f1_sd": 0.12547623461693874,
+    "auc_sd": 0.08826408765664273
+  },
+  "all_models": {
+    "LogReg": {
+      "accuracy": 0.927,
+      "auc": 0.967,
+      "sensitivity": 0.894,
+      "specificity": 0.956
+    },
+    "RandomForest": {
+      "accuracy": 0.928,
+      "auc": 0.948,
+      "sensitivity": 0.933,
+      "specificity": 0.922
+    },
+    "XGBoost": {
+      "accuracy": 0.882,
+      "auc": 0.926,
+      "sensitivity": 0.872,
+      "specificity": 0.889
+    }
+  },
+  "best_params": {
+    "model__C": 1.0,
+    "model__penalty": "l2"
+  },
+  "threshold": 0.369,
+  "at_threshold_oof": {
+    "sensitivity": 0.9285714285714286,
+    "specificity": 0.9666666666666667
+  },
+  "n": 58,
+  "n_positive": 28
+}

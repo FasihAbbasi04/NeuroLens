@@ -1,0 +1,87 @@
+{
+  "name": "ad_darwin_app_tasks",
+  "disease": "AD",
+  "algorithm": "RandomForest",
+  "version": "0.1.0",
+  "trained_at": "2026-09-28T19:44:54",
+  "dataset": "DARWIN tasks 2, 4, 24, phone-computable features (89 AD / 85 HC)",
+  "features": [
+    "air_time2",
+    "disp_index2",
+    "gmrt_on_paper2",
+    "max_x_extension2",
+    "max_y_extension2",
+    "mean_acc_on_paper2",
+    "mean_jerk_on_paper2",
+    "mean_speed_on_paper2",
+    "num_of_pendown2",
+    "paper_time2",
+    "total_time2",
+    "air_time4",
+    "disp_index4",
+    "gmrt_on_paper4",
+    "max_x_extension4",
+    "max_y_extension4",
+    "mean_acc_on_paper4",
+    "mean_jerk_on_paper4",
+    "mean_speed_on_paper4",
+    "num_of_pendown4",
+    "paper_time4",
+    "total_time4",
+    "air_time24",
+    "disp_index24",
+    "gmrt_on_paper24",
+    "max_x_extension24",
+    "max_y_extension24",
+    "mean_acc_on_paper24",
+    "mean_jerk_on_paper24",
+    "mean_speed_on_paper24",
+    "num_of_pendown24",
+    "paper_time24",
+    "total_time24"
+  ],
+  "validation": "nested CV: inner 5-fold GridSearch (AUC), outer 10-fold x 3 repeats",
+  "nested_cv": {
+    "accuracy": 0.7783224400871461,
+    "sensitivity": 0.787037037037037,
+    "specificity": 0.7722222222222223,
+    "f1": 0.7807587785451563,
+    "auc": 0.8565072016460905,
+    "accuracy_sd": 0.10889179242314587,
+    "sensitivity_sd": 0.15084255585455106,
+    "specificity_sd": 0.15451382162381766,
+    "f1_sd": 0.11149563957616761,
+    "auc_sd": 0.09092245595258984
+  },
+  "all_models": {
+    "LogReg": {
+      "accuracy": 0.771,
+      "auc": 0.84,
+      "sensitivity": 0.748,
+      "specificity": 0.794
+    },
+    "RandomForest": {
+      "accuracy": 0.778,
+      "auc": 0.857,
+      "sensitivity": 0.787,
+      "specificity": 0.772
+    },
+    "XGBoost": {
+      "accuracy": 0.784,
+      "auc": 0.847,
+      "sensitivity": 0.79,
+      "specificity": 0.779
+    }
+  },
+  "best_params": {
+    "model__max_depth": null,
+    "model__min_samples_leaf": 1
+  },
+  "threshold": 0.497,
+  "at_threshold_oof": {
+    "sensitivity": 0.8202247191011236,
+    "specificity": 0.7647058823529411
+  },
+  "n": 174,
+  "n_positive": 89
+}

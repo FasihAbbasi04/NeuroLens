@@ -1,0 +1,73 @@
+{
+  "name": "pd_spiral",
+  "disease": "PD",
+  "algorithm": "LogReg",
+  "version": "0.1.0",
+  "trained_at": "2026-09-28T19:39:30",
+  "dataset": "ParkinsonHW (phone finger drawing, 28 PD / 30 HC)",
+  "features": [
+    "sp_mean_speed",
+    "sp_speed_cv",
+    "sp_mean_acc",
+    "sp_mean_jerk",
+    "sp_norm_jerk",
+    "sp_velocity_peaks_per_s",
+    "sp_total_time",
+    "sp_lift_time_share",
+    "sp_n_strokes",
+    "sp_pause_rate",
+    "sp_path_length_mm",
+    "sp_width_mm",
+    "sp_height_mm",
+    "sp_spiral_rmse_rel",
+    "sp_spiral_growth_mm_per_turn",
+    "sp_spiral_turns",
+    "sp_tremor_band_power",
+    "sp_quadrant_asymmetry",
+    "sp_growth_ratio_late_early"
+  ],
+  "validation": "nested CV: inner 5-fold GridSearch (AUC), outer 10-fold x 3 repeats",
+  "nested_cv": {
+    "accuracy": 0.8988888888888888,
+    "sensitivity": 0.8666666666666667,
+    "specificity": 0.9333333333333333,
+    "f1": 0.8843650793650794,
+    "auc": 0.9500000000000001,
+    "accuracy_sd": 0.12144826353306976,
+    "sensitivity_sd": 0.20715182208862176,
+    "specificity_sd": 0.1614113993705008,
+    "f1_sd": 0.14777480438671112,
+    "auc_sd": 0.09716062635528101
+  },
+  "all_models": {
+    "LogReg": {
+      "accuracy": 0.899,
+      "auc": 0.95,
+      "sensitivity": 0.867,
+      "specificity": 0.933
+    },
+    "RandomForest": {
+      "accuracy": 0.894,
+      "auc": 0.926,
+      "sensitivity": 0.889,
+      "specificity": 0.9
+    },
+    "XGBoost": {
+      "accuracy": 0.889,
+      "auc": 0.907,
+      "sensitivity": 0.856,
+      "specificity": 0.922
+    }
+  },
+  "best_params": {
+    "model__C": 1.0,
+    "model__penalty": "l2"
+  },
+  "threshold": 0.475,
+  "at_threshold_oof": {
+    "sensitivity": 0.8214285714285714,
+    "specificity": 0.9333333333333333
+  },
+  "n": 58,
+  "n_positive": 28
+}
