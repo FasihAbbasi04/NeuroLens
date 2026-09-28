@@ -59,6 +59,39 @@ def load_uci_spiral(test: int = 0) -> list[Recording]:
     return recs
 
 
+# --- PaHaW (Drotar et al. 2014, 2016): Wacom Intuos 4M, 150 Hz, pen on paper --------------
+# Licence: research use only, no redistribution, no handwriting images in figures.
+# .svc rows: Y, X, timestamp (ms), button (1 = on paper), azimuth, altitude, pressure.
+# Units: 1000 lpi (0.0254 mm) - the X span over all files is 221.6 mm, the Intuos 4M width is 223.5 mm.
+PAHAW_MM_PER_UNIT = 0.0254
+PAHAW_TASKS = {1: "spiral", 2: "l", 3: "le", 4: "les", 5: "lektorka", 6: "porovnat", 7: "nepopadnout", 8: "sentence"}
+
+
+def load_pahaw(task: int = 1) -> list[Recording]:
+    """task 1 = Archimedes spiral. Label 1 = PD (all patients recorded ON medication)."""
+    base = config.RAW / "pahaw" / "PaHaW"
+    corpus = pd.read_excel(base / "PaHaW_files" / "corpus_PaHaW.xlsx").set_index("ID")
+    recs = []
+    for f in sorted((base / "PaHaW_public").glob(f"*/*__{task}_1.svc")):
+        sid = int(f.parent.name)
+        d = np.loadtxt(f, skiprows=1)
+        # Two files (00051 task 5, 00055 task 8) end with a few samples stamped with absolute epoch time
+        # (a jump of ~1.3e12 ms). Drop samples more than an hour from the recording's median time.
+        d = d[np.abs(d[:, 2] - np.median(d[:, 2])) < 3.6e6]
+        # Sort and drop repeated timestamps here, as Recording would, so meta arrays stay aligned.
+        d = d[np.argsort(d[:, 2], kind="stable")]
+        d = d[np.r_[True, np.diff(d[:, 2]) > 0]]
+        row = corpus.loc[sid]
+        recs.append(Recording(
+            x=d[:, 1] * PAHAW_MM_PER_UNIT, y=d[:, 0] * PAHAW_MM_PER_UNIT, t=d[:, 2], pen=d[:, 3].astype(int),
+            task=PAHAW_TASKS[task],
+            meta={"subject": f"pahaw_{sid:05d}", "label": int(row["Disease"] == "PD"), "source": "pahaw",
+                  "device": "tablet_pen_on_paper", "age": int(row["Age"]), "pressure": d[:, 6],
+                  "updrs_v": None if pd.isna(row["UPDRS V"]) else float(row["UPDRS V"])},
+        ))
+    return recs
+
+
 # --- DARWIN (Cilia et al. 2022): Alzheimer's, 174 subjects, precomputed features ----------
 DARWIN_FEATURES = [
     "air_time", "disp_index", "gmrt_in_air", "gmrt_on_paper", "max_x_extension",

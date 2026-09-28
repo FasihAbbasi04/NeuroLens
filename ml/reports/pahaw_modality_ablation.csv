@@ -1,0 +1,6 @@
+feature set,n,features,LogReg acc,RandomForest acc,SVM-RBF acc,LogReg AUC,RandomForest AUC,SVM-RBF AUC
+phone-computable only,72,124,0.693,0.626,0.618,0.712,0.653,0.728
++ pressure,72,140,0.668,0.596,0.651,0.723,0.626,0.731
++ in-air movement,72,156,0.723,0.614,0.591,0.75,0.648,0.697
++ pressure + in-air (full tablet),72,172,0.704,0.581,0.619,0.753,0.616,0.685
+in-air movement only,72,32,0.61,0.585,0.462,0.666,0.606,0.481

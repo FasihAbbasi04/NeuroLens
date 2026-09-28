@@ -82,3 +82,38 @@ Unit mapping, derived from DARWIN itself: coordinates are 0.01 mm with the table
 (task 2 horizontal line: healthy median x-extent 451 vs y-extent 4798), times in ms, speed in 0.01 mm/ms.
 A unit test checks that synthetic phone drawings at normal speed land near DARWIN's healthy medians.
 Final calibration must use healthy volunteers drawing on the app.
+
+## PaHaW (panel's standard PD benchmark) — 28 Sep 2026
+
+PaHaW: 37 PD (all recorded ON medication) / 38 HC, pen on paper over a Wacom Intuos 4M, 150 Hz, 8 tasks.
+Units were checked from the data: coordinates are 1000 lpi (0.0254 mm); the X span over all files is 221.6 mm against the
+tablet's 223.5 mm active width. Two files contain corrupt trailing epoch timestamps and are cleaned by the loader.
+Repeated stratified 10-fold × 3 (5 for the spiral), fixed hyperparameters.
+
+### Modality ablation, all 8 tasks (`reports/pahaw_modality_ablation.csv`)
+
+| Feature set | Features | LogReg acc | LogReg AUC | SVM AUC |
+|---|---|---|---|---|
+| **Phone-computable only** | 124 | **0.693** | **0.712** | **0.728** |
+| + pressure | 140 | 0.668 | 0.723 | 0.731 |
+| + in-air (hover) movement | 156 | 0.723 | 0.750 | 0.697 |
+| + pressure + in-air (full tablet) | 172 | 0.704 | 0.753 | 0.685 |
+| In-air movement only | 32 | 0.610 | 0.666 | 0.481 |
+
+**Finding:** removing pressure and hover, the two signals a phone cannot record, costs about 0.02–0.04 AUC on PaHaW.
+This is direct support for the pressure-agnostic hypothesis on the benchmark the panel asked for.
+
+### Other PaHaW results
+
+| Experiment | Result |
+|---|---|
+| Spiral only, phone features (n = 72) | LogReg 0.585 acc, AUC 0.678; adding pressure does not help (AUC 0.656) |
+| Single tasks (phone features) | AUC 0.57–0.70; best: letter "l" (RF 0.704) and sentence (RF 0.699) |
+| Train PaHaW (paper) → test ParkinsonHW (phone), per-dataset healthy normalisation | RF 0.793 acc, AUC 0.869 |
+| Train ParkinsonHW (phone) → test PaHaW (paper), per-dataset healthy normalisation | RF 0.583 acc, AUC 0.650 |
+
+Interpretation: PaHaW is harder than ParkinsonHW. Its patients are medicated and further along (mean 8.4 years since
+diagnosis), and pen-on-paper spirals barely differ between groups (median turns, width, speed and tremor power are close).
+A model trained on tablet data transfers to phone data reasonably well once each dataset is normalised to its own healthy
+controls, but not the other way round. Compared with the 97% figures the panel quoted, these results come from generic,
+task-level, pressure-free features and honest cross-validation.

@@ -20,7 +20,7 @@ Raw data stays out of git. Paths are relative to `D:\desktop\Desktop\FYP`.
 
 | Dataset | Why | How | Status |
 |---|---|---|---|
-| **PaHaW** (37 PD / 38 HC, raw x, y, t, pen status, pressure, tilt, 150 Hz, spiral + words) | Standard PD benchmark the panel expects; comparison with literature | Fill `data/access_requests/pahaw/PaHaW_licence_agreement.docx`, sign (supervisor as institutional representative), email mekyska@vut.cz, CC peter.drotar@tuke.sk and irena.rektorova@fnusa.cz | Not sent |
+| **PaHaW** (37 PD / 38 HC, raw x, y, t, pen status, pressure, tilt, 150 Hz, spiral + words) | Standard PD benchmark the panel expects | Licence signed by Dr. Qurat Ul Ain; access granted 28 Sep 2026 | **Downloaded** to `data/raw/pahaw/PaHaW/` (password-protected zip; password kept out of the repo). Loader: `load_pahaw(task)`; units 0.0254 mm |
 | **DARWIN-RAW** (raw x, y, t, pen-down, pressure for all 25 tasks) | Lets the AD side use the same raw-signal feature extractor as the app, instead of precomputed features | Email fontanella@unicas.it (draft in `access_requests/`) | Not sent |
 
 PaHaW licence terms to remember: research use only, no redistribution, no handwriting images as figures without written permission, cite Drotár et al. 2016 (Artif Intell Med 67:39–46) and Drotár et al. 2014 (Comput Methods Programs Biomed 117:405–411), 2-year term.

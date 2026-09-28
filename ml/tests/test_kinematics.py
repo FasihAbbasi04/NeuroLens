@@ -46,3 +46,20 @@ def test_sampling_rate_invariance():
     a, b = extract_features(spiral(hz=60)), extract_features(spiral(hz=140))
     for k in ("mean_speed", "spiral_growth_mm_per_turn", "total_time"):
         assert abs(a[k] - b[k]) / abs(b[k]) < 0.05, k
+
+
+def test_pahaw_loader_units_and_labels():
+    """Skips unless the licensed PaHaW data is present locally (it is never committed)."""
+    import pytest
+
+    from neurolens_ml.io.datasets import load_pahaw
+    try:
+        recs = load_pahaw(1)
+    except FileNotFoundError:
+        pytest.skip("PaHaW not available")
+    if not recs:
+        pytest.skip("PaHaW not available")
+    assert len(recs) == 72 and sum(r.meta["label"] for r in recs) == 36
+    widths = [np.ptp(r.x[r.pen == 1]) for r in recs]
+    assert 40 < np.median(widths) < 90        # spirals are a few cm wide, so 0.0254 mm units are right
+    assert all(r.t[-1] < 10 * 60 * 1000 for r in recs)  # no corrupt epoch timestamps
