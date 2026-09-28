@@ -47,7 +47,9 @@ export interface DiseaseResult {
   model: string;
   probability: number;
   threshold: number;
-  level: "Low" | "Moderate" | "Elevated";
+  level: "Low" | "Moderate" | "Elevated" | "Inconclusive";
+  notes?: string[];
+  by_task?: { task: string; share_pct: number; effect: "raises risk" | "lowers risk"; summary: string }[];
   top_biomarkers: Biomarker[];
   tasks_used: TaskId[];
   note?: string;

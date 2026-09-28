@@ -1,8 +1,11 @@
 """Per-person and global SHAP explanations (M11).
 
-Contributions are in log-odds of the disease class, computed on the model's own
-input (after imputation and scaling). Each is paired with the person's raw value
-and where that value falls among healthy training subjects.
+SHAP values are computed on the model's own input (after imputation and scaling).
+Units depend on the model: logistic regression (PD) -> log-odds of disease;
+random forest (AD) -> probability of disease. In both cases
+    base value + sum(SHAP values) = the model's output for this person,
+so each feature's SHAP value is its share of the distance from the average person.
+Per-activity contributions are the sum of SHAP values of that activity's features.
 """
 from __future__ import annotations
 
@@ -21,15 +24,37 @@ def _explainer(bundle: ModelBundle):
     return shap.TreeExplainer(model)
 
 
-def shap_values(bundle: ModelBundle, X: pd.DataFrame) -> np.ndarray:
+def _shap_on_z(bundle: ModelBundle, Z: np.ndarray) -> tuple[np.ndarray, float]:
+    """SHAP values for the disease class on already-transformed input, and the base value."""
     exp = _explainer(bundle)
-    sv = exp.shap_values(bundle.transform(X))
+    sv = exp.shap_values(Z)
     if isinstance(sv, list):  # older API: one array per class
         sv = sv[1]
     sv = np.asarray(sv)
     if sv.ndim == 3:  # (n, features, classes)
         sv = sv[:, :, 1]
-    return sv
+    base = np.atleast_1d(exp.expected_value)
+    return sv, float(base[-1])
+
+
+def shap_values(bundle: ModelBundle, X: pd.DataFrame) -> np.ndarray:
+    return _shap_on_z(bundle, bundle.transform(X))[0]
+
+
+def shap_units(bundle: ModelBundle) -> str:
+    return "log-odds" if hasattr(bundle.model, "coef_") else "probability"
+
+
+def clip_to_training(bundle: ModelBundle, Z: np.ndarray) -> tuple[np.ndarray, list[int]]:
+    """Clip each (scaled) feature to the range seen in training.
+
+    Linear models extrapolate without limit, so one drawing far outside the training data (e.g. a mouse
+    drawing) could otherwise dominate the result. Returns the clipped input and the clipped columns.
+    """
+    lo, hi = bundle.background.min(0), bundle.background.max(0)
+    span = np.maximum(hi - lo, 1e-9)
+    out = [i for i in range(Z.shape[1]) if Z[0, i] < lo[i] - 0.05 * span[i] or Z[0, i] > hi[i] + 0.05 * span[i]]
+    return np.clip(Z, lo, hi), out
 
 
 def healthy_percentile(bundle: ModelBundle, feature: str, value: float) -> float | None:
@@ -59,32 +84,84 @@ def risk_level(prob: float, threshold: float) -> str:
     return "Low"
 
 
+TASK_ORDER = ["spiral", "wave", "line drawing", "circle tracing", "clock drawing"]
+# If this many measurements fall outside the training range, the drawing is too unlike the training data
+# for the risk level to mean anything, so the result is reported as Inconclusive instead.
+MAX_OUT_OF_RANGE = 3
+
+
+def _feature_row(bundle, f, val, sv_i, clipped):
+    pct = healthy_percentile(bundle, f, val)
+    d = describe(f)
+    where = {"high": "higher than 90% of healthy people", "low": "lower than 90% of healthy people",
+             "typical": "within the healthy range", "unknown": "not measured"}[band(pct)]
+    return {
+        "feature": f, **d,
+        "summary": f"{d['biomarker']}: {d['measure']} in the {d['task']} task is {where}, "
+                   f"which {'raises' if sv_i > 0 else 'lowers'} the risk estimate.",
+        "value": None if not np.isfinite(val) else round(val, 4),
+        "healthy_percentile": None if pct is None else round(pct),
+        "band": band(pct), "shap": round(float(sv_i), 4),
+        "effect": "raises risk" if sv_i > 0 else "lowers risk",
+        "out_of_range": clipped,
+    }
+
+
 def explain_one(bundle: ModelBundle, x: pd.Series | dict, top_k: int = 3) -> dict:
-    """Risk and the top-k biomarkers for one person."""
+    """Risk, per-activity contributions, the top-k biomarkers and every feature's SHAP value for one person."""
     X = pd.DataFrame([x])[bundle.features].astype(float)
-    prob = float(bundle.pipeline.predict_proba(X.to_numpy(float))[0, 1])
-    sv = shap_values(bundle, X)[0]
+    Z, clipped = clip_to_training(bundle, bundle.transform(X))
+    prob = float(bundle.model.predict_proba(Z)[0, 1])
+    sv, base = _shap_on_z(bundle, Z)
+    sv = sv[0]
     order = np.argsort(-np.abs(sv))
-    items = []
-    for i in order[:top_k]:
-        f = bundle.features[i]
-        val = float(X.iloc[0, i])
-        pct = healthy_percentile(bundle, f, val)
-        d = describe(f)
-        where = {"high": "higher than 90% of healthy people", "low": "lower than 90% of healthy people",
-                 "typical": "within the healthy range", "unknown": "not measured"}[band(pct)]
-        items.append({
-            "feature": f, **d,
-            "summary": f"{d['biomarker']}: {d['measure']} in the {d['task']} task is {where}, which {'raises' if sv[i] > 0 else 'lowers'} the risk estimate.",
-            "value": None if not np.isfinite(val) else round(val, 4),
-            "healthy_percentile": None if pct is None else round(pct),
-            "band": band(pct), "shap": round(float(sv[i]), 4),
-            "effect": "raises risk" if sv[i] > 0 else "lowers risk",
-        })
+    rows = [_feature_row(bundle, bundle.features[i], float(X.iloc[0, i]), sv[i], i in clipped) for i in order]
+
+    total_abs = float(np.abs(sv).sum()) or 1.0
+    by_task = {}
+    for r in rows:
+        t = by_task.setdefault(r["task"], {"task": r["task"], "shap_sum": 0.0, "abs_sum": 0.0, "n_features": 0})
+        t["shap_sum"] += r["shap"]
+        t["abs_sum"] += abs(r["shap"])
+        t["n_features"] += 1
+    tasks = []
+    for name in sorted(by_task, key=lambda k: TASK_ORDER.index(k) if k in TASK_ORDER else 99):
+        t = by_task[name]
+        share = round(100 * t["abs_sum"] / total_abs)
+        effect = "raised" if t["shap_sum"] > 0 else "lowered"
+        top = max((r for r in rows if r["task"] == name), key=lambda r: abs(r["shap"]))
+        tasks.append({**t, "shap_sum": round(t["shap_sum"], 4), "abs_sum": round(t["abs_sum"], 4),
+                      "share_pct": share, "effect": "raises risk" if t["shap_sum"] > 0 else "lowers risk",
+                      "main_feature": top["measure"],
+                      "summary": f"The {name} task {effect} the risk estimate and accounts for {share}% of the "
+                                 f"explanation, mainly through {top['measure']}."})
+    notes = []
+    level = risk_level(prob, bundle.threshold)
+    reliability = "ok"
+    if clipped:
+        measures = sorted({describe(bundle.features[i])["measure"] for i in clipped})
+        tasks_hit = sorted({describe(bundle.features[i])["task"] for i in clipped})
+        if len(clipped) >= MAX_OUT_OF_RANGE:
+            level, reliability = "Inconclusive", "out_of_range"
+            notes.append(f"Your {' and '.join(tasks_hit)} drawing{'s were' if len(tasks_hit) > 1 else ' was'} very different "
+                         "from the drawings this model learned from (" + ", ".join(measures) + "). This often happens when "
+                         "the finger is lifted several times or a mouse is used. Please redo "
+                         + ("these tasks" if len(tasks_hit) > 1 else "this task") + " in one smooth, continuous movement.")
+        else:
+            reliability = "partly_out_of_range"
+            notes.append("A few measurements were outside the range the model was trained on and were capped ("
+                         + ", ".join(measures) + "). Treat this result with some caution.")
     return {
         "disease": bundle.disease, "model": bundle.name, "algorithm": bundle.algorithm,
         "probability": round(prob, 3), "threshold": round(bundle.threshold, 3),
-        "level": risk_level(prob, bundle.threshold), "top_biomarkers": items,
+        "level": level, "reliability": reliability,
+        "shap_units": shap_units(bundle), "base_value": round(base, 4),
+        "model_output": round(base + float(sv.sum()), 4),
+        "by_task": tasks,
+        "top_biomarkers": rows[:top_k],
+        "all_features": rows,
+        "out_of_range": [bundle.features[i] for i in clipped],
+        "notes": notes,
         "disclaimer": "Screening result only. This is not a diagnosis. Please consult a doctor.",
     }
 

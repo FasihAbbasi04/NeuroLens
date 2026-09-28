@@ -13,6 +13,7 @@ const LEVEL_STYLE = {
   Low: { fg: colors.low, bg: colors.lowBg, text: "No strong signs were found in your drawings." },
   Moderate: { fg: colors.moderate, bg: colors.moderateBg, text: "Some signs were found. Consider talking to a doctor." },
   Elevated: { fg: colors.elevated, bg: colors.elevatedBg, text: "Several signs were found. Please see a doctor for a proper check-up." },
+  Inconclusive: { fg: colors.ink2, bg: colors.line, text: "We could not reach a reliable result from these drawings." },
 } as const;
 
 function ResultCard({ title, r }: { title: string; r: DiseaseResult | null }) {
@@ -33,6 +34,14 @@ function ResultCard({ title, r }: { title: string; r: DiseaseResult | null }) {
       </View>
       <P>{s.text}</P>
       <Text style={styles.meta}>Screening score {Math.round(r.probability * 100)} / 100 (flag at {Math.round(r.threshold * 100)})</Text>
+      {r.notes?.map((n, i) => <Text key={i} style={styles.note}>{n}</Text>)}
+      {r.by_task && r.by_task.length > 0 && <Text style={styles.why}>How each activity contributed</Text>}
+      {r.by_task?.map((t) => (
+        <View key={t.task} style={styles.bio}>
+          <View style={[styles.dot, { backgroundColor: t.effect === "raises risk" ? colors.elevated : colors.low }]} />
+          <Text style={styles.bioText}>{t.summary}</Text>
+        </View>
+      ))}
       <Text style={styles.why}>What influenced this result</Text>
       {r.top_biomarkers.map((b) => (
         <View key={b.feature} style={styles.bio}>

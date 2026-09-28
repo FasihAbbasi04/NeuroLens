@@ -60,3 +60,23 @@ def test_biomarker_labels():
     assert describe("wv_tremor_band_power")["task"] == "wave"
     d = describe("air_time24")
     assert d["task"] == "clock drawing" and d["biomarker"] == "Planning pauses"
+
+
+def test_shap_additivity_and_activity_breakdown(bundle):
+    b, X, y = bundle
+    out = explain_one(b, X.iloc[3])
+    total = out["base_value"] + sum(f["shap"] for f in out["all_features"])
+    assert abs(total - out["model_output"]) < 1e-2          # SHAP values add up to the model output
+    assert len(out["all_features"]) == X.shape[1]
+    assert sum(t["share_pct"] for t in out["by_task"]) in range(98, 103)
+    assert all(t["summary"] for t in out["by_task"])
+    assert out["reliability"] == "ok" and out["level"] in {"Low", "Moderate", "Elevated"}
+
+
+def test_far_out_of_range_input_is_inconclusive(bundle):
+    b, X, y = bundle
+    extreme = X.iloc[0] * 0 + 50.0                       # every feature far outside training data
+    out = explain_one(b, extreme)
+    assert out["level"] == "Inconclusive" and out["reliability"] == "out_of_range"
+    assert set(out["out_of_range"]) == set(X.columns) and out["notes"]
+    assert 0.0 <= out["probability"] <= 1.0              # clipping keeps the model in its trained range
