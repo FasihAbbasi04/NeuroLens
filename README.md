@@ -20,7 +20,7 @@ Supervisor: Dr. Qurat Ul Ain. Co-supervisor: Mr. Muhammad Owais Idrees.
 | `ml/artifacts` | Trained model bundles, model cards, SHAP plots |
 | `ml/tests` | Unit tests on synthetic spirals |
 | `api/` | FastAPI inference service: sessions, raw-stroke uploads, quality checks, PD/AD reports (see `api/README.md`) |
-| `mobile/` | Expo React Native app (planned) |
+| `mobile/` | Expo React Native app: consent, calibration, 6 drawing tasks, results (see `mobile/README.md`) |
 | `docs/` | Data manifest, results |
 
 ## Setup
