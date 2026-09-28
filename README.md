@@ -17,8 +17,9 @@ Supervisor: Dr. Qurat Ul Ain. Co-supervisor: Mr. Muhammad Owais Idrees.
 | `ml/neurolens_ml/models` | Leak-free cross-validation (imputation, scaling, SMOTE inside folds) |
 | `ml/scripts` | Experiments: `run_ad_darwin.py`, `run_pd.py` |
 | `ml/reports` | Result tables (CSV) and extracted features |
+| `ml/artifacts` | Trained model bundles, model cards, SHAP plots |
 | `ml/tests` | Unit tests on synthetic spirals |
-| `api/` | Inference service (planned) |
+| `api/` | FastAPI inference service: sessions, raw-stroke uploads, quality checks, PD/AD reports (see `api/README.md`) |
 | `mobile/` | Expo React Native app (planned) |
 | `docs/` | Data manifest, results |
 

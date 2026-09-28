@@ -1,34 +1,22 @@
 feature,mean_abs_shap,biomarker,task
-total_time2,0.04696851496319369,Processing speed,line drawing
-air_time2,0.044299629103546956,Planning pauses,line drawing
-total_time24,0.039794503201852856,Processing speed,clock drawing
-air_time24,0.03800410033752618,Planning pauses,clock drawing
-mean_jerk_on_paper24,0.027640507752172402,Movement smoothness,clock drawing
-max_y_extension2,0.02513625565411925,Spatial planning,line drawing
-mean_speed_on_paper2,0.021356292847842157,Slowness of movement,line drawing
-air_time4,0.01943834983859322,Planning pauses,circle tracing
-paper_time2,0.01856940181475829,Processing speed,line drawing
-mean_acc_on_paper24,0.01669985645751849,Movement control,clock drawing
-max_y_extension4,0.016201258715935953,Spatial planning,circle tracing
-paper_time24,0.01404802003746098,Processing speed,clock drawing
-max_x_extension2,0.01400326127788508,Spatial planning,line drawing
-total_time4,0.012714927702513656,Processing speed,circle tracing
-mean_acc_on_paper2,0.011388765096164745,Movement control,line drawing
-num_of_pendown4,0.011304130064471498,Fragmented drawing,circle tracing
-max_x_extension24,0.010664319639371608,Spatial planning,clock drawing
-disp_index2,0.01046758213003737,Spatial planning,line drawing
-mean_jerk_on_paper2,0.009801354304522402,Movement smoothness,line drawing
-max_x_extension4,0.008706804333103463,Spatial planning,circle tracing
-gmrt_on_paper2,0.008098639282977408,Movement regularity,line drawing
-max_y_extension24,0.007572711851784463,Spatial planning,clock drawing
-num_of_pendown2,0.007176242090347728,Fragmented drawing,line drawing
-num_of_pendown24,0.006294129634778925,Fragmented drawing,clock drawing
-disp_index4,0.005595763010931843,Spatial planning,circle tracing
-paper_time4,0.005093999829856439,Processing speed,circle tracing
-mean_speed_on_paper4,0.004993382519534956,Slowness of movement,circle tracing
-gmrt_on_paper4,0.004927703016203417,Movement regularity,circle tracing
-mean_speed_on_paper24,0.004923762648789936,Slowness of movement,clock drawing
-gmrt_on_paper24,0.004661534783975708,Movement regularity,clock drawing
-mean_jerk_on_paper4,0.004648294725958642,Movement smoothness,circle tracing
-mean_acc_on_paper4,0.004346635681321281,Movement control,circle tracing
-disp_index24,0.004336105677459067,Spatial planning,clock drawing
+total_time2,0.05507331157992973,Processing speed,line drawing
+air_time24,0.052878699769948696,Planning pauses,clock drawing
+air_time2,0.049251560963932815,Planning pauses,line drawing
+total_time24,0.04297378162762838,Processing speed,clock drawing
+max_y_extension2,0.03083213215523565,Spatial planning,line drawing
+mean_speed_on_paper2,0.029106527987221454,Slowness of movement,line drawing
+air_time4,0.024150890897071463,Planning pauses,circle tracing
+paper_time24,0.02326774567333668,Processing speed,clock drawing
+max_y_extension4,0.022435935829200334,Spatial planning,circle tracing
+paper_time2,0.02185663871997885,Processing speed,line drawing
+max_x_extension24,0.017439403484292883,Spatial planning,clock drawing
+num_of_pendown4,0.01672967735134677,Fragmented drawing,circle tracing
+max_y_extension24,0.016590765255680665,Spatial planning,clock drawing
+total_time4,0.015362960580085567,Processing speed,circle tracing
+max_x_extension4,0.014315944811524157,Spatial planning,circle tracing
+max_x_extension2,0.013092932799031226,Spatial planning,line drawing
+num_of_pendown24,0.0118707856708914,Fragmented drawing,clock drawing
+mean_speed_on_paper24,0.010257861662345347,Slowness of movement,clock drawing
+mean_speed_on_paper4,0.009471662147961206,Slowness of movement,circle tracing
+paper_time4,0.008708763905970656,Processing speed,circle tracing
+num_of_pendown2,0.008121197294425916,Fragmented drawing,line drawing

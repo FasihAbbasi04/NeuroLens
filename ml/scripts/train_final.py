@@ -34,14 +34,18 @@ def pd_data():
 
 def build_jobs():
     jobs = {k: ("PD", X, y, "ParkinsonHW (phone finger drawing, 28 PD / 30 HC)") for k, (X, y) in pd_data().items()}
-    Xa, ya = load_darwin(tasks=(2, 4, 24), phone_only=True)
-    jobs["ad_darwin_app_tasks"] = ("AD", Xa, ya, "DARWIN tasks 2, 4, 24, phone-computable features (89 AD / 85 HC)")
+    Xa, ya = load_darwin(tasks=(2, 4, 24), feature_set="robust")
+    jobs["ad_darwin_app_tasks"] = ("AD", Xa, ya, "DARWIN tasks 2, 4, 24, robust app-reproducible features "
+                                   "(timing, pen lifts, speed, size; 89 AD / 85 HC)")
     return jobs
 
 
 explain_only = "--explain-only" in sys.argv
+only = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--only=")), None)
 cards = {}
 for name, (disease, X, y, dataset) in build_jobs().items():
+    if only and not name.startswith(only):
+        continue
     print(f"\n### {name}: n={len(y)}, positives={int(y.sum())}, features={X.shape[1]}")
     if explain_only:
         bundle = ModelBundle.load(OUT / f"{name}.joblib")
@@ -74,6 +78,8 @@ rows = [{"model": n, "disease": c["disease"], "algorithm": c["algorithm"],
          "accuracy": c["nested_cv"]["accuracy"], "accuracy_sd": c["nested_cv"]["accuracy_sd"],
          "auc": c["nested_cv"]["auc"], "auc_sd": c["nested_cv"]["auc_sd"],
          "threshold": c["threshold"], "sens_at_thr": c["at_threshold_oof"]["sensitivity"],
-         "spec_at_thr": c["at_threshold_oof"]["specificity"]} for n, c in cards.items()]
+         "spec_at_thr": c["at_threshold_oof"]["specificity"]}
+        for n, c in ((p.name.removesuffix(".card.json"), json.loads(p.read_text()))
+                     for p in sorted(OUT.glob("*.card.json")))]
 pd.DataFrame(rows).to_csv(OUT / "final_models_summary.csv", index=False)
 print("\n" + pd.DataFrame(rows).round(3).to_string(index=False))

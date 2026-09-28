@@ -23,3 +23,7 @@ Thumbs.db
 
 # Trained model bundles are small and derived from CC BY data: keep them
 !ml/artifacts/*.joblib
+
+# API session data (raw strokes) stays local
+api/storage_data/
+*.egg-info/

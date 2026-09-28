@@ -1,0 +1,14 @@
+
+### ad_darwin_app_tasks: n=174, positives=89, features=21
+              accuracy  accuracy_sd    auc  auc_sd  sensitivity  specificity
+model                                                                       
+LogReg           0.727        0.107  0.816   0.108        0.640        0.819
+RandomForest     0.769        0.102  0.858   0.095        0.768        0.771
+XGBoost          0.769        0.093  0.857   0.093        0.760        0.778
+-> chosen RandomForest {'model__max_depth': None, 'model__min_samples_leaf': 1}, threshold 0.441, OOF at threshold {'sensitivity': 0.8539325842696629, 'specificity': 0.7529411764705882}
+top global features: Processing speed [line drawing], Planning pauses [clock drawing], Planning pauses [line drawing], Processing speed [clock drawing], Spatial planning [line drawing]
+
+              model disease    algorithm  accuracy  accuracy_sd   auc  auc_sd  threshold  sens_at_thr  spec_at_thr
+ad_darwin_app_tasks      AD RandomForest     0.769        0.102 0.858   0.095      0.441        0.854        0.753
+          pd_spiral      PD       LogReg     0.899        0.121 0.950   0.097      0.475        0.821        0.933
+     pd_spiral_wave      PD       LogReg     0.927        0.096 0.967   0.088      0.369        0.929        0.967

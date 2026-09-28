@@ -45,7 +45,7 @@ Bundles, model cards, SHAP plots and example explanations are in `ml/artifacts/`
 |---|---|---|---|---|---|---|---|
 | `pd_spiral_wave` | ParkinsonHW, 28 PD / 30 HC | LogReg (C=1) | 0.927 ± 0.096 | 0.967 ± 0.088 | 0.369 | 0.929 | 0.967 |
 | `pd_spiral` | ParkinsonHW, spiral only | LogReg (C=1) | 0.899 ± 0.121 | 0.950 ± 0.097 | 0.475 | 0.821 | 0.933 |
-| `ad_darwin_app_tasks` | DARWIN tasks 2, 4, 24, phone features, 89 AD / 85 HC | RandomForest | 0.778 ± 0.109 | 0.857 ± 0.091 | 0.497 | 0.820 | 0.765 |
+| `ad_darwin_app_tasks` | DARWIN tasks 2, 4, 24, robust app-reproducible features (7 per task), 89 AD / 85 HC | RandomForest | 0.769 ± 0.102 | 0.858 ± 0.095 | 0.441 | 0.854 | 0.753 |
 
 ## Explainability (M11)
 
@@ -62,3 +62,23 @@ which raises the risk estimate."
 
 Caveat: the healthy reference ranges come from the training datasets for now. They should be replaced with ranges from our own
 app volunteers once that data is collected.
+
+## AD features the app can reproduce (M13) — 28 Sep 2026
+
+The AD model must receive the same features from phone strokes that DARWIN computed on its tablet. Features whose exact
+published definitions we cannot reproduce (dispersion index, GMRT) or that depend heavily on the tablet's filtering and
+sampling rate (acceleration, jerk) were dropped. The deployed model uses 7 features per task: total time, on-surface time,
+pen-up time, number of pen-downs, mean speed, x-extent and y-extent.
+
+| AD feature set (tasks 2, 4, 24) | Features | RF accuracy | RF AUC |
+|---|---|---|---|
+| Phone-computable (11 per task) | 33 | 0.784 | 0.862 |
+| Reproducible incl. acc/jerk (9 per task) | 27 | 0.792 | 0.858 |
+| **Robust: timing, pen-downs, speed, extent (7 per task) — deployed** | 21 | 0.771 | 0.857 |
+
+(Repeated 10-fold × 3, fixed hyperparameters; the nested-CV result for the deployed model is in the table above.)
+
+Unit mapping, derived from DARWIN itself: coordinates are 0.01 mm with the tablet x axis along the paper's vertical
+(task 2 horizontal line: healthy median x-extent 451 vs y-extent 4798), times in ms, speed in 0.01 mm/ms.
+A unit test checks that synthetic phone drawings at normal speed land near DARWIN's healthy medians.
+Final calibration must use healthy volunteers drawing on the app.

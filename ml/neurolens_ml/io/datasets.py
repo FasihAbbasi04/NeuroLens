@@ -70,15 +70,24 @@ DARWIN_FEATURES = [
 DARWIN_NOT_ON_PHONE = {"pressure_mean", "pressure_var", "gmrt_in_air", "mean_acc_in_air",
                        "mean_jerk_in_air", "mean_speed_in_air", "mean_gmrt"}
 DARWIN_PHONE = [f for f in DARWIN_FEATURES if f not in DARWIN_NOT_ON_PHONE]
+# Subset the app can reproduce from raw strokes without depending on DARWIN's exact filtering:
+# timing, pen lifts, speed and size. Same AUC as DARWIN_PHONE in CV (0.857 vs 0.862, RF).
+DARWIN_ROBUST = ["air_time", "paper_time", "total_time", "num_of_pendown",
+                 "mean_speed_on_paper", "max_x_extension", "max_y_extension"]
+DARWIN_FEATURE_SETS = {"full": DARWIN_FEATURES, "phone": DARWIN_PHONE, "robust": DARWIN_ROBUST}
 
 # Tasks mirrored by the NeuroLens app (see PRD section 7).
 DARWIN_APP_TASKS = (2, 4, 24)  # horizontal lines, circle retrace, clock drawing
 
 
-def load_darwin(tasks=DARWIN_APP_TASKS, phone_only: bool = True) -> tuple[pd.DataFrame, pd.Series]:
-    """Returns X (one row per subject) and y (1 = Alzheimer's patient, 0 = healthy)."""
+def load_darwin(tasks=DARWIN_APP_TASKS, phone_only: bool = True, feature_set: str | None = None
+                ) -> tuple[pd.DataFrame, pd.Series]:
+    """Returns X (one row per subject) and y (1 = Alzheimer's patient, 0 = healthy).
+
+    feature_set overrides phone_only: 'full', 'phone' or 'robust'.
+    """
     df = pd.read_csv(config.DARWIN_CSV)
-    feats = DARWIN_PHONE if phone_only else DARWIN_FEATURES
+    feats = DARWIN_FEATURE_SETS[feature_set or ("phone" if phone_only else "full")]
     tasks = range(1, 26) if tasks == "all" else tasks
     cols = [f"{f}{t}" for t in tasks for f in feats]
     X = df[cols].astype(float)
