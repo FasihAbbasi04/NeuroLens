@@ -69,4 +69,6 @@ cd api
 ../.venv/Scripts/python -m pytest -q
 ```
 
-Not done yet: authentication (JWT), MongoDB storage, deployment, clock scoring from the drawing image.
+The report also contains `clock_drawing`: an NHATS-style 0–5 clock score from the rendered clock drawing (needs torch; see `ml/requirements.txt`).
+
+Not done yet: authentication (JWT), MongoDB storage, deployment.

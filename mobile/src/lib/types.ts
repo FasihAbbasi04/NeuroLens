@@ -53,11 +53,22 @@ export interface DiseaseResult {
   note?: string;
 }
 
+export interface ClockResult {
+  available: boolean;
+  score?: number;          // 0-5, NHATS-style
+  label?: string;
+  expected_score?: number;
+  impaired_probability?: number;
+  summary?: string;
+  note?: string;
+}
+
 export interface Report {
   session_id: string;
   completed_tasks: TaskId[];
   parkinsons: DiseaseResult | null;
   alzheimers: DiseaseResult | null;
+  clock_drawing?: ClockResult | null;
   disclaimer: string;
 }
 

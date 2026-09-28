@@ -99,4 +99,6 @@ def test_end_to_end_on_real_phone_recordings(client, subject_label):
     # These subjects were in training, so this checks the plumbing, not generalisation.
     assert (pd_["level"] == "Elevated") == bool(subject_label)
     assert rep["alzheimers"]["tasks_used"] == ["lines", "circle", "clock"]
+    clock = rep["clock_drawing"]
+    assert clock["available"] and 0 <= clock["score"] <= 5 and clock["summary"]
     assert client.get(f"/v1/sessions/{sid}/report").json()["session_id"] == sid

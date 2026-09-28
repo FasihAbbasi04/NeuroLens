@@ -1,0 +1,109 @@
+{
+  "name": "clock_scorer",
+  "backbone": "efficientnet_b0",
+  "labels": {
+    "0": "Not recognisable as a clock",
+    "1": "Severe spatial errors",
+    "2": "Moderate spatial errors, hands missing or wrong",
+    "3": "Errors in the hands",
+    "4": "Minor spatial errors",
+    "5": "Accurate clock"
+  },
+  "validation": "5-fold StratifiedGroupKFold by person; C chosen on fold-1 training data only",
+  "C": 0.005,
+  "cv_per_image": {
+    "accuracy": {
+      "mean": 0.7017675484172938,
+      "sd": 0.01712834424549923
+    },
+    "within_1": {
+      "mean": 0.940640758609654,
+      "sd": 0.007924420020969603
+    },
+    "macro_f1": {
+      "mean": 0.5265974076284148,
+      "sd": 0.04728388363213667
+    },
+    "qwk": {
+      "mean": 0.732444169006902,
+      "sd": 0.026657704514087298
+    },
+    "mae_expected": {
+      "mean": 0.47334307874278786,
+      "sd": 0.010839744875261704
+    },
+    "impaired_auc": {
+      "mean": 0.9089825882800368,
+      "sd": 0.019777081631911428
+    }
+  },
+  "per_source_drawing": {
+    "accuracy": 0.723489932885906,
+    "within_1": 0.9546979865771812,
+    "macro_f1": 0.5886748368876021,
+    "qwk": 0.7707095599412364,
+    "mae_expected": 0.45962786664113603,
+    "impaired_auc": 0.9201462207943782
+  },
+  "confusion_matrix_per_source": [
+    [
+      21,
+      9,
+      1,
+      2,
+      1,
+      0
+    ],
+    [
+      8,
+      20,
+      1,
+      9,
+      6,
+      0
+    ],
+    [
+      4,
+      8,
+      27,
+      20,
+      10,
+      2
+    ],
+    [
+      1,
+      9,
+      5,
+      226,
+      71,
+      32
+    ],
+    [
+      0,
+      7,
+      18,
+      110,
+      590,
+      245
+    ],
+    [
+      1,
+      0,
+      0,
+      32,
+      212,
+      1272
+    ]
+  ],
+  "n_images": 8058,
+  "n_source_drawings": 2980,
+  "n_people": 2662,
+  "class_counts_images": {
+    "0": 102,
+    "1": 132,
+    "2": 71,
+    "3": 1032,
+    "4": 2170,
+    "5": 4551
+  }
+}

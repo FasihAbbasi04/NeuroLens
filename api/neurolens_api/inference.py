@@ -86,3 +86,25 @@ def model_versions() -> dict:
         except FileNotFoundError:
             out[name] = None
     return out
+
+
+@lru_cache
+def clock_scorer():
+    from neurolens_ml.clock.scorer import ClockScorer
+    return ClockScorer.load(ARTIFACTS / "clock_scorer.joblib")
+
+
+def clock_result(tasks: dict[str, dict]) -> dict | None:
+    """NHATS-style clock score (0-5) from the rendered clock drawing. Reported alongside the AD result;
+    not an input to the AD model, because DARWIN has no clock images to train that combination on."""
+    if "clock" not in tasks:
+        return None
+    try:
+        from neurolens_ml.clock.render import render_clock
+        res = clock_scorer().score_image(render_clock(to_recording("clock", tasks["clock"])))
+    except (FileNotFoundError, ImportError) as e:
+        return {"available": False, "note": f"Clock scoring is not available on this server ({type(e).__name__})."}
+    res["available"] = True
+    res["summary"] = (f"Clock drawing scored {res['score']} out of 5: {res['label'].lower()}. "
+                      "Scores of 3 or less are usually followed up with a memory check.")
+    return res

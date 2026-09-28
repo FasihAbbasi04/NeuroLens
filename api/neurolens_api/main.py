@@ -70,6 +70,7 @@ def analyze(session_id: str):
         "completed_tasks": sorted(tasks),
         "parkinsons": inference.pd_result(tasks),
         "alzheimers": inference.ad_result(tasks),
+        "clock_drawing": inference.clock_result(tasks),
         "models": inference.model_versions(),
         "disclaimer": DISCLAIMER,
     }

@@ -7,7 +7,7 @@ import { H2, P, Screen } from "../components/Screen";
 import { api } from "../lib/api";
 import { useSession } from "../lib/session";
 import { colors, space, type } from "../lib/theme";
-import type { DiseaseResult } from "../lib/types";
+import type { ClockResult, DiseaseResult } from "../lib/types";
 
 const LEVEL_STYLE = {
   Low: { fg: colors.low, bg: colors.lowBg, text: "No strong signs were found in your drawings." },
@@ -41,6 +41,29 @@ function ResultCard({ title, r }: { title: string; r: DiseaseResult | null }) {
         </View>
       ))}
       {r.note && <Text style={styles.note}>{r.note}</Text>}
+    </View>
+  );
+}
+
+function ClockCard({ c }: { c: ClockResult | null | undefined }) {
+  if (!c) return null;
+  if (!c.available || c.score == null) {
+    return (
+      <View style={styles.card}>
+        <H2>Clock drawing</H2>
+        <P muted>{c.note ?? "The clock score is not available."}</P>
+      </View>
+    );
+  }
+  const tone = c.score >= 4 ? LEVEL_STYLE.Low : c.score === 3 ? LEVEL_STYLE.Moderate : LEVEL_STYLE.Elevated;
+  return (
+    <View style={styles.card} accessible accessibilityLabel={`Clock drawing score ${c.score} out of 5`}>
+      <View style={styles.cardHead}>
+        <H2>Clock drawing</H2>
+        <View style={[styles.pill, { backgroundColor: tone.bg }]}><Text style={[styles.pillText, { color: tone.fg }]}>{c.score} / 5</Text></View>
+      </View>
+      <P>{c.label}</P>
+      <Text style={styles.meta}>{c.summary}</Text>
     </View>
   );
 }
@@ -82,6 +105,7 @@ export default function Results() {
     <Screen>
       <ResultCard title="Parkinson's signs" r={report.parkinsons} />
       <ResultCard title="Alzheimer's signs" r={report.alzheimers} />
+      <ClockCard c={report.clock_drawing} />
       <View style={styles.disclaimer}><Text style={styles.disclaimerText}>{report.disclaimer}</Text></View>
       <Text style={styles.meta}>Session {report.session_id.slice(0, 8)}</Text>
       <Button label="Start a new screening" variant="secondary" onPress={() => { reset(); router.replace("/"); }} />

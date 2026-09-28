@@ -24,8 +24,8 @@ export const FALLBACK_TASKS: Task[] = [
   },
   {
     id: "clock", order: 5, model: "AD", minutes: 3, title: "Clock",
-    instruction: "Draw a clock face with all the numbers, and set the hands to five past eleven (11:05).",
-    template: { type: "blank", canvas_mm: [60, 60] }, source: "DARWIN task 24",
+    instruction: "Draw a clock face with all the numbers, and set the hands to ten past eleven (11:10).",
+    template: { type: "blank", canvas_mm: [60, 60] }, source: "DARWIN task 24 (timing) + CDT.v3 clock score",
   },
   {
     id: "memory", order: 6, model: "exploratory", minutes: 3, title: "Shape memory",

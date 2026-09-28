@@ -117,3 +117,29 @@ diagnosis), and pen-on-paper spirals barely differ between groups (median turns,
 A model trained on tablet data transfers to phone data reasonably well once each dataset is normalised to its own healthy
 controls, but not the other way round. Compared with the 97% figures the panel quoted, these results come from generic,
 task-level, pressure-free features and honest cross-validation.
+
+## Clock scorer (M10) — 28 Sep 2026
+
+CDT.v3 (Roboflow, CC BY 4.0): 8,058 images = 2,980 source drawings × ~3 augmentations, from 2,662 people, labelled with the
+NHATS-style 0–5 score (hands at "ten past eleven"). The shipped valid/test splits only contain scores 2 and 4, so the data is
+re-split with 5-fold StratifiedGroupKFold **by person**. Model: frozen ImageNet EfficientNet-B0 embeddings (1280-d, computed once
+on CPU) → standardised → balanced multinomial logistic regression (C = 0.005, chosen on fold-1 training data only).
+
+| Metric | Per image (mean ± SD over folds) | Per source drawing |
+|---|---|---|
+| Exact score accuracy (6 classes) | 0.702 ± 0.017 | **0.723** |
+| Within ±1 point | 0.941 ± 0.008 | **0.955** |
+| Quadratic weighted kappa | 0.732 ± 0.027 | **0.771** |
+| Macro-F1 | 0.527 ± 0.047 | 0.589 |
+| Mean absolute error of expected score | 0.473 ± 0.011 | 0.460 |
+| **Impaired (0–3) vs normal (4–5) AUC** | 0.909 ± 0.020 | **0.920** |
+
+Confusion matrix and model card: `ml/artifacts/clock_scorer.confusion.png`, `clock_scorer.card.json`. Most errors are between
+neighbouring scores (4 vs 5, 3 vs 4); scores 0–2 are rare (34–71 source drawings each).
+
+Deployment: the API renders the app's clock strokes as black ink on white at 180 px (`clock/render.py`) and returns
+`clock_drawing` = score, label, expected score and impaired probability. It is reported next to the AD result but is **not** an
+input to the AD model, because DARWIN has no clock images to learn that combination from. The app's clock instruction was
+changed from 11:05 to the standard 11:10 so hand placement matches what the scorer learned; DARWIN's features only use timing,
+speed and size, so they are unaffected. Limitation: training images are scanned pen drawings; finger drawings on a phone look
+cleaner, so the score should be checked on volunteer drawings.
