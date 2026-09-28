@@ -89,13 +89,13 @@ export function MemoryShapes({ mmPerDp, width, height }: { mmPerDp: number; widt
       <Svg width={width} height={height}>
         {memoryShapes().map((s, i) => {
           const x = cx + d(s.x), y = cy + d(s.y), r = d(s.size) / 2;
-          const common = { key: i, fill: "none", stroke: colors.ink, strokeWidth: 3 } as const;
+          const common = { fill: "none", stroke: colors.ink, strokeWidth: 3 } as const;
           switch (s.kind) {
-            case "circle": return <Circle {...common} cx={x} cy={y} r={r} />;
-            case "square": return <Rect {...common} x={x - r} y={y - r} width={2 * r} height={2 * r} />;
-            case "triangle": return <Polyline {...common} points={`${x},${y - r} ${x + r},${y + r} ${x - r},${y + r} ${x},${y - r}`} />;
-            case "diamond": return <Polyline {...common} points={`${x},${y - r} ${x + r},${y} ${x},${y + r} ${x - r},${y} ${x},${y - r}`} />;
-            default: return <Path {...common} d={`M${x - r},${y} L${x + r},${y} M${x},${y - r} L${x},${y + r}`} />;
+            case "circle": return <Circle key={i} {...common} cx={x} cy={y} r={r} />;
+            case "square": return <Rect key={i} {...common} x={x - r} y={y - r} width={2 * r} height={2 * r} />;
+            case "triangle": return <Polyline key={i} {...common} points={`${x},${y - r} ${x + r},${y + r} ${x - r},${y + r} ${x},${y - r}`} />;
+            case "diamond": return <Polyline key={i} {...common} points={`${x},${y - r} ${x + r},${y} ${x},${y + r} ${x - r},${y} ${x},${y - r}`} />;
+            default: return <Path key={i} {...common} d={`M${x - r},${y} L${x + r},${y} M${x},${y - r} L${x},${y + r}`} />;
           }
         })}
       </Svg>
