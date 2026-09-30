@@ -43,7 +43,7 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
   <div class="meta">FYP S26-022-R · FAST School of Computing, NUCES Islamabad<br>
   Team: Fasih Shahid Abbasi (22I-2235), Hamza Ijaz (22I-2330), Ifrah Naseem (22I-2354)<br>
   Supervisor: Dr. Qurat Ul Ain · Co-supervisor: Mr. Muhammad Owais Idrees<br>
-  Report date: 29 September 2026 · Code: github.com/bobmediamarketing-glitch/FYP (private)</div>
+  Report date: 1 October 2026 (updated with verification results) · Code: github.com/bobmediamarketing-glitch/FYP (private)</div>
 </div>
 
 <h2>1. Summary</h2>
@@ -53,6 +53,7 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 <ul>
 <li><b>Built and working:</b> data pipeline, all 30 features, trained models with nested cross-validation, SHAP per activity, clock analyser, memory analyser, heatmaps, FastAPI backend (MongoDB, JWT, AES-256), Expo mobile app with 6 tasks. 30 automated tests pass.</li>
 <li><b>Best results so far:</b> Parkinson's deployed ensemble (phone finger drawings, ParkinsonHW) <b>90.0% accuracy / AUC 0.956</b>; Alzheimer's ensemble (DARWIN) <b>80.0% / AUC 0.875</b>; clock score detects impaired clocks with <b>AUC 0.78</b> on 2,980 real clock scans.</li>
+<li><b>Verified:</b> shuffled-label tests fall to chance (p = 0.01) and 95% confidence intervals are reported. A cross-device test (phone ↔ tablet) shows the features transfer, but each new device needs a short calibration with healthy people (Section 4.2).</li>
 <li><b>Critical gaps:</b> no public dataset has the three-line task, the memory task, or clock drawings with a diagnosis. Data requests to DARWIN, NHATS and Johns Hopkins are ready to send. The app has not yet been tested on real phones or with volunteers.</li>
 </ul>
 </div>
@@ -138,7 +139,8 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 <table>
 <tr><th>Model</th><th>Before (earlier build)</th><th>Now (proposal rebuild)</th><th>Comment</th></tr>
 <tr><td>PD, spiral + wave</td><td class="n">92.7% · AUC 0.967 (LogReg, earlier features)</td><td class="n">79.7% · AUC 0.837 (ensemble, proposal 14 only)</td><td>Proposal features alone are weaker on this data</td></tr>
-<tr><td>PD, spiral only</td><td class="n">89.9% · AUC 0.950</td><td class="n">84.2% · AUC 0.907 (ensemble)</td><td>Sensitivity 89%, specificity 87% at threshold</td></tr>
+<tr><td>PD, spiral only (proposal 14)</td><td class="n">89.9% · AUC 0.950</td><td class="n">84.2% · AUC 0.907 (ensemble)</td><td>Sensitivity 89%, specificity 87% at threshold</td></tr>
+<tr><td>PD, spiral only, proposal 14 + 5 additional (deployed backup)</td><td class="n">—</td><td class="n">89.9% · AUC 0.948 (ensemble)</td><td>Used when the wave task is skipped</td></tr>
 <tr><td><b>PD, proposal 14 + 5 additional (deployed)</b></td><td class="n">—</td><td class="n"><b>90.0% · AUC 0.956</b> (ensemble)</td><td>At threshold: sensitivity 86%, specificity 97%</td></tr>
 <tr><td>AD, DARWIN (lines + clock)</td><td class="n">76.9% · AUC 0.858 (RF, lines + circle + clock)</td><td class="n"><b>80.0% · AUC 0.875</b> (ensemble)</td><td>At threshold: sensitivity 81%, specificity 80%. Circle task removed per proposal</td></tr>
 <tr><td>AD, clock task only</td><td class="n">—</td><td class="n">68.3% · AUC 0.760</td><td>Why the back-and-forth line task was kept</td></tr>
@@ -147,7 +149,46 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 <tr><td>Clock digit recogniser</td><td class="n">—</td><td class="n">98.8% (MNIST test)</td><td></td></tr>
 <tr><td>Heatmap validity</td><td class="n">—</td><td class="n">PD highlighted 5–6× more than HC</td><td>ParkinsonHW</td></tr>
 </table>
-<div class="box warn">Small datasets (58 people for PD) make fold-to-fold spread wide (± 13–18 percentage points). Numbers should be presented with their standard deviations, and an external phone dataset or our own volunteer data is needed before claiming generalisation.</div>
+<div class="box warn">Small datasets (58 people for PD) make fold-to-fold spread wide (± 13–18 percentage points). Numbers should be presented with their standard deviations and confidence intervals (Section 4.1), and our own volunteer data is needed before claiming generalisation to other devices (Section 4.2).</div>
+
+<h3>4.1 Are the accuracies correct? (verification, 1 Oct 2026)</h3>
+<table>
+<tr><th>Check</th><th>Parkinson's (deployed, 90.0%)</th><th>Alzheimer's (deployed, 80.0%)</th></tr>
+<tr><td>Same person counted twice</td><td>None</td><td>None (one pair of different people with identical values; not a leak)</td></tr>
+<tr><td>Permutation test: retrain with shuffled labels 100 times (should fall to AUC 0.5)</td><td class="n">0.49 shuffled vs 0.94 real · p = 0.01</td><td class="n">0.51 shuffled vs 0.87 real · p = 0.01</td></tr>
+<tr><td>95% confidence interval, AUC</td><td class="n">0.886 – 0.999</td><td class="n">0.826 – 0.928</td></tr>
+<tr><td>95% confidence interval, accuracy</td><td class="n">81% – 97%</td><td class="n">74% – 86%</td></tr>
+<tr><td>Strongest single feature (AUC alone)</td><td>spiral speed variability 0.93</td><td>line total time 0.79</td></tr>
+</table>
+<p>Both models collapse to chance when the labels are shuffled, so the accuracy comes from real patterns in the drawings, not from a leak between training and test data. The 5 additional PD measures were first chosen after looking at the same dataset; Section 4.3 shows this did not inflate the result.</p>
+
+<h3>4.2 Pooling datasets and testing on a different device (PaHaW)</h3>
+<p>Features were re-expressed relative to the healthy controls of the same dataset (healthy-referenced normalisation), so that "slower than healthy people on this device" means the same on a phone and a tablet. Spiral task, 19 features, deployed ensemble settings.</p>
+<table>
+<tr><th>Experiment</th><th>Result (ensemble)</th><th>Meaning</th></tr>
+<tr><td>ParkinsonHW CV, training + all PaHaW spirals</td><td class="n">90.3% · AUC 0.928 (vs 89.0% · 0.948 alone)</td><td>No real gain for the phone model; differences within fold spread</td></tr>
+<tr><td>PaHaW CV, training + all ParkinsonHW spirals</td><td class="n">62.5% · AUC 0.640 (vs 54.1% · 0.543 alone)</td><td>Pooling helps the weaker dataset</td></tr>
+<tr><td>Train ParkinsonHW → test PaHaW, no calibration</td><td class="n">54.2% · AUC 0.621 · specificity 19%</td><td>Flags most healthy people on a new device</td></tr>
+<tr><td>Train ParkinsonHW → test PaHaW, 10 healthy people as reference</td><td class="n">56.4% · AUC 0.634 · specificity 81%</td><td>Calibration restores the balance</td></tr>
+<tr><td>Train PaHaW → test ParkinsonHW, no calibration</td><td class="n">56.9% · AUC 0.824 · specificity 23%</td><td>Ranking transfers across devices</td></tr>
+<tr><td>Train PaHaW → test ParkinsonHW, 10 healthy people as reference</td><td class="n">71.3% · AUC 0.766 · sens. 80% · spec. 59%</td><td>Calibration makes the cut-off usable</td></tr>
+</table>
+<div class="box key"><b>Findings.</b>
+<ol>
+<li>The pressure-free features transfer between devices: a model trained only on tablet-pen spirals ranks phone-drawn patients above controls (AUC 0.82). This supports the proposal's pressure-agnostic approach.</li>
+<li>The decision threshold does not transfer: without a healthy reference from the new device the model calls almost everyone a patient. A short calibration with about 10 healthy people per device fixes this. The app therefore needs per-device healthy calibration (volunteer collection, M20–M21).</li>
+<li>PaHaW spirals are weak even within PaHaW (AUC about 0.54–0.63), because its patients were recorded ON medication; this caps any external test on PaHaW. The deployed model stays trained on phone data only, and PaHaW is kept as the external test.</li>
+</ol></div>
+
+<h3>4.3 Choosing the additional measures inside cross-validation</h3>
+<p>To remove the optimism caveat, the 14 proposal features per task are always kept and the inner cross-validation decides how many of the earlier candidate measures to add (none, 5 or all 19) and which ones, using the training folds only. The outer 10-fold × 3 score is then an unbiased estimate of the whole procedure.</p>
+<table>
+<tr><th>Parkinson's, spiral + wave</th><th>Accuracy</th><th>AUC</th><th>Sensitivity</th><th>Specificity</th></tr>
+<tr><td>Proposal 14 only</td><td class="n">79.7% ± 17.9</td><td class="n">0.837 ± 0.189</td><td class="n">82.2%</td><td class="n">76.7%</td></tr>
+<tr><td>Proposal 14 + 5 hand-picked (deployed)</td><td class="n">90.0% ± 12.1</td><td class="n">0.956 ± 0.095</td><td class="n">92.2%</td><td class="n">87.8%</td></tr>
+<tr><td><b>Proposal 14 + measures chosen inside CV (unbiased)</b></td><td class="n"><b>91.1% ± 12.9</b></td><td class="n"><b>0.959 ± 0.094</b></td><td class="n">92.2%</td><td class="n">90.0%</td></tr>
+</table>
+<p>The inner cross-validation added all 19 candidates in 26 of 30 folds and 5 in the other 4. Speed variability (spiral and wave), speed peaks per second and the wave's deviation from a smooth line were chosen in every fold. Because the unbiased estimate (91.1%) matches the deployed model (90.0%), the hand-picked extras did <b>not</b> inflate the reported accuracy. The spiral-only version of this check is still running.</p>
 
 <h2 class="pb">5. Master tracking table</h2>
 <table>
@@ -162,6 +203,7 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 <tr><td rowspan="3">Models</td><td>PD ensemble (nested CV)</td><td><span class="pill done">Done</span></td><td>90.0%, AUC 0.956</td></tr>
 <tr><td>AD ensemble (nested CV)</td><td><span class="pill done">Done</span></td><td>80.0%, AUC 0.875</td></tr>
 <tr><td>Clock score, memory score</td><td><span class="pill done">Done</span></td><td>Retrain clock score on NHATS diagnosis once available</td></tr>
+<tr><td>Verification</td><td>Permutation tests, confidence intervals, cross-device test (PaHaW), feature choice inside CV</td><td><span class="pill done">Done</span></td><td>Spiral-only feature-choice check still running</td></tr>
 <tr><td rowspan="2">Explainability</td><td>SHAP per feature and per activity, worked examples</td><td><span class="pill done">Done</span></td><td>Comprehensive SHAP report page after training</td></tr>
 <tr><td>Heatmap overlays</td><td><span class="pill done">Done</span></td><td>—</td></tr>
 <tr><td rowspan="4">App &amp; backend</td><td>Mobile app, 6 tasks, results screen</td><td><span class="pill done">Done</span></td><td>Test on real Android/iOS phones</td></tr>
