@@ -14,12 +14,23 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from neurolens_ml.explain.biomarkers import describe  # noqa: E402
+from neurolens_ml.explain.shap_explain import explain_one  # noqa: E402
+from neurolens_ml.io.datasets import load_darwin  # noqa: E402
+from neurolens_ml.models.final import ModelBundle  # noqa: E402
 from neurolens_ml.explain.heatmap import heatmap  # noqa: E402
+from neurolens_ml.features import proposal_pd as P  # noqa: E402
 from neurolens_ml.features.proposal_pd import EXTRAS  # noqa: E402
 from neurolens_ml.io.datasets import load_parkinsonhw  # noqa: E402
 from neurolens_ml.memory import FLAG_BELOW, TARGETS  # noqa: E402
 
 A = ROOT / "artifacts"
+# Feature tables, to recompute the worked examples with the current explanation code.
+_sp = P.table(load_parkinsonhw("spiral"), "spiral", extras=True)
+_wv = P.table(load_parkinsonhw("wave"), "wave", extras=True).drop(columns="label")
+_ypd = _sp.pop("label")
+_pd = _sp.add_prefix("sp_").join(_wv.add_prefix("wv_"), how="inner")
+_ad, _yad = load_darwin(tasks=(2, 24), feature_set="robust")
+TABLES = {"pd": (_pd, _ypd.loc[_pd.index]), "ad": (_ad, _yad)}
 extra = {f"sp_{k}" for k in EXTRAS["spiral"]} | {f"wv_{k}" for k in EXTRAS["wave"]}
 out = {"models": {}}
 for name in ("pd_plus", "pd_plus_spiral", "pd_proposal", "pd_proposal_spiral", "ad_proposal"):
@@ -34,9 +45,14 @@ for name in ("pd_plus", "pd_plus_spiral", "pd_proposal", "pd_proposal_spiral", "
         rows.append({"feature": r.feature, "mean_abs_shap": round(float(r.mean_abs_shap), 5), "biomarker": d["biomarker"],
                      "measure": d["measure"], "task": d["task"], "additional": r.feature in extra})
     share = imp.assign(task=[describe(f)["task"] for f in imp.feature]).groupby("task")["mean_abs_shap"].sum()
-    ex = json.loads((A / f"{name}.examples.json").read_text())
-    for v in ex.values():
-        v.pop("all_features", None)
+    saved = json.loads((A / f"{name}.examples.json").read_text())
+    bundle = ModelBundle.load(A / f"{name}.joblib")
+    X, _ = TABLES["ad" if name.startswith("ad") else "pd"]
+    ex = {}
+    for k, v in saved.items():
+        e = explain_one(bundle, X.loc[v["subject"], bundle.features])
+        e.pop("all_features", None)
+        ex[k] = {"subject": v["subject"], **e}
     out["models"][name] = {
         "disease": card["disease"], "dataset": card["dataset"], "n": card["n"], "n_positive": card["n_positive"],
         "n_features": len(card["features"]), "validation": card["validation"], "all_models": card["all_models"],

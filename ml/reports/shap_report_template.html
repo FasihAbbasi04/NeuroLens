@@ -83,6 +83,24 @@ pre.md{white-space:pre-wrap;font:13px/1.5 var(--mono);margin:0}
   </section>
 
   <section>
+    <div class="eyebrow">Verification</div>
+    <h2>How much to trust these numbers</h2>
+    <div class="panel">
+      <div class="tablewrap"><table>
+        <thead><tr><th>Check</th><th>Parkinson's (deployed)</th><th>Alzheimer's (deployed)</th></tr></thead>
+        <tbody>
+          <tr><td>Retrained on shuffled labels, 100 times</td><td class="num">AUC 0.49 vs 0.94 real</td><td class="num">AUC 0.51 vs 0.87 real</td></tr>
+          <tr><td>95% confidence interval, AUC</td><td class="num">0.886 – 0.999</td><td class="num">0.826 – 0.928</td></tr>
+          <tr><td>95% confidence interval, accuracy</td><td class="num">81% – 97%</td><td class="num">74% – 86%</td></tr>
+          <tr><td>Extra measures chosen inside cross-validation</td><td class="num">91.1%, AUC 0.959</td><td class="num">not needed</td></tr>
+        </tbody>
+      </table></div>
+      <p>Shuffled labels drop both models to chance, so the scores come from real patterns in the drawings. Choosing the additional Parkinson's measures inside cross-validation gives the same accuracy as the deployed model, so picking them by hand did not inflate it.</p>
+      <p><b>Across devices.</b> A model trained only on tablet-pen spirals (PaHaW) still ranks phone-drawn patients above controls (AUC 0.82), so the features themselves transfer. The cut-off does not: without a healthy reference from the new device, most healthy people are flagged. Ten healthy people from that device fix the balance (accuracy 57% → 71%). The app will need this calibration step on each phone model.</p>
+    </div>
+  </section>
+
+  <section>
     <div class="eyebrow">Alzheimer's · beside the risk</div>
     <h2>Clock score (proposal clock features, validated on CDT.v3)</h2>
     <div class="panel" id="clockPanel"></div>
@@ -104,7 +122,7 @@ pre.md{white-space:pre-wrap;font:13px/1.5 var(--mono);margin:0}
     <h2>Limits to state in the thesis</h2>
     <div class="panel">
       <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:72ch">
-        <li>ParkinsonHW has 58 people, so fold-to-fold spread is wide (see ± columns). An external phone dataset is still needed.</li>
+        <li>ParkinsonHW has 58 people, so fold-to-fold spread is wide (see ± columns and the confidence intervals). An external phone dataset or our own volunteers are still needed.</li>
         <li>DARWIN was recorded with a pen on a tablet; only features a phone can also measure are used, converted to DARWIN units.</li>
         <li>No public dataset has the three-line task or the memory task: their features are measured and shown but do not feed a model yet.</li>
         <li>SHAP explains the model, not the disease. A feature that raises the estimate is a sign the model learned, not a diagnosis.</li>
