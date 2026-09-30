@@ -1,0 +1,252 @@
+<title>NeuroLens SHAP Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;700;800&family=Public+Sans:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#F5F7F7; --paper:#FFFFFF; --ink:#18232B; --ink2:#4A5863; --muted:#7B8891; --line:#DCE3E5;
+  --accent:#1E6F7A; --accentSoft:#E1EFF0; --raise:#C2413B; --lower:#2E8559; --warn:#A26A12; --pd:#6B4FA8; --ad:#1E6F7A;
+  --display:"Libre Franklin",system-ui,sans-serif; --body:"Public Sans",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  color-scheme:dark; --bg:#0F1517; --paper:#172023; --ink:#E6EDEF; --ink2:#AFBCC2; --muted:#7E8C93; --line:#2A373B;
+  --accent:#5CB3BD; --accentSoft:#1B3236; --raise:#E8716A; --lower:#5FC08D; --warn:#E0A64A; --pd:#A98CE6; --ad:#5CB3BD;}}
+:root[data-theme="dark"]{
+  color-scheme:dark; --bg:#0F1517; --paper:#172023; --ink:#E6EDEF; --ink2:#AFBCC2; --muted:#7E8C93; --line:#2A373B;
+  --accent:#5CB3BD; --accentSoft:#1B3236; --raise:#E8716A; --lower:#5FC08D; --warn:#E0A64A; --pd:#A98CE6; --ad:#5CB3BD;}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--body);padding:0 16px}
+main{max-width:940px;margin:0 auto;padding-block:40px 80px;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(28px,5vw,40px);font-weight:800;letter-spacing:-.01em}
+h2{font-size:24px;font-weight:800}
+h3{font-size:16px;font-weight:700}
+p{margin:0;max-width:68ch}
+.eyebrow{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.lede{font-size:17px;color:var(--ink2)}
+section{display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:600 12px var(--mono);letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+td.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr.deployed td{font-weight:600;background:var(--accentSoft)}
+.tag{display:inline-block;font:600 11px var(--mono);padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--ink2)}
+.tag.pd{color:var(--pd);border-color:var(--pd)} .tag.ad{color:var(--ad);border-color:var(--ad)} .tag.extra{color:var(--warn);border-color:var(--warn)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{border-left:3px solid var(--accent);padding:4px 12px}
+.kpi b{display:block;font:700 24px var(--display)}
+.kpi span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{font:600 13px var(--body);padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--ink2);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg text{fill:var(--ink2);font-family:var(--body)}
+.share{display:flex;height:30px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.share div{display:flex;align-items:center;justify-content:center;font:600 12px var(--mono);color:#fff;min-width:0;white-space:nowrap;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;max-width:72ch}
+.note{border-left:3px solid var(--warn);padding:6px 12px;color:var(--ink2);font-size:14px}
+pre.md{white-space:pre-wrap;font:13px/1.5 var(--mono);margin:0}
+</style>
+
+<main>
+  <header style="display:flex;flex-direction:column;gap:12px">
+    <div class="eyebrow">NeuroLens · FAST-NUCES Islamabad · FYP S26-022-R</div>
+    <h1>How NeuroLens explains every score</h1>
+    <p class="lede">SHAP (Shapley additive explanations) splits each screening result into the contribution of every drawing measurement. This report shows, for each deployed model, how well it screens, which measurements drive it overall, how the explanation divides between the drawing activities, and one worked patient and control. It also covers the clock score, the memory score and the drawing heatmaps shown beside the Alzheimer's result.</p>
+    <p class="small muted" id="stamp"></p>
+  </header>
+
+  <section>
+    <h2>How a result is built</h2>
+    <div class="panel">
+      <ol class="steps">
+        <li>The phone records each drawing as points: position in millimetres, time in milliseconds, finger down or up. No pressure, because phone screens cannot measure it.</li>
+        <li>Features are computed per activity: the proposal's 14 Parkinson's features for the spiral, wave and three lines, plus 5 additional measures on the spiral and wave; DARWIN-compatible timing, pen-lift, speed and size features for the back-and-forth line and the clock.</li>
+        <li>An ensemble of Random Forest, SVM and XGBoost (soft voting) turns the features into a probability. A threshold chosen for at least 80% sensitivity sets the level (Low, Moderate, Elevated). Drawings far outside the training data are reported as Inconclusive.</li>
+        <li>SHAP gives each feature a signed contribution in probability points. They add up exactly: <span class="mono">base value + Σ SHAP = the person's probability</span>. Summing a task's features gives that activity's share of the explanation.</li>
+        <li>The heatmap colours the parts of the drawing behind the features that raised the risk, and marks pauses.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="models">
+    <div class="eyebrow">Models</div>
+    <h2>Screening models and their explanations</h2>
+    <div class="tabs" role="tablist" id="modelTabs"></div>
+    <div id="modelBody" style="display:flex;flex-direction:column;gap:16px"></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Alzheimer's · beside the risk</div>
+    <h2>Clock score (proposal clock features, validated on CDT.v3)</h2>
+    <div class="panel" id="clockPanel"></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Alzheimer's · beside the risk</div>
+    <h2>Memory score</h2>
+    <div class="panel" id="memoryPanel"></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Heatmaps</div>
+    <h2>Do the heatmaps point at real differences?</h2>
+    <div class="panel" id="heatPanel"></div>
+  </section>
+
+  <section>
+    <h2>Limits to state in the thesis</h2>
+    <div class="panel">
+      <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:72ch">
+        <li>ParkinsonHW has 58 people, so fold-to-fold spread is wide (see ± columns). An external phone dataset is still needed.</li>
+        <li>DARWIN was recorded with a pen on a tablet; only features a phone can also measure are used, converted to DARWIN units.</li>
+        <li>No public dataset has the three-line task or the memory task: their features are measured and shown but do not feed a model yet.</li>
+        <li>SHAP explains the model, not the disease. A feature that raises the estimate is a sign the model learned, not a diagnosis.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct = (v) => (100 * v).toFixed(1) + "%";
+const TASK_COLORS = {"spiral":"#6B4FA8","wave":"#9C7FD6","lines":"#B99BE8","line drawing":"#1E6F7A","clock drawing":"#4FA3AE"};
+$("#stamp").textContent = "Generated " + D.generated + " from the trained model files in ml/artifacts.";
+
+const TITLES = {pd_plus:"Parkinson's · spiral + wave (deployed)", pd_plus_spiral:"Parkinson's · spiral only (deployed when wave is skipped)",
+  pd_proposal:"Parkinson's · proposal 14 only (comparison)", pd_proposal_spiral:"Parkinson's · proposal 14, spiral only (comparison)",
+  ad_proposal:"Alzheimer's · back-and-forth line + clock (deployed)"};
+
+function bars(rows, max) {
+  const top = rows.slice(0, 15), W = 620, rowH = 24, left = 290, H = top.length * rowH + 10;
+  const scale = (W - left - 60) / max;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Mean absolute SHAP per feature">`;
+  top.forEach((r, i) => {
+    const y = i * rowH + 4, w = Math.max(1, r.mean_abs_shap * scale);
+    const label = `${r.measure} (${r.task})`;
+    s += `<text x="${left - 8}" y="${y + 15}" text-anchor="end" font-size="12">${esc(label.length > 44 ? label.slice(0, 43) + "…" : label)}${r.additional ? " *" : ""}</text>`;
+    s += `<rect x="${left}" y="${y + 3}" width="${w}" height="16" rx="2" fill="${TASK_COLORS[r.task] || "#888"}"></rect>`;
+    s += `<text x="${left + w + 6}" y="${y + 15}" font-size="11" font-family="JetBrains Mono,monospace">${r.mean_abs_shap.toFixed(3)}</text>`;
+  });
+  return s + "</svg>";
+}
+
+function waterfall(ex) {
+  const rows = ex.top_biomarkers || [];
+  const items = (ex.by_task || []).map((t) => ({label: t.task + " task", v: t.shap_sum}));
+  const base = ex.base_value, W = 620, rowH = 30, left = 170, H = (items.length + 2) * rowH + 24;
+  const all = [base, ex.model_output]; let acc = base;
+  items.forEach((it) => { acc += it.v; all.push(acc); });
+  const lo = Math.min(0, ...all), hi = Math.max(1, ...all), sc = (W - left - 70) / (hi - lo), X = (v) => left + (v - lo) * sc;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Contribution of each activity">`;
+  const row = (i, label, a, b, color, txt) => {
+    const y = i * rowH + 8, x = X(Math.min(a, b)), w = Math.max(2, Math.abs(X(b) - X(a)));
+    s += `<text x="${left - 8}" y="${y + 17}" text-anchor="end" font-size="12">${esc(label)}</text>`;
+    s += `<rect x="${x}" y="${y + 4}" width="${w}" height="18" rx="2" fill="${color}"></rect>`;
+    s += `<text x="${Math.max(X(a), X(b)) + 6}" y="${y + 17}" font-size="11" font-family="JetBrains Mono,monospace">${txt}</text>`;
+  };
+  row(0, "base value", lo, base, "var(--muted)", base.toFixed(3));
+  acc = base;
+  items.forEach((it, i) => { row(i + 1, it.label, acc, acc + it.v, it.v > 0 ? "var(--raise)" : "var(--lower)", (it.v > 0 ? "+" : "") + it.v.toFixed(3)); acc += it.v; });
+  row(items.length + 1, "probability", lo, ex.model_output, "var(--ink)", ex.model_output.toFixed(3));
+  const tx = X(ex.threshold);
+  s += `<line x1="${tx}" x2="${tx}" y1="4" y2="${H - 14}" stroke="var(--warn)" stroke-dasharray="4 3"></line>`;
+  s += `<text x="${tx}" y="${H - 2}" text-anchor="middle" font-size="11">threshold ${ex.threshold.toFixed(2)}</text>`;
+  s += "</svg>";
+  const bio = rows.map((b) => `<li>${esc(b.summary)} <span class="mono small muted">(${b.shap > 0 ? "+" : ""}${b.shap.toFixed(3)})</span></li>`).join("");
+  return `${s}<ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px">${bio}</ul>`;
+}
+
+function renderModel(name) {
+  const m = D.models[name], d = m.deployed;
+  const algos = Object.entries(m.all_models).map(([k, v]) =>
+    `<tr class="${k === "Ensemble" ? "deployed" : ""}"><td>${k}${k === "Ensemble" ? " (deployed)" : ""}</td><td class="num">${pct(v.accuracy)}</td><td class="num">${v.auc.toFixed(3)}</td><td class="num">${pct(v.sensitivity)}</td><td class="num">${pct(v.specificity)}</td></tr>`).join("");
+  const shares = Object.entries(m.activity_share_pct).sort((a, b) => b[1] - a[1]);
+  const shareBar = shares.map(([t, v]) => `<div style="width:${v}%;background:${TASK_COLORS[t] || "#888"}" title="${esc(t)} ${v}%">${v >= 12 ? esc(t) + " " + v + "%" : ""}</div>`).join("");
+  const legend = shares.map(([t, v]) => `<span><i style="background:${TASK_COLORS[t] || "#888"}"></i>${esc(t)} ${v}%</span>`).join("");
+  const max = Math.max(...m.importance.map((r) => r.mean_abs_shap));
+  const hasExtra = m.importance.some((r) => r.additional);
+  const ex = m.examples;
+  $("#modelBody").innerHTML = `
+    <div class="panel">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="tag ${m.disease.toLowerCase()}">${m.disease}</span><span class="small muted">${esc(m.dataset)}</span></div>
+      <div class="kpis">
+        <div class="kpi"><b class="mono">${pct(d.accuracy)}</b><span>accuracy ± ${pct(d.accuracy_sd)}</span></div>
+        <div class="kpi"><b class="mono">${d.auc.toFixed(3)}</b><span>AUC ± ${d.auc_sd.toFixed(3)}</span></div>
+        <div class="kpi"><b class="mono">${pct(m.at_threshold.sensitivity)}</b><span>sensitivity at threshold ${m.threshold.toFixed(2)}</span></div>
+        <div class="kpi"><b class="mono">${pct(m.at_threshold.specificity)}</b><span>specificity at threshold</span></div>
+      </div>
+      <p class="small muted">${esc(m.validation)}. ${m.n} people (${m.n_positive} patients), ${m.n_features} features.</p>
+    </div>
+    <div class="panel"><h3>All five algorithms, same nested cross-validation</h3>
+      <div class="tablewrap"><table><thead><tr><th>Model</th><th>Accuracy</th><th>AUC</th><th>Sensitivity</th><th>Specificity</th></tr></thead><tbody>${algos}</tbody></table></div>
+      <p class="small muted">The ensemble is deployed because the proposal specifies it. Sensitivity and specificity here use a 0.5 cut-off; the deployed threshold is tuned for ≥ 80% sensitivity.</p>
+    </div>
+    <div class="panel"><h3>Share of the explanation by activity</h3>
+      <div class="share">${shareBar}</div><div class="legend">${legend}</div>
+      <p class="small muted">Mean absolute SHAP summed over each activity's features, across everyone in the training data.</p>
+    </div>
+    <div class="panel"><h3>Top measurements overall (mean |SHAP|, probability points)</h3>
+      <div class="tablewrap">${bars(m.importance, max)}</div>
+      ${hasExtra ? '<p class="small muted">* additional measure, not one of the proposal\'s 14 features.</p>' : ""}
+    </div>
+    <div class="grid2">
+      <div class="panel"><h3>Worked example: patient ${esc(ex.patient.subject)}</h3><p class="small">Level <b>${esc(ex.patient.level)}</b>, probability ${ex.patient.probability.toFixed(3)}</p>${waterfall(ex.patient)}</div>
+      <div class="panel"><h3>Worked example: control ${esc(ex.control.subject)}</h3><p class="small">Level <b>${esc(ex.control.level)}</b>, probability ${ex.control.probability.toFixed(3)}</p>${waterfall(ex.control)}</div>
+    </div>`;
+}
+
+const names = Object.keys(D.models);
+const tabs = $("#modelTabs");
+names.forEach((n, i) => {
+  const b = document.createElement("button");
+  b.role = "tab"; b.id = "tab-" + n; b.textContent = TITLES[n] || n;
+  b.setAttribute("aria-selected", i === 0 ? "true" : "false");
+  b.onclick = () => { tabs.querySelectorAll("button").forEach((x) => x.setAttribute("aria-selected", "false")); b.setAttribute("aria-selected", "true"); renderModel(n); };
+  tabs.appendChild(b);
+});
+renderModel(names[0]);
+
+// Clock
+const cc = D.clock_composite;
+const coef = Object.entries(cc.coefficients).map(([k, v]) => `<tr><td>${esc(k.replace(/_/g, " "))}</td><td class="num">${v > 0 ? "+" : ""}${v.toFixed(3)}</td></tr>`).join("");
+$("#clockPanel").innerHTML = `
+  <p>The app renders the clock drawing to an image, finds the circle, reads the numbers with a digit recogniser (MNIST CNN, 98.8% test accuracy) and checks the hands against 11:10. Stroke order gives "circle drawn before numbers" and the timestamps give the four timing features. The same image pipeline was run on 2,980 scanned clocks from CDT.v3 with NHATS 0–5 scores.</p>
+  <div class="kpis">
+    <div class="kpi"><b class="mono">${cc.cv.impaired_auc.toFixed(3)}</b><span>AUC, impaired (score ≤ 3)</span></div>
+    <div class="kpi"><b class="mono">${pct(cc.cv.within1)}</b><span>score within ±1</span></div>
+    <div class="kpi"><b class="mono">${cc.cv.qwk.toFixed(3)}</b><span>quadratic weighted kappa</span></div>
+    <div class="kpi"><b class="mono">${cc.cv.spearman.toFixed(3)}</b><span>Spearman ρ with score</span></div>
+  </div>
+  <div class="grid2">
+    <div class="tablewrap"><table><thead><tr><th>Feature (standardised)</th><th>Weight in score</th></tr></thead><tbody>${coef}</tbody></table></div>
+    <div><pre class="md">${esc(D.clock)}</pre></div>
+  </div>
+  <p class="small muted">Person-grouped 5-fold CV. The clock score is a transparent linear score, so its weights are its explanation; healthy ranges shown in the app are the 10th–90th percentiles of clocks scored 5/5.</p>`;
+
+// Memory
+$("#memoryPanel").innerHTML = `
+  <p>Five shapes are shown for 60 seconds, then hidden. The redrawn items are grouped, classified (circle, square, triangle, cross, diamond) and matched to the originals. The score is the mean of four proposal features, as a percentage.</p>
+  <div class="tablewrap"><table><thead><tr><th>Feature</th><th>Flag below</th></tr></thead><tbody>
+    ${Object.entries(D.memory.flag_below).map(([k, v]) => `<tr><td>${esc(k.replace(/_/g, " "))}</td><td class="num">${Math.round(v * 100)}%</td></tr>`).join("")}
+  </tbody></table></div>
+  <p class="note">No public dataset contains this task, so the thresholds are design values, not learned from patients. They should be replaced by percentiles from the team's volunteer data before any claim is made.</p>`;
+
+// Heatmaps
+const hv = D.heatmap_validation;
+$("#heatPanel").innerHTML = `
+  <p>For every ParkinsonHW drawing, the share of the line highlighted by each heatmap channel on its own. If the heatmap tracks real signs, patients' drawings should light up more than controls'.</p>
+  <div class="tablewrap"><table><thead><tr><th>Activity / channel</th><th>Parkinson's</th><th>Healthy</th><th>Ratio</th></tr></thead><tbody>
+    ${Object.entries(hv).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${pct(v.pd)}</td><td class="num">${pct(v.healthy)}</td><td class="num">${v.healthy > 0 ? (v.pd / v.healthy).toFixed(1) + "×" : "–"}</td></tr>`).join("")}
+  </tbody></table></div>
+  <p class="small muted">Tremor: local jerk above the healthy 90th percentile. Slowness: speed below the healthy 10th percentile. Hesitation: pauses under 5 mm/s for at least 0.15 s. In the app each channel is weighted by the SHAP of the matching features, so a drawing the model found typical shows no hot spots.</p>`;
+</script>

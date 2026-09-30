@@ -1,17 +1,17 @@
-export type TaskId = "spiral" | "wave" | "lines" | "circle" | "clock" | "memory";
+export type TaskId = "spiral" | "wave" | "lines" | "lines_repeat" | "clock" | "memory";
 
 export type Template =
   | { type: "archimedes_spiral"; turns: number; r_max_mm: number }
-  | { type: "sine_wave"; length_mm: number; amplitude_mm: number; periods: number }
+  | { type: "vertical_wave"; height_mm: number; width_mm: number; periods: number }
   | { type: "two_dots"; distance_mm: number }
-  | { type: "circle"; diameter_mm: number }
+  | { type: "three_lines"; count: number; length_mm: number; gap_mm: number }
   | { type: "blank"; canvas_mm: [number, number] }
   | { type: "shapes"; count: number; view_seconds: number };
 
 export interface Task {
   id: TaskId;
   order: number;
-  model: "PD" | "AD" | "exploratory";
+  model: "PD" | "AD";
   minutes: number;
   title: string;
   instruction: string;
@@ -40,6 +40,15 @@ export interface Biomarker {
   band: "high" | "low" | "typical" | "unknown";
   effect: "raises risk" | "lowers risk";
   healthy_percentile: number | null;
+  additional?: boolean;   // an extra measure, not one of the proposal's 14 PD features
+}
+
+export interface HeatmapData {
+  task: string;
+  points: [number, number, number, number][];   // x_mm, y_mm, intensity 0-1, stroke index
+  pauses: [number, number, number][];            // x_mm, y_mm, seconds
+  weights: Record<string, number>;
+  hot_share: number;
 }
 
 export interface DiseaseResult {
@@ -53,16 +62,37 @@ export interface DiseaseResult {
   top_biomarkers: Biomarker[];
   tasks_used: TaskId[];
   note?: string;
+  heatmaps?: HeatmapData[];
+  lines_measurements?: { features: Record<string, number | null>; note: string };
+}
+
+export interface ScoreFeature {
+  feature: string;
+  name: string;
+  measure: string;
+  value: number | null;
+  healthy_range: [number, number];
+  flag: boolean;
 }
 
 export interface ClockResult {
   available: boolean;
-  score?: number;          // 0-5, NHATS-style
+  score?: number;          // 0-5, NHATS scale
   label?: string;
-  expected_score?: number;
-  impaired_probability?: number;
+  features?: ScoreFeature[];
+  timing?: Record<string, number | null>;
+  flags?: string[];
   summary?: string;
   note?: string;
+}
+
+export interface MemoryResult {
+  score: number;           // 0-100
+  flags: string[];
+  features: Record<string, number>;
+  thresholds: Record<string, number>;
+  summary: string;
+  note: string;
 }
 
 export interface Report {
@@ -70,7 +100,8 @@ export interface Report {
   completed_tasks: TaskId[];
   parkinsons: DiseaseResult | null;
   alzheimers: DiseaseResult | null;
-  clock_drawing?: ClockResult | null;
+  clock_score?: ClockResult | null;
+  memory_score?: MemoryResult | null;
   disclaimer: string;
 }
 

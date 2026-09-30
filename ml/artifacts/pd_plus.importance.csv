@@ -1,0 +1,39 @@
+feature,mean_abs_shap,biomarker,task
+sp_speed_cv,0.11164389889995228,Movement consistency,spiral
+sp_velocity_peaks_per_s,0.048753597954396904,Movement rhythm,spiral
+wv_speed_cv,0.0389361463358691,Movement consistency,wave
+sp_tremor_band_power,0.03635558519297621,Tremor,spiral
+wv_line_residual_rms_mm,0.025368429047297296,Tremor,wave
+wv_velocity_peaks_per_s,0.0212866927327421,Movement rhythm,wave
+sp_velocity_variance,0.018976289132680315,Movement consistency,spiral
+sp_integrated_squared_jerk,0.017549859614317063,Movement smoothness,spiral
+wv_height_mm,0.016894218822038662,Drawing size,wave
+sp_mean_jerk,0.016821027827963086,Tremor / jerkiness,spiral
+sp_spiral_turns,0.01490559896632325,Spiral accuracy,spiral
+sp_mean_acceleration,0.01345209468897731,Movement smoothness,spiral
+sp_spiral_deviation,0.013112234697736494,Spiral accuracy,spiral
+wv_mean_jerk,0.012183488917851504,Tremor / jerkiness,wave
+wv_integrated_squared_jerk,0.011993966560544246,Movement smoothness,wave
+sp_jerk_variance,0.010395393215934306,Tremor / jerkiness,spiral
+wv_mean_velocity,0.00935480149522776,Slowness of movement (bradykinesia),wave
+wv_mean_acceleration,0.009302991636853481,Movement smoothness,wave
+wv_jerk_variance,0.008043258127823028,Tremor / jerkiness,wave
+sp_mean_velocity,0.00716840395993944,Slowness of movement (bradykinesia),spiral
+wv_tremor_band_power,0.007131135902496908,Tremor,wave
+wv_total_time,0.007092430559700268,Slowness of movement,wave
+sp_max_jerk,0.00634689027940935,Tremor / jerkiness,spiral
+sp_pause_count,0.005398715342813566,Freezing,spiral
+sp_in_air_time_pct,0.005258201710286876,Hesitation,spiral
+sp_mean_pause_duration,0.005241678810319176,Freezing,spiral
+wv_in_air_time_pct,0.0048131017205601525,Hesitation,wave
+sp_spiral_tightness,0.004628561374631284,Small handwriting (micrographia),spiral
+wv_wave_shape_deviation,0.004386345650883255,Tremor,wave
+sp_total_time,0.0036005581602716417,Slowness of movement,spiral
+wv_wave_period_inconsistency,0.0035949068227593165,Movement rhythm,wave
+wv_wave_amplitude_inconsistency,0.0033523980364274833,Movement scaling,wave
+sp_spiral_growth_mm_per_turn,0.0030924678924741885,Small handwriting (micrographia),spiral
+wv_max_jerk,0.0028148853948289708,Tremor / jerkiness,wave
+wv_velocity_variance,0.0027126644426926595,Movement consistency,wave
+sp_symmetry_score,0.0021711220766474394,One-sided impairment,spiral
+wv_pause_count,0.0020404660018113986,Freezing,wave
+wv_mean_pause_duration,0.001148483771779341,Freezing,wave

@@ -2,7 +2,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRe
 import { PanResponder, StyleSheet, View } from "react-native";
 import Svg, { Circle, Path, Polyline, Rect } from "react-native-svg";
 
-import { memoryShapes, templateDots, templatePaths } from "../lib/geometry";
+import { memoryShapes, templateDots, templatePaths, templateScale } from "../lib/geometry";
 import { StrokeRecorder } from "../lib/recorder";
 import { colors } from "../lib/theme";
 import type { Point, Template } from "../lib/types";
@@ -60,7 +60,8 @@ export const DrawingCanvas = forwardRef<CanvasHandle, Props>(function DrawingCan
 
   // Template geometry: mm around the canvas centre -> dp.
   const cx = width / 2, cy = height / 2;
-  const toDp = (v: number) => v / mmPerDp;
+  const scale = templateScale(template, width * mmPerDp, height * mmPerDp);
+  const toDp = (v: number) => (v * scale) / mmPerDp;
   const lines = showTemplate ? templatePaths(template) : [];
   const dots = showTemplate ? templateDots(template) : [];
 
@@ -71,7 +72,7 @@ export const DrawingCanvas = forwardRef<CanvasHandle, Props>(function DrawingCan
           <Polyline key={i} points={poly.map((p) => `${cx + toDp(p.x)},${cy + toDp(p.y)}`).join(" ")}
             fill="none" stroke={colors.template} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
         ))}
-        {dots.map((d, i) => <Circle key={i} cx={cx + toDp(d.x)} cy={cy + toDp(d.y)} r={9} fill={colors.ink2} />)}
+        {dots.map((d, i) => <Circle key={`d${i}`} cx={cx + toDp(d.x)} cy={cy + toDp(d.y)} r={9} fill={colors.ink2} />)}
         {paths.map((d, i) => (
           <Path key={`s${i}`} d={d} fill="none" stroke={colors.stroke} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" />
         ))}

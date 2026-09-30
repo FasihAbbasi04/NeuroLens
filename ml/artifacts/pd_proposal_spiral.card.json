@@ -1,0 +1,81 @@
+{
+  "name": "pd_proposal_spiral",
+  "disease": "PD",
+  "algorithm": "Ensemble",
+  "version": "0.1.0",
+  "trained_at": "2026-09-28T23:59:40",
+  "dataset": "ParkinsonHW (finger on phone, 28 PD / 30 HC), proposal PD features: spiral only (14)",
+  "features": [
+    "sp_mean_velocity",
+    "sp_velocity_variance",
+    "sp_mean_acceleration",
+    "sp_mean_jerk",
+    "sp_jerk_variance",
+    "sp_max_jerk",
+    "sp_integrated_squared_jerk",
+    "sp_total_time",
+    "sp_in_air_time_pct",
+    "sp_pause_count",
+    "sp_mean_pause_duration",
+    "sp_spiral_deviation",
+    "sp_spiral_tightness",
+    "sp_symmetry_score"
+  ],
+  "validation": "nested CV: inner 5-fold GridSearch (AUC), outer 10-fold x 3 repeats",
+  "nested_cv": {
+    "accuracy": 0.8422222222222223,
+    "sensitivity": 0.8444444444444443,
+    "specificity": 0.8333333333333334,
+    "f1": 0.8297619047619047,
+    "auc": 0.9074074074074073,
+    "accuracy_sd": 0.15160276115656254,
+    "sensitivity_sd": 0.23946513409471268,
+    "specificity_sd": 0.227429413073671,
+    "f1_sd": 0.17654266269739766,
+    "auc_sd": 0.1339809728754928
+  },
+  "all_models": {
+    "LogReg": {
+      "accuracy": 0.863,
+      "auc": 0.915,
+      "sensitivity": 0.85,
+      "specificity": 0.878
+    },
+    "RandomForest": {
+      "accuracy": 0.808,
+      "auc": 0.88,
+      "sensitivity": 0.8,
+      "specificity": 0.811
+    },
+    "XGBoost": {
+      "accuracy": 0.78,
+      "auc": 0.898,
+      "sensitivity": 0.711,
+      "specificity": 0.844
+    },
+    "SVM": {
+      "accuracy": 0.818,
+      "auc": 0.894,
+      "sensitivity": 0.861,
+      "specificity": 0.778
+    },
+    "Ensemble": {
+      "accuracy": 0.842,
+      "auc": 0.907,
+      "sensitivity": 0.844,
+      "specificity": 0.833
+    }
+  },
+  "best_params": {
+    "model__rf__max_depth": 3,
+    "model__svm__C": 2.0,
+    "model__xgb__max_depth": 2
+  },
+  "threshold": 0.51,
+  "at_threshold_oof": {
+    "sensitivity": 0.8928571428571429,
+    "specificity": 0.8666666666666667
+  },
+  "n": 58,
+  "n_positive": 28
+}

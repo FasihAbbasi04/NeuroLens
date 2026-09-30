@@ -1,0 +1,20 @@
+feature,mean_abs_shap,biomarker,task
+sp_speed_cv,0.1403361103694533,Movement consistency,spiral
+sp_velocity_peaks_per_s,0.07863918468305084,Movement rhythm,spiral
+sp_tremor_band_power,0.0368884333167927,Tremor,spiral
+sp_mean_jerk,0.035016649794889956,Tremor / jerkiness,spiral
+sp_velocity_variance,0.029220760552794704,Movement consistency,spiral
+sp_spiral_deviation,0.029088213132855614,Spiral accuracy,spiral
+sp_integrated_squared_jerk,0.023204554617187376,Movement smoothness,spiral
+sp_jerk_variance,0.020974574122764628,Tremor / jerkiness,spiral
+sp_mean_acceleration,0.019391529772601095,Movement smoothness,spiral
+sp_mean_velocity,0.01815353515015482,Slowness of movement (bradykinesia),spiral
+sp_spiral_turns,0.01739931988059728,Spiral accuracy,spiral
+sp_spiral_growth_mm_per_turn,0.014226652216655204,Small handwriting (micrographia),spiral
+sp_max_jerk,0.009825796884806498,Tremor / jerkiness,spiral
+sp_total_time,0.009642573511894187,Slowness of movement,spiral
+sp_spiral_tightness,0.009130354924086703,Small handwriting (micrographia),spiral
+sp_symmetry_score,0.00831603700265645,One-sided impairment,spiral
+sp_in_air_time_pct,0.008012779697435461,Hesitation,spiral
+sp_mean_pause_duration,0.006838051684089454,Freezing,spiral
+sp_pause_count,0.006500042856522032,Freezing,spiral

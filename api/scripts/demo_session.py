@@ -13,7 +13,7 @@ import httpx
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests"))
-from test_api import synthetic, to_payload  # noqa: E402
+from test_api import memory_payload, synthetic, three_lines, to_payload  # noqa: E402
 
 from neurolens_ml.io.datasets import load_parkinsonhw  # noqa: E402
 
@@ -25,17 +25,24 @@ a = ap.parse_args()
 sp = next(r for r in load_parkinsonhw("spiral") if r.meta["subject"] == a.subject)
 wv = next(r for r in load_parkinsonhw("wave") if r.meta["subject"] == a.subject)
 c = httpx.Client(base_url=a.url, timeout=60)
-sid = c.post("/v1/sessions", json={"consent": True, "age_band": "60-69", "dominant_hand": "right"}).json()["session_id"]
+body = c.post("/v1/sessions", json={"consent": True, "age_band": "60-69", "dominant_hand": "right"}).json()
+sid = body["session_id"]
+c.headers["Authorization"] = f"Bearer {body['token']}"
 print("session", sid, "| true label:", "PD" if sp.meta["label"] else "healthy")
-for task, payload in (("spiral", to_payload(sp)), ("wave", to_payload(wv)), ("lines", synthetic("lines", 10)),
-                      ("circle", synthetic("circle", 20)), ("clock", synthetic("clock", 30))):
+for task, payload in (("spiral", to_payload(sp)), ("wave", to_payload(wv)), ("lines", three_lines()),
+                      ("lines_repeat", synthetic("lines", 10)), ("clock", synthetic("clock", 30)),
+                      ("memory", memory_payload())):
     q = c.post(f"/v1/sessions/{sid}/tasks/{task}", json=payload).json()
-    print(f"  upload {task:7s} accepted={q['accepted']} points={q['n_points']} rate={q['sampling_hz']} Hz {q['issues']}")
+    print(f"  upload {task:12s} accepted={q['accepted']} points={q['n_points']} rate={q['sampling_hz']} Hz {q['issues']}")
 rep = c.post(f"/v1/sessions/{sid}/analyze").json()
 for key in ("parkinsons", "alzheimers"):
     r = rep[key]
     print(f"\n{key.upper()}: {r['level']} (probability {r['probability']}, threshold {r['threshold']}, model {r['model']})")
     for b in r["top_biomarkers"]:
         print("  -", b["summary"])
+for key in ("clock_score", "memory_score"):
+    if rep.get(key):
+        print(f"
+{key.replace('_', ' ').upper()}: {rep[key]['summary']}")
 print("\n" + rep["disclaimer"])
 Path(f"demo_report_{a.subject}.json").write_text(json.dumps(rep, indent=2))

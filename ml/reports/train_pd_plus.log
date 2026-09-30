@@ -1,0 +1,22 @@
+
+### pd_plus: n=58, positives=28, features=38
+              accuracy  accuracy_sd    auc  auc_sd  sensitivity  specificity
+model                                                                       
+LogReg           0.899        0.136  0.939   0.121        0.861        0.933
+RandomForest     0.882        0.118  0.935   0.101        0.872        0.889
+XGBoost          0.877        0.145  0.907   0.152        0.872        0.878
+SVM              0.833        0.169  0.926   0.125        0.878        0.789
+Ensemble         0.900        0.121  0.956   0.095        0.922        0.878
+-> deployed Ensemble {'model__rf__max_depth': 3, 'model__svm__C': 2.0, 'model__xgb__max_depth': 2}, threshold 0.560, at threshold {'sensitivity': 0.8571428571428571, 'specificity': 0.9666666666666667}
+global SHAP share by activity: {'spiral': 64.2, 'wave': 35.8}
+
+### pd_plus_spiral: n=58, positives=28, features=19
+              accuracy  accuracy_sd    auc  auc_sd  sensitivity  specificity
+model                                                                       
+LogReg           0.869        0.141  0.946   0.110        0.833        0.900
+RandomForest     0.889        0.126  0.930   0.115        0.900        0.878
+XGBoost          0.860        0.139  0.907   0.152        0.844        0.878
+SVM              0.843        0.169  0.917   0.117        0.856        0.833
+Ensemble         0.899        0.121  0.948   0.104        0.911        0.889
+-> deployed Ensemble {'model__rf__max_depth': 3, 'model__svm__C': 2.0, 'model__xgb__max_depth': 2}, threshold 0.572, at threshold {'sensitivity': 0.8214285714285714, 'specificity': 0.9333333333333333}
+global SHAP share by activity: {'spiral': 100.0}

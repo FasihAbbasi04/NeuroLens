@@ -17,8 +17,21 @@ from ..models.final import ModelBundle
 from .biomarkers import describe
 
 
+ENSEMBLE_BACKGROUND = 60  # training rows used as the SHAP background for the ensemble
+
+
+def _is_ensemble(bundle: ModelBundle) -> bool:
+    return hasattr(bundle.model, "estimators_") and hasattr(bundle.model, "voting")
+
+
 def _explainer(bundle: ModelBundle):
     model = bundle.model
+    if _is_ensemble(bundle):
+        # Model-agnostic, exactly additive SHAP on the ensemble's own probability of disease.
+        rng = np.random.default_rng(0)
+        bg = bundle.background
+        bg = bg[rng.choice(len(bg), min(ENSEMBLE_BACKGROUND, len(bg)), replace=False)]
+        return shap.PermutationExplainer(lambda Z: model.predict_proba(Z)[:, 1], shap.maskers.Independent(bg))
     if hasattr(model, "coef_"):
         return shap.LinearExplainer(model, bundle.background)
     return shap.TreeExplainer(model)
@@ -27,6 +40,9 @@ def _explainer(bundle: ModelBundle):
 def _shap_on_z(bundle: ModelBundle, Z: np.ndarray) -> tuple[np.ndarray, float]:
     """SHAP values for the disease class on already-transformed input, and the base value."""
     exp = _explainer(bundle)
+    if _is_ensemble(bundle):
+        ex = exp(Z, max_evals=max(2 * Z.shape[1] + 1, 500), silent=True)
+        return np.asarray(ex.values), float(np.atleast_1d(ex.base_values)[0])
     sv = exp.shap_values(Z)
     if isinstance(sv, list):  # older API: one array per class
         sv = sv[1]
@@ -42,7 +58,7 @@ def shap_values(bundle: ModelBundle, X: pd.DataFrame) -> np.ndarray:
 
 
 def shap_units(bundle: ModelBundle) -> str:
-    return "log-odds" if hasattr(bundle.model, "coef_") else "probability"
+    return "log-odds" if hasattr(bundle.model, "coef_") and not _is_ensemble(bundle) else "probability"
 
 
 def clip_to_training(bundle: ModelBundle, Z: np.ndarray) -> tuple[np.ndarray, list[int]]:
@@ -84,7 +100,7 @@ def risk_level(prob: float, threshold: float) -> str:
     return "Low"
 
 
-TASK_ORDER = ["spiral", "wave", "line drawing", "circle tracing", "clock drawing"]
+TASK_ORDER = ["spiral", "wave", "lines", "line drawing", "clock drawing", "memory"]
 # If this many measurements fall outside the training range, the drawing is too unlike the training data
 # for the risk level to mean anything, so the result is reported as Inconclusive instead.
 MAX_OUT_OF_RANGE = 3

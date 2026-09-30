@@ -1,0 +1,105 @@
+{
+  "name": "pd_plus",
+  "disease": "PD",
+  "algorithm": "Ensemble",
+  "version": "0.1.0",
+  "trained_at": "2026-09-29T00:13:48",
+  "dataset": "ParkinsonHW (finger on phone, 28 PD / 30 HC), proposal PD features + 5 extra measures per task: spiral + wave (38)",
+  "features": [
+    "sp_mean_velocity",
+    "sp_velocity_variance",
+    "sp_mean_acceleration",
+    "sp_mean_jerk",
+    "sp_jerk_variance",
+    "sp_max_jerk",
+    "sp_integrated_squared_jerk",
+    "sp_total_time",
+    "sp_in_air_time_pct",
+    "sp_pause_count",
+    "sp_mean_pause_duration",
+    "sp_spiral_deviation",
+    "sp_spiral_tightness",
+    "sp_symmetry_score",
+    "sp_velocity_peaks_per_s",
+    "sp_speed_cv",
+    "sp_tremor_band_power",
+    "sp_spiral_turns",
+    "sp_spiral_growth_mm_per_turn",
+    "wv_mean_velocity",
+    "wv_velocity_variance",
+    "wv_mean_acceleration",
+    "wv_mean_jerk",
+    "wv_jerk_variance",
+    "wv_max_jerk",
+    "wv_integrated_squared_jerk",
+    "wv_total_time",
+    "wv_in_air_time_pct",
+    "wv_pause_count",
+    "wv_mean_pause_duration",
+    "wv_wave_shape_deviation",
+    "wv_wave_amplitude_inconsistency",
+    "wv_wave_period_inconsistency",
+    "wv_velocity_peaks_per_s",
+    "wv_speed_cv",
+    "wv_tremor_band_power",
+    "wv_line_residual_rms_mm",
+    "wv_height_mm"
+  ],
+  "validation": "nested CV: inner 5-fold GridSearch (AUC), outer 10-fold x 3 repeats",
+  "nested_cv": {
+    "accuracy": 0.8999999999999999,
+    "sensitivity": 0.9222222222222222,
+    "specificity": 0.8777777777777779,
+    "f1": 0.9003174603174604,
+    "auc": 0.9555555555555556,
+    "accuracy_sd": 0.12066228480009847,
+    "sensitivity_sd": 0.1680023109979103,
+    "specificity_sd": 0.20498263328612604,
+    "f1_sd": 0.127368841149349,
+    "auc_sd": 0.09500061616165487
+  },
+  "all_models": {
+    "LogReg": {
+      "accuracy": 0.899,
+      "auc": 0.939,
+      "sensitivity": 0.861,
+      "specificity": 0.933
+    },
+    "RandomForest": {
+      "accuracy": 0.882,
+      "auc": 0.935,
+      "sensitivity": 0.872,
+      "specificity": 0.889
+    },
+    "XGBoost": {
+      "accuracy": 0.877,
+      "auc": 0.907,
+      "sensitivity": 0.872,
+      "specificity": 0.878
+    },
+    "SVM": {
+      "accuracy": 0.833,
+      "auc": 0.926,
+      "sensitivity": 0.878,
+      "specificity": 0.789
+    },
+    "Ensemble": {
+      "accuracy": 0.9,
+      "auc": 0.956,
+      "sensitivity": 0.922,
+      "specificity": 0.878
+    }
+  },
+  "best_params": {
+    "model__rf__max_depth": 3,
+    "model__svm__C": 2.0,
+    "model__xgb__max_depth": 2
+  },
+  "threshold": 0.56,
+  "at_threshold_oof": {
+    "sensitivity": 0.8571428571428571,
+    "specificity": 0.9666666666666667
+  },
+  "n": 58,
+  "n_positive": 28
+}

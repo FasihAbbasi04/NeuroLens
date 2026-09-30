@@ -1,0 +1,15 @@
+feature,mean_abs_shap,biomarker,task
+total_time2,0.06789904251062795,Processing speed,line drawing
+air_time24,0.06744700028241031,Planning pauses,clock drawing
+total_time24,0.053444035817259185,Processing speed,clock drawing
+air_time2,0.05106631505205004,Planning pauses,line drawing
+max_y_extension2,0.04832790560363368,Spatial planning,line drawing
+num_of_pendown24,0.03437244535669352,Fragmented drawing,clock drawing
+max_x_extension24,0.03030128657807688,Spatial planning,clock drawing
+mean_speed_on_paper2,0.03028263294358277,Slowness of movement,line drawing
+paper_time24,0.027493628863803098,Processing speed,clock drawing
+max_y_extension24,0.026986436355035243,Spatial planning,clock drawing
+paper_time2,0.0261275123214198,Processing speed,line drawing
+max_x_extension2,0.019913226814014782,Spatial planning,line drawing
+mean_speed_on_paper24,0.018954391741974587,Slowness of movement,clock drawing
+num_of_pendown2,0.01045272360313553,Fragmented drawing,line drawing

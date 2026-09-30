@@ -1,0 +1,185 @@
+<title>NeuroLens Roadmap</title>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:#F4F6F6; --paper:#FFFFFF; --ink:#17222A; --ink2:#46545E; --muted:#7A8790; --line:#D8E0E3;
+  --accent:#1E6F7A; --soft:#E2EFF0;
+  --done:#2E7D4F; --doneBg:#E3F2E8; --prog:#1F5FA8; --progBg:#E2ECF8; --todo:#8A5A12; --todoBg:#FAEFD9; --you:#A3372F; --youBg:#F8E3E1;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bg:#0F1517; --paper:#172023; --ink:#E5ECEE; --ink2:#AEBBC1; --muted:#7D8B92; --line:#2B383C; --accent:#5DB3BD; --soft:#1B3135;
+  --done:#63C28A; --doneBg:#16301F; --prog:#7FB0EA; --progBg:#172A40; --todo:#E0A951; --todoBg:#33260F; --you:#EE8A82; --youBg:#3A1B19;}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#0F1517; --paper:#172023; --ink:#E5ECEE; --ink2:#AEBBC1; --muted:#7D8B92; --line:#2B383C; --accent:#5DB3BD; --soft:#1B3135;
+  --done:#63C28A; --doneBg:#16301F; --prog:#7FB0EA; --progBg:#172A40; --todo:#E0A951; --todoBg:#33260F; --you:#EE8A82; --youBg:#3A1B19;}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;padding:0 16px}
+main{max-width:980px;margin:0 auto;padding-block:36px 72px;display:flex;flex-direction:column;gap:34px}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(26px,5vw,36px);font-weight:800}
+h2{font-size:21px;font-weight:750}
+h3{font-size:15px;font-weight:700}
+p{margin:0;max-width:70ch}
+.eyebrow{font:600 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.lede{color:var(--ink2);font-size:16px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;border:1px solid var(--line)}
+.bar div{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--ink2)}
+.pill{display:inline-block;font:600 11.5px/1.6 ui-monospace,Consolas,monospace;padding:0 8px;border-radius:99px;white-space:nowrap}
+.s-done{background:var(--doneBg);color:var(--done)} .s-prog{background:var(--progBg);color:var(--prog)}
+.s-todo{background:var(--todoBg);color:var(--todo)} .s-you{background:var(--youBg);color:var(--you)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12.5px;color:var(--muted)}
+.phase{display:flex;flex-direction:column;gap:10px}
+.phase-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.phase-head .count{font-size:13px;color:var(--muted)}
+.mods{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}
+.mod{display:grid;grid-template-columns:62px 1fr auto;gap:4px 14px;padding:11px 14px;border-top:1px solid var(--line);align-items:start}
+.mod:first-child{border-top:0}
+.id{font:700 13px ui-monospace,Consolas,monospace;color:var(--muted);padding-top:2px}
+.mod .body{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mod .what{font-size:13.5px;color:var(--ink2)}
+.mod .need{font-size:13.5px;color:var(--you);font-weight:600}
+.mod .imp{font-size:13px;color:var(--todo)}
+.tags{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.owner{font-size:12px;color:var(--muted);white-space:nowrap}
+@media (max-width:560px){.mod{grid-template-columns:1fr}.tags{flex-direction:row;align-items:center;justify-content:flex-start}.id{padding:0}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:10px}
+ol.plan,ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px ui-monospace,Consolas,monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.youbox{border-left:4px solid var(--you)}
+@media print{body{background:#fff}.mod,.panel,tr{break-inside:avoid}}
+</style>
+
+<main>
+<header style="display:flex;flex-direction:column;gap:10px">
+  <div class="eyebrow">NeuroLens · FYP S26-022-R · status on 29 Sep 2026</div>
+  <h1>NeuroLens roadmap: where we stand and what's next</h1>
+  <p class="lede">25 modules in 8 phases, from setup to the final defence. Each module shows its status, who does it, and what is still needed. Items marked <span class="pill s-you">needs you</span> cannot move until you (or Dr. Qurat Ul Ain) do something: send an email, create an account, test on a phone or recruit volunteers.</p>
+</header>
+
+<section class="panel">
+  <h2>Overall progress</h2>
+  <div class="bar" id="bar" aria-label="Module status overview"></div>
+  <div class="legend">
+    <span><span class="pill s-done">done</span> <b id="c-done"></b></span>
+    <span><span class="pill s-prog">in progress</span> <b id="c-prog"></b></span>
+    <span><span class="pill s-you">needs you</span> <b id="c-you"></b></span>
+    <span><span class="pill s-todo">to do</span> <b id="c-todo"></b></span>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><b>90.0%</b><span>Parkinson's accuracy · AUC 0.956</span></div>
+    <div class="kpi"><b>80.0%</b><span>Alzheimer's accuracy · AUC 0.875</span></div>
+    <div class="kpi"><b>0.775</b><span>Clock score AUC (impaired clocks)</span></div>
+    <div class="kpi"><b>30 / 30</b><span>proposal features built</span></div>
+  </div>
+</section>
+
+<div id="phases" style="display:flex;flex-direction:column;gap:28px"></div>
+
+<section class="panel youbox">
+  <h2>Everything that needs you</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>What</th><th>Module</th><th>Details</th></tr></thead>
+    <tbody>
+      <tr><td>Email DARWIN authors for raw signals</td><td>M22</td><td>To fontanella@unicas.it, CC supervisor. Draft in the progress report PDF (section 6) and <code>data/access_requests/EMAIL_DRAFTS.md</code></td></tr>
+      <tr><td>Email Johns Hopkins for NLS handwriting data</td><td>M22</td><td>To tthebau1@jhu.edu, CC laureano@jhu.edu and supervisor. Same draft file</td></tr>
+      <tr><td>Register at NHATS and download clock images</td><td>M22 → M9</td><td>Free account at nhats.org. Download Rounds 1–12 clock images + Sample Person file into <code>FYP/data/raw/nhats/</code></td></tr>
+      <tr><td>Create MongoDB Atlas + Render accounts</td><td>M17</td><td>Free Atlas cluster; Render starter plan. Then I deploy from <code>render.yaml</code></td></tr>
+      <tr><td>Create an Expo account</td><td>M18</td><td>Needed to build the Android APK with EAS</td></tr>
+      <tr><td>Test the app on real phones</td><td>M16, M21</td><td>Target: 5+ Android, 3+ iOS (proposal promise: &lt; 10% variation between devices)</td></tr>
+      <tr><td>Ethics approval and consent form</td><td>M19</td><td>With Dr. Qurat Ul Ain, through the department</td></tr>
+      <tr><td>Recruit ≥ 30 healthy volunteers (more if possible)</td><td>M20</td><td>To set healthy ranges for the three-line and memory tasks, which have no public data</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="panel">
+  <h2>Tomorrow: start here</h2>
+  <ol class="plan">
+    <li><b>Me:</b> commit and push the proposal rebuild to GitHub (M23); run all tests after the last model finishes.</li>
+    <li><b>Me:</b> publish the comprehensive SHAP report page (M13).</li>
+    <li><b>You:</b> send the DARWIN-RAW and Johns Hopkins emails, and register at NHATS (M22). These take days to come back, so start them first.</li>
+    <li><b>You:</b> create the MongoDB Atlas and Render accounts; <b>me:</b> deploy the API (M17).</li>
+    <li><b>Both:</b> open the app on your own phone against the deployed server and draw all 6 tasks (M16).</li>
+    <li><b>Me:</b> improvements that need no new data: clock digit detection, PaHaW benchmark with the proposal features, confidence intervals (M5, M10, M24).</li>
+  </ol>
+</section>
+
+<section class="panel">
+  <h2>Improvements we still want</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Improvement</th><th>Why</th><th>Needs</th></tr></thead>
+    <tbody>
+      <tr><td>Better clock number detection</td><td>On perfect clocks we read about 8 of 12 numbers; numbers touching the circle or written sideways are missed</td><td>Me</td></tr>
+      <tr><td>Train the clock score on real diagnoses</td><td>Today it is checked against clock quality (NHATS 0–5), not against Alzheimer's</td><td>NHATS data (you)</td></tr>
+      <tr><td>Rerun PaHaW with the 30 proposal features</td><td>The proposal names PaHaW for PD validation; current PaHaW numbers use the older features</td><td>Me</td></tr>
+      <tr><td>Confidence intervals and an external test</td><td>58 people for PD gives ±12–18 point spread between folds</td><td>Me; volunteer data (you)</td></tr>
+      <tr><td>Healthy ranges for lines and memory</td><td>Currently design thresholds, not data</td><td>Volunteers (you)</td></tr>
+      <tr><td>Wave on small screens</td><td>The 114 mm wave is shrunk on short phones; check that features stay consistent</td><td>Real phones (you)</td></tr>
+      <tr><td>Use DARWIN-RAW for identical features</td><td>AD features are converted from precomputed DARWIN values</td><td>DARWIN-RAW (you)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</main>
+
+<script>
+const PHASES = [
+ {name:"A · Foundation", mods:[
+  ["M1","Project setup and repository","Repo on GitHub (private), Python environment, ML package, test suite.","done","Me"],
+  ["M2","Datasets found and verified","ParkinsonHW, PaHaW, UCI spiral, DARWIN, CDT.v3, MNIST loaded. Missing: DARWIN-RAW, NHATS, JHU, lines and memory data (see M20, M22).","done","Me + you"],
+  ["M3","Unified stroke format and loaders","One format (mm, ms, finger up/down) for every dataset and the app, 100 Hz resampling.","done","Me"]]},
+ {name:"B · Features (proposal: 14 PD + 16 AD)", mods:[
+  ["M4","Parkinson's features","14 proposal features for spiral, wave and three lines, plus 5 additional measures per task (team decision).","done","Me"],
+  ["M5","Clock analyser","8 content features (numbers, order, hands at 11:10, spacing, balance, size, planning) + 4 timing features; digit CNN 98.8%.","done","Me","","Improve: reads ~8 of 12 numbers on perfect clocks"],
+  ["M6","Memory analyser","Shape recall, position, proportion, completion from the 5-shape task.","done","Me","Thresholds need volunteer data (M20)"]]},
+ {name:"C · Models", mods:[
+  ["M7","Parkinson's ensemble (RF + SVM + XGBoost)","Spiral + wave: 90.0% accuracy, AUC 0.956, nested CV. Spiral-only backup model finishing now.","prog","Me"],
+  ["M8","Alzheimer's ensemble","DARWIN back-and-forth line + clock: 80.0% accuracy, AUC 0.875 (was 76.9%).","done","Me"],
+  ["M9","Clock score","Linear score from the clock features, validated on 2,980 CDT.v3 clocks: impaired AUC 0.775.","you","Me + you","Retrain on NHATS diagnoses: register and download NHATS (M22)"],
+  ["M10","External validation (PaHaW)","PaHaW benchmark done with older features (AUC 0.71–0.73 without pressure).","todo","Me","","Rerun with the proposal features"]]},
+ {name:"D · Explainability", mods:[
+  ["M11","SHAP per feature and per activity","Each score split into features and activities; additivity tested; Inconclusive for out-of-range drawings.","done","Me"],
+  ["M12","Heatmaps on the drawing","Highlights the parts of the line behind risk-raising features; patients light up 5–6× more than controls.","done","Me"],
+  ["M13","Comprehensive SHAP report","Shareable page: all models, all algorithms, global SHAP, worked examples, clock, memory, heatmap validation.","prog","Me"]]},
+ {name:"E · Product", mods:[
+  ["M14","Inference API (FastAPI)","Quality checks, features, models, SHAP, clock and memory scores, heatmaps in one report.","done","Me"],
+  ["M15","Database and security","MongoDB, JWT per session, AES-256 encryption at rest, delete-my-data endpoint.","done","Me"],
+  ["M16","Mobile app (Expo)","6 tasks, card calibration, results with activity breakdown, clock and memory scores, heatmaps. Tested in the browser only.","you","Me + you","Test on your own phones"],
+  ["M17","Cloud deployment","Render blueprint ready.","you","Me + you","Create MongoDB Atlas and Render accounts"],
+  ["M18","Installable Android app (APK)","EAS build after phone testing.","you","Me + you","Create an Expo account"]]},
+ {name:"F · Validation with people", mods:[
+  ["M19","Ethics approval and consent","Required before collecting any volunteer drawings.","you","You + supervisor","Apply through the department"],
+  ["M20","Volunteer data collection","Healthy ranges for three lines and memory; healthy reference on our own devices.","you","You","Recruit ≥ 30 volunteers after M19"],
+  ["M21","Cross-device validation","Proposal promise: < 10% feature variation across 5+ Android and 3+ iOS phones.","you","You + me","Access to the phones"]]},
+ {name:"G · Data requests", mods:[
+  ["M22","DARWIN-RAW, NHATS, Johns Hopkins","Drafts ready. PaHaW already granted and downloaded.","you","You","Send 2 emails, register at NHATS"]]},
+ {name:"H · Wrap-up", mods:[
+  ["M23","Commit the proposal rebuild","All rebuild work is local; push to GitHub.","prog","Me"],
+  ["M24","Docs and results","Results log, data manifest, PRD, progress report PDF (done), confidence intervals.","prog","Me"],
+  ["M25","Thesis and defence","Methodology, results, limitations, slides, demo.","todo","Team"]]},
+];
+const LABEL = {done:"done", prog:"in progress", todo:"to do", you:"needs you"};
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const counts = {done:0, prog:0, todo:0, you:0};
+const host = document.getElementById("phases");
+PHASES.forEach((ph) => {
+  const done = ph.mods.filter((m) => m[3] === "done").length;
+  const rows = ph.mods.map(([id, title, what, st, owner, need, imp]) => {
+    counts[st]++;
+    return `<div class="mod"><div class="id">${id}</div><div class="body"><h3>${esc(title)}</h3><div class="what">${esc(what)}</div>
+      ${need ? `<div class="need">Needs you: ${esc(need)}</div>` : ""}${imp ? `<div class="imp">${esc(imp)}</div>` : ""}</div>
+      <div class="tags"><span class="pill s-${st}">${LABEL[st]}</span><span class="owner">${esc(owner)}</span></div></div>`;
+  }).join("");
+  host.insertAdjacentHTML("beforeend", `<section class="phase"><div class="phase-head"><h2>${esc(ph.name)}</h2><span class="count">${done} of ${ph.mods.length} done</span></div><div class="mods">${rows}</div></section>`);
+});
+const total = Object.values(counts).reduce((a, b) => a + b, 0);
+const COL = {done:"var(--done)", prog:"var(--prog)", you:"var(--you)", todo:"var(--todo)"};
+document.getElementById("bar").innerHTML = ["done","prog","you","todo"].map((k) => `<div style="width:${100 * counts[k] / total}%;background:${COL[k]}"></div>`).join("");
+for (const k in counts) document.getElementById("c-" + k).textContent = counts[k];
+</script>

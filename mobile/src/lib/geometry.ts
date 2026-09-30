@@ -19,18 +19,13 @@ export function templatePaths(t: Template): XY[][] {
       }
       return [pts];
     }
-    case "sine_wave": {
+    case "vertical_wave": {
+      // ParkinsonHW layout: starts at the top centre and swings left and right while going down.
       const pts: XY[] = [];
-      for (let i = 0; i <= 200; i++) {
-        const x = (i / 200) * t.length_mm;
-        pts.push({ x: x - t.length_mm / 2, y: -t.amplitude_mm * Math.sin((2 * Math.PI * t.periods * x) / t.length_mm) });
+      for (let i = 0; i <= 300; i++) {
+        const s = i / 300;
+        pts.push({ x: (t.width_mm / 2) * Math.sin(2 * Math.PI * t.periods * s), y: s * t.height_mm - t.height_mm / 2 });
       }
-      return [pts];
-    }
-    case "circle": {
-      const r = t.diameter_mm / 2;
-      const pts: XY[] = [];
-      for (let a = 0; a <= 2 * Math.PI + 0.01; a += 0.05) pts.push({ x: r * Math.cos(a), y: r * Math.sin(a) });
       return [pts];
     }
     default:
@@ -38,9 +33,37 @@ export function templatePaths(t: Template): XY[][] {
   }
 }
 
+/** Template bounding box in mm (0 when the task has no template to trace). */
+export function templateExtentMm(t: Template): { w: number; h: number } {
+  switch (t.type) {
+    case "archimedes_spiral": return { w: 2 * t.r_max_mm, h: 2 * t.r_max_mm };
+    case "vertical_wave": return { w: t.width_mm, h: t.height_mm };
+    case "two_dots": return { w: t.distance_mm, h: 0 };
+    case "three_lines": return { w: t.length_mm, h: (t.count - 1) * t.gap_mm };
+    default: return { w: 0, h: 0 };
+  }
+}
+
+/** Shrink factor (<= 1) so the template fits the canvas with a 4 mm margin. Sent with the upload. */
+export function templateScale(t: Template, canvasWmm: number, canvasHmm: number): number {
+  const e = templateExtentMm(t);
+  const sx = e.w > 0 ? (canvasWmm - 8) / e.w : 1;
+  const sy = e.h > 0 ? (canvasHmm - 8) / e.h : 1;
+  return Math.min(1, sx, sy);
+}
+
 /** Dots to show (two_dots task), in mm centred on (0, 0). */
 export function templateDots(t: Template): XY[] {
-  return t.type === "two_dots" ? [{ x: -t.distance_mm / 2, y: 0 }, { x: t.distance_mm / 2, y: 0 }] : [];
+  if (t.type === "two_dots") return [{ x: -t.distance_mm / 2, y: 0 }, { x: t.distance_mm / 2, y: 0 }];
+  if (t.type === "three_lines") {
+    const dots: XY[] = [];
+    for (let i = 0; i < t.count; i++) {
+      const y = (i - (t.count - 1) / 2) * t.gap_mm;
+      dots.push({ x: -t.length_mm / 2, y }, { x: t.length_mm / 2, y });
+    }
+    return dots;
+  }
+  return [];
 }
 
 /** Five simple shapes for the memory task, laid out in mm around (0, 0). */

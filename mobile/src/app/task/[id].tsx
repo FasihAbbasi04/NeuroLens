@@ -7,6 +7,7 @@ import { Button } from "../../components/Button";
 import { DrawingCanvas, MemoryShapes, type CanvasHandle } from "../../components/DrawingCanvas";
 import { P } from "../../components/Screen";
 import { api } from "../../lib/api";
+import { templateScale } from "../../lib/geometry";
 import { useSession } from "../../lib/session";
 import { colors, space, type } from "../../lib/theme";
 import type { TaskId } from "../../lib/types";
@@ -31,7 +32,8 @@ function TaskRunner({ id }: { id: TaskId }) {
   const canvas = useRef<CanvasHandle>(null);
 
   const canvasW = sw - 2 * space.md;
-  const canvasH = Math.min(canvasW * 1.15, sh - 300);
+  // The vertical wave (114 mm tall in ParkinsonHW) gets as much height as the screen allows.
+  const canvasH = task?.template.type === "vertical_wave" ? sh - 190 : Math.min(canvasW * 1.15, sh - 300);
 
   // Memory task: count down while the shapes are shown, then hide them.
   useEffect(() => {
@@ -90,6 +92,8 @@ function TaskRunner({ id }: { id: TaskId }) {
           { type: "first_touch_latency_ms", value: canvas.current?.firstTouchLatencyMs() ?? null },
           { type: "calibrated", value: settings.calibrated },
           { type: "mm_per_dp", value: settings.mmPerDp },
+          { type: "canvas_mm", value: [canvasW * settings.mmPerDp, canvasH * settings.mmPerDp] },
+          { type: "template_scale", value: templateScale(task.template, canvasW * settings.mmPerDp, canvasH * settings.mmPerDp) },
         ],
       });
       if (q.accepted) {

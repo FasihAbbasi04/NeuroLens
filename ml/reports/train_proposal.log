@@ -1,0 +1,33 @@
+
+### pd_proposal: n=58, positives=28, features=28
+              accuracy  accuracy_sd    auc  auc_sd  sensitivity  specificity
+model                                                                       
+LogReg           0.794        0.170  0.898   0.152        0.717        0.867
+RandomForest     0.787        0.169  0.852   0.182        0.778        0.789
+XGBoost          0.781        0.210  0.809   0.239        0.767        0.789
+SVM              0.771        0.174  0.843   0.179        0.806        0.733
+Ensemble         0.797        0.179  0.837   0.189        0.822        0.767
+-> deployed Ensemble {'model__rf__max_depth': None, 'model__svm__C': 2.0, 'model__xgb__max_depth': 3}, threshold 0.541, at threshold {'sensitivity': 0.8214285714285714, 'specificity': 0.8}
+global SHAP share by activity: {'spiral': 63.5, 'wave': 36.5}
+
+### pd_proposal_spiral: n=58, positives=28, features=14
+              accuracy  accuracy_sd    auc  auc_sd  sensitivity  specificity
+model                                                                       
+LogReg           0.863        0.131  0.915   0.148        0.850        0.878
+RandomForest     0.808        0.159  0.880   0.143        0.800        0.811
+XGBoost          0.780        0.158  0.898   0.157        0.711        0.844
+SVM              0.818        0.182  0.894   0.137        0.861        0.778
+Ensemble         0.842        0.152  0.907   0.134        0.844        0.833
+-> deployed Ensemble {'model__rf__max_depth': 3, 'model__svm__C': 2.0, 'model__xgb__max_depth': 2}, threshold 0.510, at threshold {'sensitivity': 0.8928571428571429, 'specificity': 0.8666666666666667}
+global SHAP share by activity: {'spiral': 100.0}
+
+### ad_proposal: n=174, positives=89, features=14
+              accuracy  accuracy_sd    auc  auc_sd  sensitivity  specificity
+model                                                                       
+LogReg           0.733        0.100  0.824   0.099        0.666        0.803
+RandomForest     0.793        0.105  0.875   0.078        0.805        0.783
+XGBoost          0.784        0.091  0.870   0.084        0.798        0.771
+SVM              0.779        0.117  0.848   0.105        0.767        0.792
+Ensemble         0.800        0.104  0.875   0.091        0.809        0.791
+-> deployed Ensemble {'model__rf__max_depth': None, 'model__svm__C': 2.0, 'model__xgb__max_depth': 2}, threshold 0.503, at threshold {'sensitivity': 0.8089887640449438, 'specificity': 0.8}
+global SHAP share by activity: {'clock drawing': 50.5, 'line drawing': 49.5}

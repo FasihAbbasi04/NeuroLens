@@ -1,0 +1,29 @@
+feature,mean_abs_shap,biomarker,task
+sp_integrated_squared_jerk,0.060868113074162795,integrated_squared_jerk,spiral
+sp_velocity_variance,0.059946699613519394,velocity_variance,spiral
+sp_spiral_deviation,0.041624617543438464,spiral_deviation,spiral
+wv_integrated_squared_jerk,0.04084199513042976,integrated_squared_jerk,wave
+sp_jerk_variance,0.03993177121891963,jerk_variance,spiral
+sp_mean_acceleration,0.03403408740434106,mean_acceleration,spiral
+sp_mean_jerk,0.029498603614768464,Tremor / jerkiness,spiral
+wv_mean_acceleration,0.0243606947191192,mean_acceleration,wave
+sp_mean_velocity,0.021517319299572246,mean_velocity,spiral
+wv_wave_period_inconsistency,0.02147133023589882,wave_period_inconsistency,wave
+wv_mean_jerk,0.02090453569391035,Tremor / jerkiness,wave
+wv_mean_velocity,0.01869693022504064,mean_velocity,wave
+sp_total_time,0.016687298105508664,Slowness of movement,spiral
+wv_jerk_variance,0.015614299002257945,jerk_variance,wave
+wv_velocity_variance,0.014999587062971942,velocity_variance,wave
+sp_max_jerk,0.014544936739475578,max_jerk,spiral
+wv_wave_amplitude_inconsistency,0.012464908077413744,wave_amplitude_inconsistency,wave
+wv_total_time,0.012270128394037372,Slowness of movement,wave
+sp_spiral_tightness,0.011821153257046687,spiral_tightness,spiral
+sp_pause_count,0.01117459589629484,pause_count,spiral
+sp_mean_pause_duration,0.0095692982804566,mean_pause_duration,spiral
+wv_in_air_time_pct,0.008889996268629402,in_air_time_pct,wave
+sp_in_air_time_pct,0.008722553712456121,in_air_time_pct,spiral
+sp_symmetry_score,0.008512061562647767,symmetry_score,spiral
+wv_wave_shape_deviation,0.007774122734934479,wave_shape_deviation,wave
+wv_max_jerk,0.005612590317390803,max_jerk,wave
+wv_mean_pause_duration,0.00463521572399882,mean_pause_duration,wave
+wv_pause_count,0.003459672581068277,pause_count,wave

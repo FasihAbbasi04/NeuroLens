@@ -5,7 +5,7 @@ coordinates are in 0.01 mm, times in ms, and the tablet's x axis runs along the
 paper's vertical. Evidence from DARWIN itself: for task 2 (horizontal line) the
 healthy median max_x_extension is 451 but max_y_extension is 4798.
 
-App task -> DARWIN task: lines -> 2, circle -> 4, clock -> 24.
+App task -> DARWIN task: lines_repeat -> 2, clock -> 24.
 Only the robust subset (timing, pen lifts, speed, size) is produced; see
 datasets.DARWIN_ROBUST for why.
 """
@@ -16,7 +16,7 @@ import numpy as np
 from ..io.strokes import Recording
 from .kinematics import _derivatives, _resample
 
-APP_TO_DARWIN_TASK = {"lines": 2, "circle": 4, "clock": 24}
+APP_TO_DARWIN_TASK = {"lines_repeat": 2, "clock": 24}
 UNITS_PER_MM = 100.0           # DARWIN tablet units are 0.01 mm
 SPEED_MM_S_TO_DARWIN = UNITS_PER_MM / 1000.0   # mm/s -> units/ms
 
@@ -50,7 +50,7 @@ def darwin_features(rec: Recording, task_no: int) -> dict[str, float]:
 
 
 def ad_feature_row(recordings: dict[str, Recording]) -> dict[str, float]:
-    """recordings: {'lines': Recording, 'circle': Recording, 'clock': Recording}."""
+    """recordings: {'lines_repeat': Recording, 'clock': Recording}."""
     row: dict[str, float] = {}
     for app_task, no in APP_TO_DARWIN_TASK.items():
         if app_task in recordings:

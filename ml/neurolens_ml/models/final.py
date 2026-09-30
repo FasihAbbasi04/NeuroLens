@@ -13,9 +13,10 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import RandomForestClassifier, VotingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GridSearchCV, RepeatedStratifiedKFold, StratifiedKFold
+from sklearn.svm import SVC
 from xgboost import XGBClassifier
 
 from ..config import RANDOM_STATE
@@ -30,6 +31,15 @@ CANDIDATES = {
     "XGBoost": (XGBClassifier(n_estimators=200, learning_rate=0.05, subsample=0.8, colsample_bytree=0.8,
                               eval_metric="logloss", random_state=RANDOM_STATE, n_jobs=-1),
                 {"model__max_depth": [2, 3], "model__min_child_weight": [1, 3]}),
+    "SVM": (SVC(kernel="rbf", gamma="scale", probability=True, class_weight="balanced", random_state=RANDOM_STATE),
+            {"model__C": [0.5, 1.0, 2.0]}),
+    # The proposal's classifier (V3 section 3.4): soft-voting ensemble of RF, SVM and XGBoost.
+    "Ensemble": (VotingClassifier(voting="soft", estimators=[
+        ("rf", RandomForestClassifier(n_estimators=300, class_weight="balanced", random_state=RANDOM_STATE, n_jobs=-1)),
+        ("svm", SVC(kernel="rbf", gamma="scale", probability=True, class_weight="balanced", random_state=RANDOM_STATE)),
+        ("xgb", XGBClassifier(n_estimators=200, learning_rate=0.05, subsample=0.8, colsample_bytree=0.8,
+                              eval_metric="logloss", random_state=RANDOM_STATE, n_jobs=-1)),
+    ]), {"model__rf__max_depth": [3, None], "model__svm__C": [0.5, 2.0], "model__xgb__max_depth": [2, 3]}),
 }
 
 

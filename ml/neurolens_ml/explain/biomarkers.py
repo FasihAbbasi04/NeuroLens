@@ -28,9 +28,29 @@ PD_FEATURES = {
     "quadrant_asymmetry": ("One-sided impairment", "unevenness between parts of the spiral", ""),
     "growth_ratio_late_early": ("Small handwriting (micrographia)", "whether turns get tighter as drawing goes on", ""),
     "line_residual_rms_mm": ("Tremor", "small wobbles around the intended wave", "mm"),
+    # Proposal V3 section 3.3.1: the 14 PD features (7 kinematic, 4 temporal, 3 task-specific geometric).
+    "mean_velocity": ("Slowness of movement (bradykinesia)", "average drawing speed", "mm/s"),
+    "velocity_variance": ("Movement consistency", "how much drawing speed varies", "mm²/s²"),
+    "mean_acceleration": ("Movement smoothness", "average acceleration", "mm/s²"),
+    "mean_jerk": ("Tremor / jerkiness", "average jerk (sudden changes in acceleration)", "mm/s³"),
+    "jerk_variance": ("Tremor / jerkiness", "how irregular the jerk is", ""),
+    "max_jerk": ("Tremor / jerkiness", "strongest jerks (99th percentile)", "mm/s³"),
+    "integrated_squared_jerk": ("Movement smoothness", "overall jerkiness, adjusted for size and time", ""),
+    "in_air_time_pct": ("Hesitation", "share of time with the finger lifted", "%"),
+    "pause_count": ("Freezing", "number of pauses while drawing", ""),
+    "mean_pause_duration": ("Freezing", "average pause length", "s"),
+    "spiral_deviation": ("Spiral accuracy", "how far the line wanders from an even spiral", ""),
+    "spiral_tightness": ("Small handwriting (micrographia)", "whether turns get tighter as drawing goes on", ""),
+    "symmetry_score": ("One-sided impairment", "unevenness between halves of the spiral", ""),
+    "straightness_deviation": ("Tremor", "how far each line wanders from straight", "mm"),
+    "line_length_inconsistency": ("Movement scaling", "how much the line lengths differ", ""),
+    "line_angle_deviation": ("Motor control", "how far the lines tilt from horizontal", "°"),
+    "wave_shape_deviation": ("Tremor", "how far the line wanders from a smooth wave", ""),
+    "wave_amplitude_inconsistency": ("Movement scaling", "how much the swing width changes", ""),
+    "wave_period_inconsistency": ("Movement rhythm", "how uneven the wave's rhythm is", ""),
 }
 
-TASK_NAMES = {"sp": "spiral", "wv": "wave"}
+TASK_NAMES = {"sp": "spiral", "wv": "wave", "ln": "lines"}
 
 DARWIN_TASKS = {2: "line drawing", 4: "circle tracing", 24: "clock drawing"}
 DARWIN_FEATURES = {
@@ -57,7 +77,7 @@ DARWIN_FEATURES = {
 
 def describe(feature: str) -> dict:
     """Return {'biomarker', 'measure', 'task', 'unit'} for a model feature name."""
-    m = re.match(r"^(sp|wv)_(.+)$", feature)
+    m = re.match(r"^(sp|wv|ln)_(.+)$", feature)
     if m:
         b, meas, unit = PD_FEATURES.get(m.group(2), (m.group(2), m.group(2), ""))
         return {"biomarker": b, "measure": meas, "task": TASK_NAMES[m.group(1)], "unit": unit}

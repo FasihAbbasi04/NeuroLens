@@ -1,0 +1,86 @@
+{
+  "name": "pd_plus_spiral",
+  "disease": "PD",
+  "algorithm": "Ensemble",
+  "version": "0.1.0",
+  "trained_at": "2026-09-29T00:31:52",
+  "dataset": "ParkinsonHW (finger on phone, 28 PD / 30 HC), proposal PD features + 5 extra measures: spiral only (19)",
+  "features": [
+    "sp_mean_velocity",
+    "sp_velocity_variance",
+    "sp_mean_acceleration",
+    "sp_mean_jerk",
+    "sp_jerk_variance",
+    "sp_max_jerk",
+    "sp_integrated_squared_jerk",
+    "sp_total_time",
+    "sp_in_air_time_pct",
+    "sp_pause_count",
+    "sp_mean_pause_duration",
+    "sp_spiral_deviation",
+    "sp_spiral_tightness",
+    "sp_symmetry_score",
+    "sp_velocity_peaks_per_s",
+    "sp_speed_cv",
+    "sp_tremor_band_power",
+    "sp_spiral_turns",
+    "sp_spiral_growth_mm_per_turn"
+  ],
+  "validation": "nested CV: inner 5-fold GridSearch (AUC), outer 10-fold x 3 repeats",
+  "nested_cv": {
+    "accuracy": 0.8988888888888888,
+    "sensitivity": 0.9111111111111111,
+    "specificity": 0.888888888888889,
+    "f1": 0.8956349206349207,
+    "auc": 0.9481481481481482,
+    "accuracy_sd": 0.12144826353306976,
+    "sensitivity_sd": 0.17361015325406262,
+    "specificity_sd": 0.18222409119684466,
+    "f1_sd": 0.1326131195494381,
+    "auc_sd": 0.10412248956796025
+  },
+  "all_models": {
+    "LogReg": {
+      "accuracy": 0.869,
+      "auc": 0.946,
+      "sensitivity": 0.833,
+      "specificity": 0.9
+    },
+    "RandomForest": {
+      "accuracy": 0.889,
+      "auc": 0.93,
+      "sensitivity": 0.9,
+      "specificity": 0.878
+    },
+    "XGBoost": {
+      "accuracy": 0.86,
+      "auc": 0.907,
+      "sensitivity": 0.844,
+      "specificity": 0.878
+    },
+    "SVM": {
+      "accuracy": 0.843,
+      "auc": 0.917,
+      "sensitivity": 0.856,
+      "specificity": 0.833
+    },
+    "Ensemble": {
+      "accuracy": 0.899,
+      "auc": 0.948,
+      "sensitivity": 0.911,
+      "specificity": 0.889
+    }
+  },
+  "best_params": {
+    "model__rf__max_depth": 3,
+    "model__svm__C": 2.0,
+    "model__xgb__max_depth": 2
+  },
+  "threshold": 0.572,
+  "at_threshold_oof": {
+    "sensitivity": 0.8214285714285714,
+    "specificity": 0.9333333333333333
+  },
+  "n": 58,
+  "n_positive": 28
+}

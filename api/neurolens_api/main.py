@@ -2,13 +2,19 @@
 
 Run:  uvicorn neurolens_api.main:app --reload --app-dir api
 Docs: http://localhost:8000/docs
+
+Creating a session returns a JWT; every other session endpoint needs it as "Authorization: Bearer <token>",
+and a token only opens its own session.
 """
 from __future__ import annotations
 
-from fastapi import FastAPI, HTTPException
+import os
+
+import jwt
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import inference, storage
+from . import inference, security, storage
 from .schemas import QualityReport, SessionCreate, TaskUpload
 from .tasks import TASK_IDS, TASKS
 
@@ -17,12 +23,23 @@ DISCLAIMER = ("NeuroLens is a research screening tool, not a diagnosis. "
 
 app = FastAPI(title="NeuroLens API", version="0.1.0",
               description="Raw drawing strokes in, explainable Parkinson's and Alzheimer's screening results out.")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("NEUROLENS_CORS", "*").split(","),
+                   allow_methods=["*"], allow_headers=["*"])
 
 
-def _require(session_id: str):
+def _require(session_id: str, authorization: str | None = Header(None)) -> str:
+    """The session must exist and the bearer token must have been issued for it."""
     if not storage.exists(session_id):
         raise HTTPException(404, "Session not found")
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(401, "Missing session token.", headers={"WWW-Authenticate": "Bearer"})
+    try:
+        sub = security.session_from_token(authorization.split(" ", 1)[1])
+    except jwt.InvalidTokenError:
+        raise HTTPException(401, "Invalid or expired session token.", headers={"WWW-Authenticate": "Bearer"}) from None
+    if sub != session_id:
+        raise HTTPException(403, "This token belongs to a different session.")
+    return session_id
 
 
 @app.get("/health")
@@ -39,12 +56,13 @@ def list_tasks():
 def create_session(body: SessionCreate):
     if not body.consent:
         raise HTTPException(400, "Consent is required before starting.")
-    return {"session_id": storage.create_session(body.model_dump())}
+    sid = storage.create_session(body.model_dump())
+    return {"session_id": sid, "token": security.issue_token(sid), "token_type": "bearer",
+            "expires_in_s": security.TOKEN_HOURS * 3600}
 
 
 @app.post("/v1/sessions/{session_id}/tasks/{task_id}", response_model=QualityReport)
-def upload_task(session_id: str, task_id: str, body: TaskUpload):
-    _require(session_id)
+def upload_task(task_id: str, body: TaskUpload, session_id: str = Depends(_require)):
     if task_id not in TASK_IDS:
         raise HTTPException(404, f"Unknown task '{task_id}'. Valid tasks: {sorted(TASK_IDS)}")
     payload = body.model_dump()
@@ -59,8 +77,7 @@ def upload_task(session_id: str, task_id: str, body: TaskUpload):
 
 
 @app.post("/v1/sessions/{session_id}/analyze")
-def analyze(session_id: str):
-    _require(session_id)
+def analyze(session_id: str = Depends(_require)):
     tasks = storage.load_tasks(session_id)
     if not tasks:
         raise HTTPException(400, "No tasks uploaded yet.")
@@ -70,7 +87,9 @@ def analyze(session_id: str):
         "completed_tasks": sorted(tasks),
         "parkinsons": inference.pd_result(tasks),
         "alzheimers": inference.ad_result(tasks),
-        "clock_drawing": inference.clock_result(tasks),
+        # Shown beside the Alzheimer's risk (proposal output: scores with healthy ranges and flags).
+        "clock_score": inference.clock_result(tasks),
+        "memory_score": inference.memory_result(tasks),
         "models": inference.model_versions(),
         "disclaimer": DISCLAIMER,
     }
@@ -79,9 +98,14 @@ def analyze(session_id: str):
 
 
 @app.get("/v1/sessions/{session_id}/report")
-def get_report(session_id: str):
-    _require(session_id)
+def get_report(session_id: str = Depends(_require)):
     report = storage.load_report(session_id)
     if report is None:
         raise HTTPException(404, "No report yet. Call /analyze first.")
     return report
+
+
+@app.delete("/v1/sessions/{session_id}", status_code=204)
+def delete_session(session_id: str = Depends(_require)):
+    """Deletes the session, its drawings and its report (right to erasure)."""
+    storage.delete_session(session_id)

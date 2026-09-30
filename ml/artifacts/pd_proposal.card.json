@@ -1,0 +1,95 @@
+{
+  "name": "pd_proposal",
+  "disease": "PD",
+  "algorithm": "Ensemble",
+  "version": "0.1.0",
+  "trained_at": "2026-09-28T23:43:36",
+  "dataset": "ParkinsonHW (finger on phone, 28 PD / 30 HC), proposal PD features: spiral + wave (28)",
+  "features": [
+    "sp_mean_velocity",
+    "sp_velocity_variance",
+    "sp_mean_acceleration",
+    "sp_mean_jerk",
+    "sp_jerk_variance",
+    "sp_max_jerk",
+    "sp_integrated_squared_jerk",
+    "sp_total_time",
+    "sp_in_air_time_pct",
+    "sp_pause_count",
+    "sp_mean_pause_duration",
+    "sp_spiral_deviation",
+    "sp_spiral_tightness",
+    "sp_symmetry_score",
+    "wv_mean_velocity",
+    "wv_velocity_variance",
+    "wv_mean_acceleration",
+    "wv_mean_jerk",
+    "wv_jerk_variance",
+    "wv_max_jerk",
+    "wv_integrated_squared_jerk",
+    "wv_total_time",
+    "wv_in_air_time_pct",
+    "wv_pause_count",
+    "wv_mean_pause_duration",
+    "wv_wave_shape_deviation",
+    "wv_wave_amplitude_inconsistency",
+    "wv_wave_period_inconsistency"
+  ],
+  "validation": "nested CV: inner 5-fold GridSearch (AUC), outer 10-fold x 3 repeats",
+  "nested_cv": {
+    "accuracy": 0.7966666666666667,
+    "sensitivity": 0.8222222222222223,
+    "specificity": 0.7666666666666668,
+    "f1": 0.7956349206349208,
+    "auc": 0.8370370370370372,
+    "accuracy_sd": 0.17925986616322753,
+    "sensitivity_sd": 0.22289171181979056,
+    "specificity_sd": 0.26479226296992825,
+    "f1_sd": 0.18309068809681878,
+    "auc_sd": 0.18850159378244355
+  },
+  "all_models": {
+    "LogReg": {
+      "accuracy": 0.794,
+      "auc": 0.898,
+      "sensitivity": 0.717,
+      "specificity": 0.867
+    },
+    "RandomForest": {
+      "accuracy": 0.787,
+      "auc": 0.852,
+      "sensitivity": 0.778,
+      "specificity": 0.789
+    },
+    "XGBoost": {
+      "accuracy": 0.781,
+      "auc": 0.809,
+      "sensitivity": 0.767,
+      "specificity": 0.789
+    },
+    "SVM": {
+      "accuracy": 0.771,
+      "auc": 0.843,
+      "sensitivity": 0.806,
+      "specificity": 0.733
+    },
+    "Ensemble": {
+      "accuracy": 0.797,
+      "auc": 0.837,
+      "sensitivity": 0.822,
+      "specificity": 0.767
+    }
+  },
+  "best_params": {
+    "model__rf__max_depth": null,
+    "model__svm__C": 2.0,
+    "model__xgb__max_depth": 3
+  },
+  "threshold": 0.541,
+  "at_threshold_oof": {
+    "sensitivity": 0.8214285714285714,
+    "specificity": 0.8
+  },
+  "n": 58,
+  "n_positive": 28
+}

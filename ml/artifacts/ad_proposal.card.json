@@ -1,0 +1,81 @@
+{
+  "name": "ad_proposal",
+  "disease": "AD",
+  "algorithm": "Ensemble",
+  "version": "0.1.0",
+  "trained_at": "2026-09-29T00:19:44",
+  "dataset": "DARWIN tasks 2 (lines) and 24 (clock): time, on-surface time, pen-up time, pen-downs, speed, size (89 AD / 85 HC)",
+  "features": [
+    "air_time2",
+    "paper_time2",
+    "total_time2",
+    "num_of_pendown2",
+    "mean_speed_on_paper2",
+    "max_x_extension2",
+    "max_y_extension2",
+    "air_time24",
+    "paper_time24",
+    "total_time24",
+    "num_of_pendown24",
+    "mean_speed_on_paper24",
+    "max_x_extension24",
+    "max_y_extension24"
+  ],
+  "validation": "nested CV: inner 5-fold GridSearch (AUC), outer 10-fold x 3 repeats",
+  "nested_cv": {
+    "accuracy": 0.7996732026143792,
+    "sensitivity": 0.8087962962962962,
+    "specificity": 0.7907407407407407,
+    "f1": 0.8024705557600295,
+    "auc": 0.8748456790123457,
+    "accuracy_sd": 0.10440652251919533,
+    "sensitivity_sd": 0.14237405713182028,
+    "specificity_sd": 0.1609794899885176,
+    "f1_sd": 0.10594625975846281,
+    "auc_sd": 0.09143176661838764
+  },
+  "all_models": {
+    "LogReg": {
+      "accuracy": 0.733,
+      "auc": 0.824,
+      "sensitivity": 0.666,
+      "specificity": 0.803
+    },
+    "RandomForest": {
+      "accuracy": 0.793,
+      "auc": 0.875,
+      "sensitivity": 0.805,
+      "specificity": 0.783
+    },
+    "XGBoost": {
+      "accuracy": 0.784,
+      "auc": 0.87,
+      "sensitivity": 0.798,
+      "specificity": 0.771
+    },
+    "SVM": {
+      "accuracy": 0.779,
+      "auc": 0.848,
+      "sensitivity": 0.767,
+      "specificity": 0.792
+    },
+    "Ensemble": {
+      "accuracy": 0.8,
+      "auc": 0.875,
+      "sensitivity": 0.809,
+      "specificity": 0.791
+    }
+  },
+  "best_params": {
+    "model__rf__max_depth": null,
+    "model__svm__C": 2.0,
+    "model__xgb__max_depth": 2
+  },
+  "threshold": 0.503,
+  "at_threshold_oof": {
+    "sensitivity": 0.8089887640449438,
+    "specificity": 0.8
+  },
+  "n": 174,
+  "n_positive": 89
+}

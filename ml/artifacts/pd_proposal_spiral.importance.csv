@@ -1,0 +1,15 @@
+feature,mean_abs_shap,biomarker,task
+sp_velocity_variance,0.08177993083407922,velocity_variance,spiral
+sp_integrated_squared_jerk,0.07866157821526853,integrated_squared_jerk,spiral
+sp_spiral_deviation,0.06503152281334844,spiral_deviation,spiral
+sp_mean_acceleration,0.05380877431194055,mean_acceleration,spiral
+sp_mean_jerk,0.05135977024851945,Tremor / jerkiness,spiral
+sp_jerk_variance,0.04917782801047932,jerk_variance,spiral
+sp_mean_velocity,0.04868060631744558,mean_velocity,spiral
+sp_total_time,0.035772746475088005,Slowness of movement,spiral
+sp_max_jerk,0.027967879002190898,max_jerk,spiral
+sp_in_air_time_pct,0.019562328507299876,in_air_time_pct,spiral
+sp_spiral_tightness,0.014371791861638753,spiral_tightness,spiral
+sp_symmetry_score,0.014327792981657204,symmetry_score,spiral
+sp_pause_count,0.01244864720803668,pause_count,spiral
+sp_mean_pause_duration,0.010798545797183277,mean_pause_duration,spiral
