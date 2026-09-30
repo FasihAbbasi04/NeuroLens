@@ -188,7 +188,13 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 <tr><td>Proposal 14 + 5 hand-picked (deployed)</td><td class="n">90.0% ± 12.1</td><td class="n">0.956 ± 0.095</td><td class="n">92.2%</td><td class="n">87.8%</td></tr>
 <tr><td><b>Proposal 14 + measures chosen inside CV (unbiased)</b></td><td class="n"><b>91.1% ± 12.9</b></td><td class="n"><b>0.959 ± 0.094</b></td><td class="n">92.2%</td><td class="n">90.0%</td></tr>
 </table>
-<p>The inner cross-validation added all 19 candidates in 26 of 30 folds and 5 in the other 4. Speed variability (spiral and wave), speed peaks per second and the wave's deviation from a smooth line were chosen in every fold. Because the unbiased estimate (91.1%) matches the deployed model (90.0%), the hand-picked extras did <b>not</b> inflate the reported accuracy. The spiral-only version of this check is still running.</p>
+<table>
+<tr><th>Parkinson's, spiral only</th><th>Accuracy</th><th>AUC</th><th>Sensitivity</th><th>Specificity</th></tr>
+<tr><td>Proposal 14 only</td><td class="n">84.2% ± 15.2</td><td class="n">0.907 ± 0.134</td><td class="n">84.4%</td><td class="n">83.3%</td></tr>
+<tr><td>Proposal 14 + 5 hand-picked (deployed backup)</td><td class="n">89.9% ± 12.1</td><td class="n">0.948 ± 0.104</td><td class="n">91.1%</td><td class="n">88.9%</td></tr>
+<tr><td><b>Proposal 14 + measures chosen inside CV (unbiased)</b></td><td class="n"><b>91.0% ± 11.5</b></td><td class="n"><b>0.946 ± 0.106</b></td><td class="n">91.1%</td><td class="n">91.1%</td></tr>
+</table>
+<p>The inner cross-validation added all 19 candidates in 26 of 30 folds and 5 in the other 4. Speed variability (spiral and wave), speed peaks per second and the wave's deviation from a smooth line were chosen in every fold. Because the unbiased estimate (91.1%) matches the deployed model (90.0%), the hand-picked extras did <b>not</b> inflate the reported accuracy. The spiral-only check agrees (91.0% unbiased vs 89.9% deployed): there the cross-validation always chose speed variability, speed peaks, stroke count, pause rate and tremor-band power.</p>
 
 <h2 class="pb">5. Master tracking table</h2>
 <table>
@@ -203,7 +209,7 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 <tr><td rowspan="3">Models</td><td>PD ensemble (nested CV)</td><td><span class="pill done">Done</span></td><td>90.0%, AUC 0.956</td></tr>
 <tr><td>AD ensemble (nested CV)</td><td><span class="pill done">Done</span></td><td>80.0%, AUC 0.875</td></tr>
 <tr><td>Clock score, memory score</td><td><span class="pill done">Done</span></td><td>Retrain clock score on NHATS diagnosis once available</td></tr>
-<tr><td>Verification</td><td>Permutation tests, confidence intervals, cross-device test (PaHaW), feature choice inside CV</td><td><span class="pill done">Done</span></td><td>Spiral-only feature-choice check still running</td></tr>
+<tr><td>Verification</td><td>Permutation tests, confidence intervals, cross-device test (PaHaW), feature choice inside CV</td><td><span class="pill done">Done</span></td><td>All checks complete</td></tr>
 <tr><td rowspan="2">Explainability</td><td>SHAP per feature and per activity, worked examples</td><td><span class="pill done">Done</span></td><td>Comprehensive SHAP report page after training</td></tr>
 <tr><td>Heatmap overlays</td><td><span class="pill done">Done</span></td><td>—</td></tr>
 <tr><td rowspan="4">App &amp; backend</td><td>Mobile app, 6 tasks, results screen</td><td><span class="pill done">Done</span></td><td>Test on real Android/iOS phones</td></tr>
