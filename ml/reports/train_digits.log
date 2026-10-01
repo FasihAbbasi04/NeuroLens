@@ -1,0 +1,6 @@
+epoch 1: test accuracy 0.9549 (digits only 0.9770)
+epoch 2: test accuracy 0.9514 (digits only 0.9779)
+epoch 3: test accuracy 0.9621 (digits only 0.9824)
+epoch 4: test accuracy 0.9626 (digits only 0.9824)
+epoch 5: test accuracy 0.9620 (digits only 0.9827)
+saved D:\desktop\Desktop\FYP\NeuroLens-FYP\ml\artifacts\digit_cnn.pt 1651 KB

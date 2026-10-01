@@ -1,0 +1,6 @@
+epoch 1: test accuracy 0.9768 (digits only 0.9768)
+epoch 2: test accuracy 0.9815 (digits only 0.9815)
+epoch 3: test accuracy 0.9852 (digits only 0.9852)
+epoch 4: test accuracy 0.9855 (digits only 0.9855)
+epoch 5: test accuracy 0.9870 (digits only 0.9870)
+saved C:\Users\A\AppData\Local\Temp\digit_A.pt 1650 KB

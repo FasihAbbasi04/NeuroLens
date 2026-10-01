@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 
 WEIGHTS = Path(__file__).resolve().parents[2] / "artifacts" / "digit_cnn.pt"
+NOT_A_DIGIT = 10          # 11th output: stray marks (hand pieces, arrowheads, dots) that are not numbers
 
 
 def _net():
@@ -20,7 +21,7 @@ def _net():
     return nn.Sequential(
         nn.Conv2d(1, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
         nn.Conv2d(32, 64, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
-        nn.Flatten(), nn.Dropout(0.3), nn.Linear(64 * 7 * 7, 128), nn.ReLU(), nn.Linear(128, 10),
+        nn.Flatten(), nn.Dropout(0.3), nn.Linear(64 * 7 * 7, 128), nn.ReLU(), nn.Linear(128, 11),
     )
 
 
@@ -56,7 +57,7 @@ def _model():
 
 
 def classify(glyphs: list[np.ndarray]) -> tuple[np.ndarray, np.ndarray]:
-    """glyphs: list of 28x28 arrays. Returns (predicted digit, confidence)."""
+    """glyphs: list of 28x28 arrays. Returns (predicted digit, confidence); digit -1 means "not a digit"."""
     import torch
 
     if not glyphs:
@@ -65,4 +66,5 @@ def classify(glyphs: list[np.ndarray]) -> tuple[np.ndarray, np.ndarray]:
     x = (x - 0.1307) / 0.3081
     with torch.inference_mode():
         p = torch.softmax(_model()(x), 1).numpy()
-    return p.argmax(1), p.max(1)
+    pred = p.argmax(1)
+    return np.where(pred == NOT_A_DIGIT, -1, pred), p.max(1)

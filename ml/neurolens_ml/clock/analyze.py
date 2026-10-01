@@ -73,8 +73,63 @@ def _circ_diff(a, b):
     return min(d, 360.0 - d)
 
 
-def analyze_image(img: Image.Image) -> dict:
-    """Clock-content features from an image (NaN where a feature cannot be measured)."""
+def _ring_radius(xs, ys, cx, cy, R, bins: int = 72) -> np.ndarray:
+    """Radius of the drawn outline at each of `bins` angles (hand-drawn faces are rarely round).
+
+    Uses the outermost ink per angle, smoothed with a circular median so a number written outside the circle
+    does not pull the outline outwards."""
+    ang = np.arctan2(ys - cy, xs - cx)
+    r = np.hypot(xs - cx, ys - cy)
+    b = ((ang + np.pi) / (2 * np.pi) * bins).astype(int) % bins
+    out = np.full(bins, np.nan)
+    for k in range(bins):
+        sel = r[(b == k) & (r > 0.6 * R) & (r < 1.4 * R)]
+        if sel.size:
+            out[k] = sel.max()
+    if np.isnan(out).all():
+        return np.full(bins, R)
+    idx = np.arange(bins)
+    good = ~np.isnan(out)
+    out = np.interp(idx, idx[good], out[good], period=bins)
+    w = 4
+    padded = np.r_[out[-w:], out, out[:w]]
+    return np.array([np.median(padded[k:k + 2 * w + 1]) for k in range(bins)])
+
+
+def _split_touching_pairs(cands: list[dict], labels: np.ndarray) -> list[dict]:
+    """10, 11 and 12 are often written with the two digits touching, which makes one wide glyph that the digit
+    reader cannot read. Split wide glyphs at their thinnest column; keep the split when the halves read as
+    "1" followed by 0, 1 or 2 more confidently than the whole glyph was read."""
+    out = []
+    for c in cands:
+        if c["w"] < 0.85 * c["h"] or c["w"] < 6:
+            out.append(c)
+            continue
+        m = labels[c["y"]:c["y"] + c["h"], c["x"]:c["x"] + c["w"]] == c["i"]
+        cols = m.sum(0)
+        lo, hi = int(0.25 * c["w"]), int(0.75 * c["w"]) + 1
+        cut = lo + int(np.argmin(cols[lo:hi]))
+        halves = [m[:, :cut], m[:, cut:]]
+        if min(h.sum() for h in halves) < 4:
+            out.append(c)
+            continue
+        (d1, d2), (p1, p2) = classify([normalise_glyph(h) for h in halves])
+        if d1 == 1 and d2 in (0, 1, 2) and min(p1, p2) >= MIN_DIGIT_CONFIDENCE and min(p1, p2) > c["conf"] - 0.2:
+            for k, (h, d, pr) in enumerate(((halves[0], d1, p1), (halves[1], d2, p2))):
+                ys_, xs_ = np.nonzero(h)
+                x0 = c["x"] + (0 if k == 0 else cut)
+                out.append({"i": c["i"], "x": x0, "y": c["y"], "w": h.shape[1], "h": c["h"],
+                            "cx": x0 + xs_.mean(), "cy": c["y"] + ys_.mean(), "digit": int(d), "conf": float(pr),
+                            "split": True})
+        else:
+            out.append(c)
+    return out
+
+
+def analyze_image(img: Image.Image, debug: bool = False) -> dict:
+    """Clock-content features from an image (NaN where a feature cannot be measured).
+
+    debug=True adds "_debug" with the fitted circle, every candidate glyph and the rejected components."""
     import cv2
 
     mask = _ink_mask(img)
@@ -92,7 +147,10 @@ def analyze_image(img: Image.Image) -> dict:
         out.update(clock_completeness=0.0, hands_present=0.0, hands_correct=0.0)
         return out
     rr_all = np.hypot(np.arange(W)[None, :] - cx, np.arange(H)[:, None] - cy)
-    ring = mask & (np.abs(rr_all - R) < 0.07 * R)
+    ring_r = _ring_radius(xs, ys, cx, cy, R)
+    ang_all = np.arctan2(np.arange(H)[:, None] - cy, np.arange(W)[None, :] - cx)
+    bin_all = ((ang_all + np.pi) / (2 * np.pi) * len(ring_r)).astype(int) % len(ring_r)
+    ring = mask & (np.abs(rr_all - ring_r[bin_all]) < 0.07 * R)
     ring_pixels_share = ring.sum() / max(mask.sum(), 1)
     inner = mask & ~ring
     n, labels, stats, cents = cv2.connectedComponentsWithStats(inner.astype(np.uint8), 8)
@@ -143,6 +201,11 @@ def analyze_image(img: Image.Image) -> dict:
     digits, conf = classify(glyphs)
     for c, d, p in zip(cands, digits, conf):
         c["digit"], c["conf"] = int(d), float(p)
+    cands = _split_touching_pairs(cands, labels)
+    if debug:
+        rejected = [dict(zip("xywh", stats[i][:4].tolist())) for i in other if i not in {c["i"] for c in cands}]
+        out["_debug"] = {"circle": (cx, cy, R), "cands": [dict(c) for c in cands], "rejected": rejected,
+                         "hands": hands}
     cands = [c for c in cands if c["conf"] >= MIN_DIGIT_CONFIDENCE]
 
     # Pair neighbouring glyphs into 10, 11 and 12; everything else is a single-digit number.

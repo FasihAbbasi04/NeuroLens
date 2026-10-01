@@ -1,0 +1,11 @@
+train 0 / 3379 glyphs 14
+train 500 / 3379 glyphs 5310
+train 1000 / 3379 glyphs 10708
+train 1500 / 3379 glyphs 15950
+train 2000 / 3379 glyphs 21187
+train 2500 / 3379 glyphs 26371
+train 3000 / 3379 glyphs 31691
+heldout 0 / 770 glyphs 9
+heldout 500 / 770 glyphs 4980
+train: 35859 labelled glyphs from 3379 clock images of 1136 people
+heldout: 7756 labelled glyphs from 770 clock images of 728 people

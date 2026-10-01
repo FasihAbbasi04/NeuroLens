@@ -238,7 +238,7 @@ renderModel(names[0]);
 const cc = D.clock_composite;
 const coef = Object.entries(cc.coefficients).map(([k, v]) => `<tr><td>${esc(k.replace(/_/g, " "))}</td><td class="num">${v > 0 ? "+" : ""}${v.toFixed(3)}</td></tr>`).join("");
 $("#clockPanel").innerHTML = `
-  <p>The app renders the clock drawing to an image, finds the circle, reads the numbers with a digit recogniser (MNIST CNN, 98.8% test accuracy) and checks the hands against 11:10. Stroke order gives "circle drawn before numbers" and the timestamps give the four timing features. The same image pipeline was run on 2,980 scanned clocks from CDT.v3 with NHATS 0–5 scores.</p>
+  <p>The app renders the clock drawing to an image, finds the circle, reads the numbers with a digit recogniser (a CNN trained on MNIST plus real clock digits; 71% correct on real clock digits of people it never saw) and checks the hands against 11:10. Stroke order gives "circle drawn before numbers" and the timestamps give the four timing features. The same image pipeline was run on 1,486 scanned clocks from CDT.v3 (NHATS 0–5 scores) drawn by people whose digits were never used to train the reader.</p>
   <div class="kpis">
     <div class="kpi"><b class="mono">${cc.cv.impaired_auc.toFixed(3)}</b><span>AUC, impaired (score ≤ 3)</span></div>
     <div class="kpi"><b class="mono">${pct(cc.cv.within1)}</b><span>score within ±1</span></div>

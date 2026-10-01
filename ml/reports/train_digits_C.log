@@ -1,0 +1,7 @@
+real clock glyphs: 26347 x 2
+epoch 1: test accuracy 0.9773 (digits only 0.9773)
+epoch 2: test accuracy 0.9799 (digits only 0.9799)
+epoch 3: test accuracy 0.9848 (digits only 0.9848)
+epoch 4: test accuracy 0.9846 (digits only 0.9846)
+epoch 5: test accuracy 0.9854 (digits only 0.9854)
+saved C:\Users\A\AppData\Local\Temp\digit_C.pt 1650 KB

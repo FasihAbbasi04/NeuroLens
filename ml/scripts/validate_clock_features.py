@@ -1,5 +1,8 @@
 """Validate the proposal's clock-content features on CDT.v3 (one image per source drawing).
 
+Since the digit reader is trained on real clock digits from half of the CDT.v3 people (build_clock_glyphs.py),
+validation uses only the other, held-out half, so no person is both in the reader's training data and here.
+
 Reports each feature's Spearman correlation with the NHATS 0-5 score and fits the composite clock score
 (ordinal ridge on the 7 image features), evaluated with person-grouped 5-fold CV: QWK, exact accuracy and
 AUC for impaired (score <= 3). Saves artifacts/clock_composite.joblib and reports/clock_features.{csv,md}.
@@ -25,12 +28,28 @@ sys.path.insert(0, str(ROOT))
 from neurolens_ml.clock.analyze import CONTENT, analyze_image  # noqa: E402
 from neurolens_ml.clock.data import load_index  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "scripts"))
+from build_clock_glyphs import half  # noqa: E402
+
 IMAGE_FEATURES = [f for f in CONTENT if f != "circle_before_numbers"]
-cache = ROOT / "reports" / "clock_features.csv"
+# Comparison runs: --tag=name writes reports/clock_features_<name>.* and does not replace the deployed score;
+# --weights=path and --min-conf=x try another digit reader or confidence cut-off.
+ARGS = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--") and "=" in a)
+TAG = ARGS.get("tag")
+if "weights" in ARGS:
+    from neurolens_ml.clock import digits as _digits
+    _digits.WEIGHTS = Path(ARGS["weights"])
+if "min-conf" in ARGS:
+    from neurolens_ml.clock import analyze as _analyze
+    _analyze.MIN_DIGIT_CONFIDENCE = float(ARGS["min-conf"])
+suffix = f"_{TAG}" if TAG else ""
+cache = ROOT / "reports" / f"clock_features{suffix}.csv"
 if cache.exists():
     df = pd.read_csv(cache)
 else:
-    one = load_index().groupby("source_image").first().reset_index()
+    idx = load_index()
+    idx = idx[idx.person.map(half) == "heldout"]
+    one = idx.groupby("source_image").first().reset_index()
     rows = []
     for k, r in enumerate(one.itertuples()):
         f = analyze_image(Image.open(r.path))
@@ -40,7 +59,7 @@ else:
     df = pd.DataFrame(rows)
     df.to_csv(cache, index=False)
 
-lines = [f"# Clock-content features on CDT.v3 (n = {len(df)} drawings, {df.person.nunique()} people)", "",
+lines = [f"# Clock-content features on CDT.v3, held-out people (n = {len(df)} drawings, {df.person.nunique()} people)", "",
          "| Feature | Spearman ρ with NHATS score | measurable in | score 0–1 mean | score 5 mean |", "|---|---|---|---|---|"]
 for c in IMAGE_FEATURES:
     d = df[["score", c]].dropna()
@@ -63,8 +82,9 @@ lines += ["", "## Composite clock score (ridge on the 7 features, person-grouped
           f"- impaired (NHATS ≤ 3) AUC = {auc:.3f}"]
 final = make().fit(X, y)
 healthy = df[df.score == 5][IMAGE_FEATURES].quantile([0.1, 0.5, 0.9]).to_dict()
-joblib.dump({"model": final, "features": IMAGE_FEATURES, "healthy_quantiles": healthy,
+if not TAG:
+    joblib.dump({"model": final, "features": IMAGE_FEATURES, "healthy_quantiles": healthy,
              "cv": {"qwk": qwk, "exact": acc, "within1": within1, "impaired_auc": auc, "spearman": rho}},
             ROOT / "artifacts" / "clock_composite.joblib")
-(ROOT / "reports" / "clock_features.md").write_text("\n".join(lines), encoding="utf-8")
+(ROOT / "reports" / f"clock_features{suffix}.md").write_text("\n".join(lines), encoding="utf-8")
 print("\n".join(lines))
