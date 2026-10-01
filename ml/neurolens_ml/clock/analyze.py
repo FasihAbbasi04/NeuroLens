@@ -29,18 +29,27 @@ MIN_DIGIT_CONFIDENCE = 0.5
 
 
 def _ink_mask(img: Image.Image, size: int = 360) -> np.ndarray:
-    """Binary ink mask; removes the solid black wedges that scan rotation leaves at the image border."""
+    """Binary ink mask; removes the solid black wedges that scan rotation leaves at the image border.
+
+    The wedges are found first and left out when choosing the threshold: otherwise Otsu splits "black wedge"
+    from "everything else" and a light pencil drawing disappears with the paper (about 9% of CDT.v3 scans)."""
     import cv2
 
     g = np.asarray(img.convert("L").resize((size, size), Image.BILINEAR))
-    _, m = cv2.threshold(g, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
-    n, lab, st, _ = cv2.connectedComponentsWithStats(m, 8)
+    dark = (g < 40).astype(np.uint8)
+    wedge = np.zeros_like(dark, bool)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(dark, 8)
     for i in range(1, n):
         x, y, w, h, area = st[i]
         touches = x == 0 or y == 0 or x + w == size or y + h == size
         if touches and area > 0.35 * w * h and area > 0.002 * size * size:   # filled wedge, not a pen line
-            m[lab == i] = 0
-    return m > 0
+            wedge |= lab == i
+    wedge = cv2.dilate(wedge.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0   # its anti-aliased edge too
+    paper = g[~wedge]
+    if paper.size < 100:
+        return np.zeros_like(wedge)
+    thr, _ = cv2.threshold(paper.reshape(-1, 1), 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    return (g <= thr) & ~wedge
 
 
 def _fit_circle(xs: np.ndarray, ys: np.ndarray) -> tuple[float, float, float]:
@@ -94,6 +103,53 @@ def _ring_radius(xs, ys, cx, cy, R, bins: int = 72) -> np.ndarray:
     w = 4
     padded = np.r_[out[-w:], out, out[:w]]
     return np.array([np.median(padded[k:k + 2 * w + 1]) for k in range(bins)])
+
+
+def _find_hands(hand_mask: np.ndarray, cx: float, cy: float, R: float) -> list[tuple[float, float]]:
+    """Clock hands as (angle, length), longest first, from how much ink extends out of the pivot in each direction.
+
+    More robust than straight-line detection to arrowheads, thick or broken strokes: hand pixels are binned by
+    angle around the pivot (where the hands meet), weighted by their distance from it, and the two strongest
+    directions at least 20 degrees apart are the hands."""
+    ys, xs = np.nonzero(hand_mask)
+    if xs.size < 10:
+        return []
+    near = np.hypot(xs - cx, ys - cy) < 0.25 * R
+    px, py = (np.median(xs[near]), np.median(ys[near])) if near.sum() >= 5 else (cx, cy)
+    r = np.hypot(xs - px, ys - py)
+    keep = (r > 0.12 * R) & (r < 1.0 * R)
+    if keep.sum() < 10:
+        return []
+    a = _angle(xs[keep] - px, ys[keep] - py)
+    r = r[keep]
+    bins = 72
+    hist = np.bincount((a / 360 * bins).astype(int) % bins, weights=r / R, minlength=bins)
+    kern = np.exp(-0.5 * (np.arange(-3, 4) / 1.0) ** 2)
+    sm = np.array([np.sum(kern * np.roll(hist, -k)[np.r_[-3:4] % bins]) for k in range(bins)])
+    hands = []
+    for k in np.argsort(-sm):
+        if sm[k] < 0.15 * sm.max() or len(hands) == 2:
+            break
+        ang = (k + 0.5) * 360 / bins
+        if any(_circ_diff(ang, h[0]) < 20 for h in hands):
+            continue
+        sel = np.array([_circ_diff(v, ang) <= 7.5 for v in a])
+        length = float(np.percentile(r[sel], 95)) if sel.any() else 0.0
+        if length >= 0.2 * R:
+            hands.append((float(ang), length))
+    return sorted(hands, key=lambda h: -h[1])
+
+
+def _hands_correct(angles: list[float]) -> int:
+    """How many hands point at 11 and 2 (ten past eleven), allowing either hand to be either one: people often
+    draw the two hands about the same length, so length alone cannot tell hour from minute."""
+    ok = lambda ang, target: _circ_diff(ang, target) <= HAND_TOLERANCE_DEG
+    if len(angles) >= 2:
+        h1, h2 = angles[:2]
+        return max(ok(h1, TARGET_MINUTE_DEG) + ok(h2, TARGET_HOUR_DEG), ok(h1, TARGET_HOUR_DEG) + ok(h2, TARGET_MINUTE_DEG))
+    if len(angles) == 1:
+        return int(ok(angles[0], TARGET_MINUTE_DEG) or ok(angles[0], TARGET_HOUR_DEG))
+    return 0
 
 
 def _split_touching_pairs(cands: list[dict], labels: np.ndarray) -> list[dict]:
@@ -156,7 +212,7 @@ def analyze_image(img: Image.Image, debug: bool = False) -> dict:
     n, labels, stats, cents = cv2.connectedComponentsWithStats(inner.astype(np.uint8), 8)
     other = [i for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] >= 4]
 
-    # 2. Hands: long components reaching the centre, then straight segments from the centre outwards.
+    # 2. Hands: long components reaching the centre; their directions from the pivot give the hands.
     hand_mask = np.zeros_like(mask)
     hand_ids = set()
     for i in other:
@@ -166,27 +222,9 @@ def analyze_image(img: Image.Image, debug: bool = False) -> dict:
             hand_mask[yy, xx] = True
             hand_ids.add(i)
     other = [i for i in other if i not in hand_ids]
-    hands = []
-    if hand_mask.any():
-        lines = cv2.HoughLinesP(hand_mask.astype(np.uint8) * 255, 1, np.pi / 180, threshold=15,
-                                minLineLength=int(0.2 * R), maxLineGap=6)
-        for (x1, y1, x2, y2) in (lines.reshape(-1, 4) if lines is not None else []):
-            d1, d2 = np.hypot(x1 - cx, y1 - cy), np.hypot(x2 - cx, y2 - cy)
-            if min(d1, d2) < 0.3 * R:
-                (ex, ey), length = ((x1, y1), d1) if d1 > d2 else ((x2, y2), d2)
-                a = _angle(ex - cx, ey - cy)
-                if all(_circ_diff(a, h[0]) > 20 for h in hands):
-                    hands.append((a, length))
-    hands = sorted(hands, key=lambda h: -h[1])[:2]
+    hands = _find_hands(hand_mask, cx, cy, R)
     out["hands_present"] = float(len(hands))
-    correct = 0
-    if len(hands) == 2:
-        (a_long, _), (a_short, _) = hands
-        correct += _circ_diff(a_long, TARGET_MINUTE_DEG) <= HAND_TOLERANCE_DEG
-        correct += _circ_diff(a_short, TARGET_HOUR_DEG) <= HAND_TOLERANCE_DEG
-    elif len(hands) == 1:
-        correct += min(_circ_diff(hands[0][0], TARGET_MINUTE_DEG), _circ_diff(hands[0][0], TARGET_HOUR_DEG)) <= HAND_TOLERANCE_DEG
-    out["hands_correct"] = float(correct)
+    out["hands_correct"] = float(_hands_correct([a for a, _ in hands]))
 
     # 3. Numbers: small components inside the face, away from the centre and from the hands.
     cands = []

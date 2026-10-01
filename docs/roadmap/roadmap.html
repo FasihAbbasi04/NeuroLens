@@ -75,7 +75,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div class="kpis">
     <div class="kpi"><b>90.0%</b><span>Parkinson's accuracy · AUC 0.956</span></div>
     <div class="kpi"><b>80.0%</b><span>Alzheimer's accuracy · AUC 0.875</span></div>
-    <div class="kpi"><b>0.761</b><span>Clock score AUC (impaired clocks, unseen people)</span></div>
+    <div class="kpi"><b>0.805</b><span>Clock score AUC (impaired clocks, unseen people)</span></div>
     <div class="kpi"><b>30 / 30</b><span>proposal features built</span></div>
   </div>
 </section>
@@ -116,7 +116,6 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div class="tablewrap"><table>
     <thead><tr><th>Improvement</th><th>Why</th><th>Needs</th></tr></thead>
     <tbody>
-      <tr><td>Better clock hand detection</td><td>Hands carry most of the clock score (AUC 0.73 alone vs 0.68 for numbers); hand detection is now the main limit</td><td>Me</td></tr>
       <tr><td>Train the clock score on real diagnoses</td><td>Today it is checked against clock quality (NHATS 0–5), not against Alzheimer's</td><td>NHATS data (you)</td></tr>
       <tr><td>Rerun PaHaW with the 30 proposal features</td><td>The proposal names PaHaW for PD validation; current PaHaW numbers use the older features</td><td>Me</td></tr>
       <tr><td>Confidence intervals and an external test</td><td>58 people for PD gives ±12–18 point spread between folds</td><td>Me; volunteer data (you)</td></tr>
@@ -136,12 +135,12 @@ const PHASES = [
   ["M3","Unified stroke format and loaders","One format (mm, ms, finger up/down) for every dataset and the app, 100 Hz resampling.","done","Me"]]},
  {name:"B · Features (proposal: 14 PD + 16 AD)", mods:[
   ["M4","Parkinson's features","14 proposal features for spiral, wave and three lines, plus 5 additional measures per task (team decision).","done","Me"],
-  ["M5","Clock analyser","8 content features (numbers, order, hands at 11:10, spacing, balance, size, planning) + 4 timing features; digit reader trained on real clock digits (71% on unseen people). Outline followed angle by angle; touching 10/11/12 split.","done","Me","","Next: better hand detection"],
+  ["M5","Clock analyser","8 content features (numbers, order, hands at 11:10, spacing, balance, size, planning) + 4 timing features; digit reader trained on real clock digits (71% on unseen people). Outline followed angle by angle; touching 10/11/12 split; hands found from ink directions (swap-proof); faint scans fixed.","done","Me"],
   ["M6","Memory analyser","Shape recall, position, proportion, completion from the 5-shape task.","done","Me","Thresholds need volunteer data (M20)"]]},
  {name:"C · Models", mods:[
   ["M7","Parkinson's ensemble (RF + SVM + XGBoost)","Spiral + wave: 90.0% accuracy, AUC 0.956, nested CV. Spiral-only backup model finishing now.","prog","Me"],
   ["M8","Alzheimer's ensemble","DARWIN back-and-forth line + clock: 80.0% accuracy, AUC 0.875 (was 76.9%).","done","Me"],
-  ["M9","Clock score","Linear score from the clock features, validated on 1,486 CDT.v3 clocks of unseen people: impaired AUC 0.761.","you","Me + you","Retrain on NHATS diagnoses: register and download NHATS (M22)"],
+  ["M9","Clock score","Linear score from the clock features, validated on 1,486 CDT.v3 clocks of unseen people: impaired AUC 0.805, QWK 0.48.","you","Me + you","Retrain on NHATS diagnoses: register and download NHATS (M22)"],
   ["M10","External validation (PaHaW)","PaHaW benchmark done with older features (AUC 0.71–0.73 without pressure).","todo","Me","","Rerun with the proposal features"]]},
  {name:"D · Explainability", mods:[
   ["M11","SHAP per feature and per activity","Each score split into features and activities; additivity tested; Inconclusive for out-of-range drawings.","done","Me"],
