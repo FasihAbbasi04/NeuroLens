@@ -4,6 +4,7 @@ narration into NeuroLens_app_video.mp4.
 Usage:
   python render.py --preview 3 12 24 33 45 60 72 80   # stills at those seconds -> preview/
   python render.py                                    # full render + encode
+  python render.py --encode-only                      # re-encode existing frames
 """
 import json
 import re
@@ -60,7 +61,8 @@ def encode():
     out = PRES / "NeuroLens_app_video.mp4"
     cmd = [FF, "-y", "-v", "error", "-framerate", str(sched["fps"]), "-i", str(HERE / "frames" / "f_%05d.jpg"), *audio_in,
            "-filter_complex", ";".join(filters + [mix]), "-map", "0:v", "-map", "[aout]",
-           "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+           "-vf", "scale=in_range=full:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "18",
+           "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
            "-shortest", "-movflags", "+faststart", str(out)]
     subprocess.run(cmd, check=True)
     print("wrote", out, round(out.stat().st_size / 1e6, 1), "MB")
@@ -68,7 +70,9 @@ def encode():
 
 if __name__ == "__main__":
     build_stage()
-    if "--preview" in sys.argv:
+    if "--encode-only" in sys.argv:
+        encode()
+    elif "--preview" in sys.argv:
         ts = [float(a) for a in sys.argv[sys.argv.index("--preview") + 1:]]
         frames(ts, HERE / "preview", fmt="png")
     else:
