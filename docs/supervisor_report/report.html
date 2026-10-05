@@ -37,13 +37,16 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 </head>
 <body>
 
-<div class="cover">
-  <h1>NeuroLens — Progress Report</h1>
+<div class="cover" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12pt">
+  <div>
+  <h1>NeuroLens — Progress Report (FYP-2 Mid Evaluation)</h1>
   <div><b>Smartphone drawing-based screening for Parkinson's and Alzheimer's disease with explainable ML</b></div>
   <div class="meta">FYP S26-022-R · FAST School of Computing, NUCES Islamabad<br>
   Team: Fasih Shahid Abbasi (22I-2235), Hamza Ijaz (22I-2330), Ifrah Naseem (22I-2354)<br>
-  Supervisor: Dr. Qurat Ul Ain · Co-supervisor: Mr. Muhammad Owais Idrees<br>
-  Report date: 1 October 2026 (updated with verification results) · Code: github.com/bobmediamarketing-glitch/FYP (private)</div>
+  Supervisor: Dr. Qurat Ul Ain, Assistant Professor, Dept. of AI &amp; DS · Co-supervisor: Mr. Muhammad Owais Idrees<br>
+  Report date: 6 October 2026 · Code: github.com/bobmediamarketing-glitch/FYP (private)</div>
+  </div>
+  <img src="../brand/nuces_logo.png" style="width:72pt;height:72pt" alt="NUCES">
 </div>
 
 <h2>1. Summary</h2>
@@ -51,15 +54,28 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 <div class="box key">
 <b>Where we stand</b>
 <ul>
-<li><b>Built and working:</b> data pipeline, all 30 features, trained models with nested cross-validation, SHAP per activity, clock analyser, memory analyser, heatmaps, FastAPI backend (MongoDB, JWT, AES-256), Expo mobile app with 6 tasks. 30 automated tests pass.</li>
+<li><b>Built and working:</b> data pipeline, all 30 features, trained models with nested cross-validation, SHAP per activity, clock analyser, memory analyser, heatmaps, FastAPI backend (MongoDB, JWT, AES-256), Expo mobile app with 6 tasks. 33 automated tests pass, including an automated walkthrough of the whole app.</li>
 <li><b>Best results so far:</b> Parkinson's deployed ensemble (phone finger drawings, ParkinsonHW) <b>90.0% accuracy / AUC 0.956</b>; Alzheimer's ensemble (DARWIN) <b>80.0% / AUC 0.875</b>; clock score detects impaired clocks with <b>AUC 0.81</b> on 1,486 real clock scans from people never used in training.</li>
-<li><b>Verified:</b> shuffled-label tests fall to chance (p = 0.01) and 95% confidence intervals are reported. A cross-device test (phone ↔ tablet) shows the features transfer, but each new device needs a short calibration with healthy people (Section 4.2).</li>
+<li><b>Verified:</b> shuffled-label tests fall to chance (p = 0.01) and 95% confidence intervals are reported. A cross-device test (phone ↔ tablet) shows the features transfer, but each new device needs a short calibration with healthy people (Section 5.3).</li>
+<li><b>FYP-1 targets:</b> every accuracy target is met or exceeded (Section 5.1). The one open target, cross-device validation, is the main goal of the final phase.</li>
 <li><b>Critical gaps:</b> no public dataset has the three-line task, the memory task, or clock drawings with a diagnosis. Data requests to DARWIN, NHATS and Johns Hopkins are ready to send. The app has not yet been tested on real phones or with volunteers.</li>
 </ul>
 </div>
 
-<h2>2. What we built, and how</h2>
-<h3>2.1 Task battery (app)</h3>
+<h2>2. What we have done since FYP-1</h2>
+<table>
+<tr><th>Area</th><th>Done</th></tr>
+<tr><td>Proposal alignment</td><td>Rebuilt the system around proposal V3: the 4 proposal tasks (plus wave and a back-and-forth line for DARWIN), all 30 features, RF + SVM + XGBoost ensembles, SHAP. Corrected an earlier error that mapped DARWIN (an Alzheimer's dataset) to Parkinson's.</td></tr>
+<tr><td>Data</td><td>Five public datasets loaded and checked (ParkinsonHW, PaHaW, UCI spiral, DARWIN, CDT.v3). PaHaW licence signed and data received. Request emails for DARWIN-RAW and Johns Hopkins drafted; NHATS registration steps documented.</td></tr>
+<tr><td>Models and verification</td><td>Nested cross-validation for all models; permutation tests; 95% confidence intervals; external phone ↔ tablet test on PaHaW; extra features re-checked by choosing them inside cross-validation.</td></tr>
+<tr><td>Clock analyser</td><td>Digit reader trained on 35,859 real clock digits (person-split); hand finder robust to arrowheads and equal-length hands; fix for faint scans. Clock score AUC 0.759 → 0.805 on people never used in training.</td></tr>
+<tr><td>Explainability</td><td>SHAP per feature and per activity, heatmaps on the user's drawing, and a published SHAP report page with worked examples.</td></tr>
+<tr><td>App and backend</td><td>Expo app with 6 tasks and an explained results screen; FastAPI server with MongoDB, per-session JWT and AES-256-GCM encryption. End-to-end test found and fixed four demo blockers (hard-coded server address, wave buttons off-screen, heatmap crash on short strokes, card calibration that could not fit a phone screen).</td></tr>
+<tr><td>Presentation</td><td>NeuroLens logo; 17-slide animated deck with verified citations; 89-second narrated app video.</td></tr>
+</table>
+
+<h2>3. What we built, and how</h2>
+<h3>3.1 Task battery (app)</h3>
 <table>
 <tr><th>#</th><th>Task</th><th>Disease</th><th>What the user does</th><th>Matched to dataset</th></tr>
 <tr><td>1</td><td>Archimedes spiral</td><td>PD</td><td>Trace a 3-turn spiral from the centre outwards</td><td>ParkinsonHW (finger on phone)</td></tr>
@@ -71,7 +87,7 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 </table>
 <p class="small">Task 4 was added because DARWIN's line task is one continuous back-and-forth line, while the proposal's task is three separate lines. Keeping both preserves the proposal and lifts the AD model from AUC 0.76 (clock only) to 0.87. The earlier circle task and the separate CNN clock card were removed to match the proposal.</p>
 
-<h3>2.2 Feature engineering (30 proposal features, pressure-free)</h3>
+<h3>3.2 Feature engineering (30 proposal features, pressure-free)</h3>
 <table>
 <tr><th>Group</th><th>Features</th><th>How computed</th></tr>
 <tr><td>PD kinematic (7)</td><td>mean velocity, velocity variance, mean acceleration, mean jerk, jerk variance, max jerk, integrated squared jerk</td><td>Touch points resampled to 100 Hz; Savitzky–Golay derivatives; jerk made dimensionless (Hogan &amp; Sternad)</td></tr>
@@ -84,14 +100,14 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 <tr><td>AD memory (4)</td><td>shape recall, spatial position, proportion accuracy, completion ratio</td><td>Strokes grouped into shapes, classified (circle/square/triangle/cross/diamond), matched to targets</td></tr>
 </table>
 
-<h3>2.3 Models and validation</h3>
+<h3>3.3 Models and validation</h3>
 <ul>
 <li>Soft-voting ensemble of <b>Random Forest + SVM + XGBoost</b>, as in the proposal; logistic regression, RF, XGBoost and SVM are also scored for comparison.</li>
 <li><b>Nested cross-validation:</b> inner 5-fold GridSearchCV (AUC) chooses hyperparameters; outer stratified 10-fold × 3 repeats measures performance, so results are not tuned on their own test folds.</li>
 <li>Screening threshold chosen for ≥ 80% sensitivity. Result levels: Low / Moderate / Elevated, and Inconclusive when a drawing is far outside the training data.</li>
 </ul>
 
-<h3>2.4 Explainability (SHAP) and heatmaps</h3>
+<h3>3.4 Explainability (SHAP) and heatmaps</h3>
 <ul>
 <li>Each result is split into the contribution of every feature; base value + sum of SHAP values = the person's probability exactly (tested).</li>
 <li>Contributions are summed per activity, so the report says, for example, "the spiral raised the estimate and accounts for 65% of the explanation, mainly through tremor/jerkiness".</li>
@@ -99,7 +115,7 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 <li>Clock and memory scores are shown beside the AD result with healthy ranges and flags.</li>
 </ul>
 
-<h3>2.5 Software</h3>
+<h3>3.5 Software</h3>
 <table>
 <tr><th>Part</th><th>Technology</th><th>Status</th></tr>
 <tr><td>Mobile app</td><td>React Native (Expo SDK 57), card-based screen calibration (mm-accurate)</td><td><span class="pill done">Built</span> tested in browser</td></tr>
@@ -110,8 +126,8 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 <tr><td>Tests</td><td>pytest: features, models, SHAP additivity, clock, memory, heatmaps, API security</td><td><span class="pill done">30 passing</span></td></tr>
 </table>
 
-<h2 class="pb">3. Datasets</h2>
-<h3>3.1 Datasets we have</h3>
+<h2 class="pb">4. Datasets</h2>
+<h3>4.1 Datasets we have</h3>
 <table>
 <tr><th>Dataset</th><th>Disease</th><th>Size</th><th>Used for</th></tr>
 <tr><td>ParkinsonHW (PLOS ONE 2025) — finger on smartphone</td><td>PD</td><td>58 (28 PD / 30 HC), spiral + wave</td><td><b>Main PD model</b> (same setting as our app)</td></tr>
@@ -122,7 +138,7 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 <tr><td>MNIST</td><td>—</td><td>70,000 digits</td><td>Digit recogniser for clock numbers</td></tr>
 <tr><td>Kaggle PD augmented image sets (A, B)</td><td>PD</td><td>1,020 / 3,264 images</td><td>Not used (static images, no timing)</td></tr>
 </table>
-<h3>3.2 Datasets missing</h3>
+<h3>4.2 Datasets missing</h3>
 <table>
 <tr><th>Missing data</th><th>Why we need it</th><th>Source</th><th>Action</th></tr>
 <tr><td>DARWIN-RAW (raw x, y, time of the 25 DARWIN tasks)</td><td>Compute the proposal's AD features on DARWIN itself, instead of the precomputed features</td><td>Univ. of Cassino (Dr. Fontanella)</td><td><span class="pill todo">Email to send</span></td></tr>
@@ -134,7 +150,20 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 </table>
 <p class="small">The Kaggle MRI dataset was reviewed and not used: MRI is outside the drawing-based scope of the proposal.</p>
 
-<h2>4. Accuracy: before and now</h2>
+<h2>5. Accuracy: before and now</h2>
+<h3>5.1 FYP-1 targets vs achieved</h3>
+<table>
+<tr><th>Target set in FYP-1 (proposal V3)</th><th>Achieved at FYP-2 mid</th><th>Status</th></tr>
+<tr><td>Parkinson's accuracy 75–85% (minimum 70%)</td><td class="n">90.0% · AUC 0.956 (95% CI 81–97%)</td><td><span class="pill done">Above target</span></td></tr>
+<tr><td>Alzheimer's accuracy 75–85% (minimum 70%)</td><td class="n">80.0% · AUC 0.875 (95% CI 74–86%)</td><td><span class="pill done">Met</span></td></tr>
+<tr><td>Sensitivity ≥ 65%</td><td class="n">86% (Parkinson's) · 81% (Alzheimer's)</td><td><span class="pill done">Met</span></td></tr>
+<tr><td>RF, SVM, XGBoost with 10-fold cross-validation</td><td>Soft-voting ensemble, nested cross-validation (stricter)</td><td><span class="pill done">Met</span></td></tr>
+<tr><td>30 pressure-free features (14 PD + 16 AD)</td><td>All 30 implemented and tested</td><td><span class="pill done">Met</span></td></tr>
+<tr><td>SHAP explanations for every result</td><td>SHAP per feature and per activity, plus heatmaps</td><td><span class="pill done">Met</span></td></tr>
+<tr><td>Cross-device variance &lt; 10% (5 Android, 3 iOS)</td><td>Groundwork: phone ↔ tablet test, per-device calibration plan</td><td><span class="pill part">Final phase</span></td></tr>
+</table>
+<p class="small">At FYP-1 no model had been trained; the report set these targets. All achieved figures are nested cross-validation results on public datasets.</p>
+<h3>5.1b Earlier build vs proposal rebuild</h3>
 <p>"Before" is the state of the project in the earlier build (the original GitHub repository had no trained models, and it mapped DARWIN, an Alzheimer's dataset, to Parkinson's; that was corrected). "Now" is the proposal-aligned rebuild. All figures are nested cross-validation means.</p>
 <table>
 <tr><th>Model</th><th>Before (earlier build)</th><th>Now (proposal rebuild)</th><th>Comment</th></tr>
@@ -149,9 +178,9 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 <tr><td>Clock digit recogniser</td><td class="n">MNIST only: 68% on real clock digits</td><td class="n">71% on real clock digits (98.7% on MNIST)</td><td>Trained with real clock digits from half of the CDT.v3 people; tested on the other half</td></tr>
 <tr><td>Heatmap validity</td><td class="n">—</td><td class="n">PD highlighted 5–6× more than HC</td><td>ParkinsonHW</td></tr>
 </table>
-<div class="box warn">Small datasets (58 people for PD) make fold-to-fold spread wide (± 13–18 percentage points). Numbers should be presented with their standard deviations and confidence intervals (Section 4.1), and our own volunteer data is needed before claiming generalisation to other devices (Section 4.2).</div>
+<div class="box warn">Small datasets (58 people for PD) make fold-to-fold spread wide (± 13–18 percentage points). Numbers should be presented with their standard deviations and confidence intervals (Section 5.2), and our own volunteer data is needed before claiming generalisation to other devices (Section 5.3).</div>
 
-<h3>4.1 Are the accuracies correct? (verification, 1 Oct 2026)</h3>
+<h3>5.2 Are the accuracies correct? (verification, 1 Oct 2026)</h3>
 <table>
 <tr><th>Check</th><th>Parkinson's (deployed, 90.0%)</th><th>Alzheimer's (deployed, 80.0%)</th></tr>
 <tr><td>Same person counted twice</td><td>None</td><td>None (one pair of different people with identical values; not a leak)</td></tr>
@@ -160,9 +189,9 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 <tr><td>95% confidence interval, accuracy</td><td class="n">81% – 97%</td><td class="n">74% – 86%</td></tr>
 <tr><td>Strongest single feature (AUC alone)</td><td>spiral speed variability 0.93</td><td>line total time 0.79</td></tr>
 </table>
-<p>Both models collapse to chance when the labels are shuffled, so the accuracy comes from real patterns in the drawings, not from a leak between training and test data. The 5 additional PD measures were first chosen after looking at the same dataset; Section 4.3 shows this did not inflate the result.</p>
+<p>Both models collapse to chance when the labels are shuffled, so the accuracy comes from real patterns in the drawings, not from a leak between training and test data. The 5 additional PD measures were first chosen after looking at the same dataset; Section 5.4 shows this did not inflate the result.</p>
 
-<h3>4.2 Pooling datasets and testing on a different device (PaHaW)</h3>
+<h3>5.3 Pooling datasets and testing on a different device (PaHaW)</h3>
 <p>Features were re-expressed relative to the healthy controls of the same dataset (healthy-referenced normalisation), so that "slower than healthy people on this device" means the same on a phone and a tablet. Spiral task, 19 features, deployed ensemble settings.</p>
 <table>
 <tr><th>Experiment</th><th>Result (ensemble)</th><th>Meaning</th></tr>
@@ -180,7 +209,7 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 <li>PaHaW spirals are weak even within PaHaW (AUC about 0.54–0.63), because its patients were recorded ON medication; this caps any external test on PaHaW. The deployed model stays trained on phone data only, and PaHaW is kept as the external test.</li>
 </ol></div>
 
-<h3>4.3 Choosing the additional measures inside cross-validation</h3>
+<h3>5.4 Choosing the additional measures inside cross-validation</h3>
 <p>To remove the optimism caveat, the 14 proposal features per task are always kept and the inner cross-validation decides how many of the earlier candidate measures to add (none, 5 or all 19) and which ones, using the training folds only. The outer 10-fold × 3 score is then an unbiased estimate of the whole procedure.</p>
 <table>
 <tr><th>Parkinson's, spiral + wave</th><th>Accuracy</th><th>AUC</th><th>Sensitivity</th><th>Specificity</th></tr>
@@ -196,11 +225,11 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 </table>
 <p>The inner cross-validation added all 19 candidates in 26 of 30 folds and 5 in the other 4. Speed variability (spiral and wave), speed peaks per second and the wave's deviation from a smooth line were chosen in every fold. Because the unbiased estimate (91.1%) matches the deployed model (90.0%), the hand-picked extras did <b>not</b> inflate the reported accuracy. The spiral-only check agrees (91.0% unbiased vs 89.9% deployed): there the cross-validation always chose speed variability, speed peaks, stroke count, pause rate and tremor-band power.</p>
 
-<h2 class="pb">5. Master tracking table</h2>
+<h2 class="pb">6. Master tracking table</h2>
 <table>
 <tr><th>Area</th><th>Item</th><th>Status</th><th>Next step / owner</th></tr>
 <tr><td rowspan="3">Data</td><td>ParkinsonHW, PaHaW, UCI, DARWIN, CDT.v3 loaded and verified</td><td><span class="pill done">Done</span></td><td>—</td></tr>
-<tr><td>DARWIN-RAW, NHATS, JHU data</td><td><span class="pill todo">Critical</span></td><td>Send emails / register (Section 6) — Fasih + supervisor</td></tr>
+<tr><td>DARWIN-RAW, NHATS, JHU data</td><td><span class="pill todo">Critical</span></td><td>Send emails / register (Section 7) — Fasih + supervisor</td></tr>
 <tr><td>Volunteer data (lines, memory, healthy norms)</td><td><span class="pill todo">Critical</span></td><td>Ethics approval, consent form, recruit ≥ 30 volunteers</td></tr>
 <tr><td rowspan="4">Features</td><td>14 PD features (spiral, lines, wave)</td><td><span class="pill done">Done</span></td><td>—</td></tr>
 <tr><td>8 clock-content + 4 timing features</td><td><span class="pill done">Done</span></td><td>Validated on CDT.v3</td></tr>
@@ -210,13 +239,13 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 <tr><td>AD ensemble (nested CV)</td><td><span class="pill done">Done</span></td><td>80.0%, AUC 0.875</td></tr>
 <tr><td>Clock score, memory score</td><td><span class="pill done">Done</span></td><td>Retrain clock score on NHATS diagnosis once available</td></tr>
 <tr><td>Verification</td><td>Permutation tests, confidence intervals, cross-device test (PaHaW), feature choice inside CV</td><td><span class="pill done">Done</span></td><td>All checks complete</td></tr>
-<tr><td rowspan="2">Explainability</td><td>SHAP per feature and per activity, worked examples</td><td><span class="pill done">Done</span></td><td>Comprehensive SHAP report page after training</td></tr>
+<tr><td rowspan="2">Explainability</td><td>SHAP per feature and per activity, worked examples</td><td><span class="pill done">Done</span></td><td>SHAP report page published</td></tr>
 <tr><td>Heatmap overlays</td><td><span class="pill done">Done</span></td><td>—</td></tr>
-<tr><td rowspan="4">App &amp; backend</td><td>Mobile app, 6 tasks, results screen</td><td><span class="pill done">Done</span></td><td>Test on real Android/iOS phones</td></tr>
+<tr><td rowspan="4">App &amp; backend</td><td>Mobile app, 6 tasks, results screen; automated end-to-end walkthrough</td><td><span class="pill done">Done</span></td><td>Test on real Android/iOS phones</td></tr>
 <tr><td>API, MongoDB, JWT, AES-256</td><td><span class="pill done">Done</span></td><td>—</td></tr>
 <tr><td>Cloud deployment (Render + MongoDB Atlas)</td><td><span class="pill part">Ready</span></td><td>Create accounts, set keys, deploy</td></tr>
 <tr><td>Installable build (APK)</td><td><span class="pill todo">To do</span></td><td>EAS build after phone testing</td></tr>
-<tr><td rowspan="2">Documentation</td><td>Results log, data manifest, PRD</td><td><span class="pill part">Update</span></td><td>Add rebuild results</td></tr>
+<tr><td rowspan="2">Documentation</td><td>Progress report, roadmap, SHAP report, mid-evaluation deck and video</td><td><span class="pill done">Done</span></td><td>Faculty-feedback slide to be filled</td></tr>
 <tr><td>Thesis chapters (methodology, results, limitations)</td><td><span class="pill todo">To do</span></td><td>Team</td></tr>
 </table>
 
@@ -229,7 +258,7 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 <li><b>Domain gap.</b> DARWIN was recorded with a pen on a tablet; only phone-reproducible features are used, converted to DARWIN units. DARWIN-RAW would let us use the identical feature code.</li>
 </ol>
 
-<h2 class="pb">6. Data request emails (ready to send)</h2>
+<h2 class="pb">7. Data request emails (ready to send)</h2>
 <p>Send from a university address, with the supervisor in CC. Replace <i>[supervisor's email]</i> before sending.</p>
 
 <div class="email">
@@ -264,17 +293,68 @@ code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F1F4F5; 
 <p>Licence agreement signed by Dr. Qurat Ul Ain and sent; access granted and data downloaded (28 Sep 2026). Terms: research use only, no redistribution, no handwriting images in figures, cite Drotár et al. 2014 and 2016.</p>
 </div>
 
-<h2>7. Plan for the remaining work</h2>
+<h2 class="pb">8. What we are working on now</h2>
 <table>
-<tr><th>Step</th><th>Work</th><th>Depends on</th></tr>
-<tr><td>1</td><td>Publish the comprehensive SHAP report; commit the rebuild to GitHub</td><td>— (in progress)</td></tr>
-<tr><td>2</td><td>Send DARWIN-RAW and JHU emails; register at NHATS</td><td>Supervisor CC</td></tr>
-<tr><td>3</td><td>Deploy API to Render + MongoDB Atlas; build Android APK</td><td>Accounts</td></tr>
-<tr><td>4</td><td>Ethics approval and consent form; collect volunteer drawings on 5+ Android and 3+ iOS phones</td><td>Department approval</td></tr>
-<tr><td>5</td><td>Set healthy ranges for lines and memory from volunteer data; measure cross-device variance</td><td>Step 4</td></tr>
-<tr><td>6</td><td>Retrain clock score on NHATS diagnosis; add DARWIN-RAW features if received</td><td>Step 2</td></tr>
-<tr><td>7</td><td>Thesis write-up: methodology, results with confidence intervals, limitations</td><td>Steps 1–6</td></tr>
+<tr><th>Work</th><th>Detail</th><th>Who / depends on</th></tr>
+<tr><td>Data access requests</td><td>Send DARWIN-RAW (Univ. of Cassino) and Johns Hopkins emails; register at NHATS and download clock images with the doctor-diagnosis item</td><td>Team, supervisor in CC</td></tr>
+<tr><td>Ethics approval</td><td>Consent form and protocol for a healthy-volunteer pilot (drawings only, no names stored)</td><td>Supervisor, department</td></tr>
+<tr><td>Deployment</td><td>API on Render with MongoDB Atlas; Android build installable on team phones</td><td>Team accounts</td></tr>
+<tr><td>Device robustness</td><td>Per-device healthy calibration in the app; measure wave height relative to its template (it currently depends on screen size)</td><td>Team</td></tr>
 </table>
+
+<h2>9. Goals for the final evaluation</h2>
+<p>Chosen to be achievable by the team within the remaining weeks, with measurable outcomes.</p>
+<table>
+<tr><th>Goal</th><th>Measure of success</th><th>Status</th></tr>
+<tr><td>Installable app on a real phone</td><td>Android build connected to the cloud API; full session demonstrated live on a phone</td><td><span class="pill done">Committed</span></td></tr>
+<tr><td>Healthy-volunteer pilot</td><td>20–30 healthy volunteers; normal ranges for the three-line and memory tasks; per-device reference values</td><td><span class="pill done">Committed</span></td></tr>
+<tr><td>Cross-device study</td><td>Same volunteers on at least 5 phones; feature variation reported against the proposal's &lt; 10% target</td><td><span class="pill done">Committed</span></td></tr>
+<tr><td>Clock score trained on diagnoses</td><td>Clock score retrained on NHATS doctor-diagnosis labels; otherwise CDT.v3 result (AUC 0.805) with the limitation stated</td><td><span class="pill part">If data arrives</span></td></tr>
+<tr><td>Thesis with full results</td><td>Methodology, results with confidence intervals, limitations, comparison with literature</td><td><span class="pill done">Committed</span></td></tr>
+</table>
+<div class="box warn">Out of scope for this FYP: clinical validation on patients. It needs a hospital partnership and ethics approval beyond a student project; the thesis will state this as future work.</div>
+
+<h3>Suggested timeline to the final evaluation</h3>
+<table>
+<tr><th>Weeks</th><th>Work</th></tr>
+<tr><td class="n">1–2</td><td>Send data requests; submit ethics application; deploy the API; first Android build</td></tr>
+<tr><td class="n">3–4</td><td>Per-device calibration and template-relative wave in the app; recruit volunteers once approved</td></tr>
+<tr><td class="n">5–6</td><td>Volunteer sessions on several phones; cross-device analysis; NHATS clock retraining if data has arrived</td></tr>
+<tr><td class="n">7–8</td><td>Thesis write-up, final results and demo rehearsal</td></tr>
+</table>
+
+<h2 class="pb">10. References</h2>
+<p class="small">Each reference below was checked against Crossref, the publisher's record or the paper itself (6 October 2026).</p>
+<ol style="font-size:8.8pt">
+<li>Z. Zhu, E. Wu, P. Leng, J. Sun, M. Ma, Z. Pan, "Finger drawing on smartphone screens enables early Parkinson's disease detection through hybrid 1D-CNN and BiGRU deep learning architecture," <i>PLOS One</i>, 20(7), e0327733, 2025.</li>
+<li>P. Drotár, J. Mekyska, I. Rektorová, L. Masarová, Z. Smékal, M. Faundez-Zanuy, "Evaluation of handwriting kinematics and pressure for differential diagnosis of Parkinson's disease," <i>Artificial Intelligence in Medicine</i>, 67, 39–46, 2016.</li>
+<li>N. D. Cilia, G. De Gregorio, C. De Stefano, F. Fontanella, A. Marcelli, A. Parziale, "Diagnosing Alzheimer's disease from on-line handwriting: A novel dataset and performance benchmarking," <i>Engineering Applications of Artificial Intelligence</i>, 111, 104822, 2022.</li>
+<li>CDT – v3 (icloud_robo), clock drawing dataset, Roboflow Universe, CC BY 4.0, universe.roboflow.com/cdt-acaci/cdt-ejwb1 (exported April 2024).</li>
+<li>Y. LeCun, L. Bottou, Y. Bengio, P. Haffner, "Gradient-based learning applied to document recognition," <i>Proc. IEEE</i>, 86(11), 2278–2324, 1998.</li>
+<li>L. Breiman, "Random forests," <i>Machine Learning</i>, 45(1), 5–32, 2001.</li>
+<li>C. Cortes, V. Vapnik, "Support-vector networks," <i>Machine Learning</i>, 20(3), 273–297, 1995.</li>
+<li>T. Chen, C. Guestrin, "XGBoost: A scalable tree boosting system," <i>Proc. 22nd ACM SIGKDD</i>, 785–794, 2016.</li>
+<li>S. M. Lundberg, S.-I. Lee, "A unified approach to interpreting model predictions," <i>NeurIPS 30</i>, 2017 (arXiv:1705.07874).</li>
+<li>S. Varma, R. Simon, "Bias in error estimation when using cross-validation for model selection," <i>BMC Bioinformatics</i>, 7, 91, 2006.</li>
+<li>N. Hogan, D. Sternad, "Sensitivity of smoothness measures to movement duration, amplitude, and arrests," <i>Journal of Motor Behavior</i>, 41(6), 529–534, 2009.</li>
+<li>E. Sahin, E. Akman Aydin, "A multimodal convolutional neural network model for Parkinson's disease diagnosis based on fused handwriting dynamics signals," <i>Journal of Medical Systems</i>, 49, 132, 2025.</li>
+<li>A. Razaq, S. Ramzan, S. Jabbar, M. M. Iqbal, M. A. Habib, U. Raza, "A deep learning framework for early Parkinson's disease detection: Leveraging spiral and wave handwriting tasks with EfficientNetV2-S," <i>Diagnostics</i>, 15(21), 2795, 2025.</li>
+<li>D. Impedovo, G. Pirlo, G. Vessio, "Dynamic handwriting analysis for supporting earlier Parkinson's disease diagnosis," <i>Information</i>, 9(10), 247, 2018.</li>
+<li>C. Gong, H. Qin, M. A. El-Yacoubi, "Segment-level risk discovery in online handwriting for Alzheimer's disease detection," arXiv:2609.29384, 2026.</li>
+<li>T. Thebaud, A. Favaro, C. Chen, G. Chavez, L. Moro-Velazquez, A. Butala, N. Dehak, "Interpretable features for the assessment of neurodegenerative diseases through handwriting analysis," arXiv:2409.08303, 2024.</li>
+<li>S. Chen, D. Stromer, H. A. Alabdalrahim, S. Schwab, M. Weih, A. Maier, "Automatic dementia screening and scoring by applying deep learning on clock-drawing tests," <i>Scientific Reports</i>, 10, 20854, 2020.</li>
+<li>National Health and Aging Trends Study (NHATS), Johns Hopkins Bloomberg School of Public Health, www.nhats.org.</li>
+</ol>
+
+<div class="box warn"><b>Corrections needed in the proposal V3 bibliography (for the thesis).</b> While checking sources, some entries did not match the papers they describe:
+<ul>
+<li>[2] "Multimodal fusion-based deep learning…" credited to Bia et al., <i>Artificial Intelligence in Medicine</i>: the 97.92% multimodal study is Sahin &amp; Akman Aydin, <i>J. Medical Systems</i> 49:132 (2025) — reference 12 above.</li>
+<li>[3] "Comparative analysis of ML algorithms…" credited to Razaq et al.: could not be matched; Razaq et al. (2025) is the EfficientNetV2-S paper in <i>Diagnostics</i> — reference 13 above.</li>
+<li>[4] "RGB channel fusion…" credited to Chavez et al., <i>IEEE Access</i>: the RGB/channel-fusion study with 98.68% is Razaq et al., <i>Diagnostics</i> (2025).</li>
+<li>[7] arXiv:2409.08303 is "Interpretable features for the assessment of neurodegenerative diseases through handwriting analysis" (Thebaud et al.), not a house-drawing paper — reference 16 above.</li>
+<li>[10] Impedovo, Pirlo &amp; Vessio (2018) is "Dynamic handwriting analysis for supporting earlier Parkinson's disease diagnosis", <i>Information</i> 9(10):247; PaHaW itself is by Drotár et al. — references 14 and 2 above.</li>
+<li>[1], [5], [6], [8], [9], [11]–[15] were not re-checked here and should be verified before the thesis.</li>
+</ul></div>
 
 <p class="small" style="margin-top:14pt">NeuroLens is a research screening tool, not a diagnostic device. All results in this report come from public research datasets, not from clinical deployment.</p>
 </body>

@@ -75,6 +75,7 @@ async function icon(name, color = "#FFFFFF", size = 256) {
       { text: "FAST School of Computing, National University of Computer & Emerging Sciences, Islamabad", options: {} },
     ], { x, y: y + 1.42, w: 7.3, h: 1.05, fontSize: 12, color: HEX.ink2, paraSpaceAfter: 3, margin: 0, valign: "top", isTextBox: true, objectName: "credits-sup" });
   };
+  const hdr = (t) => ({ text: t, options: { bold: true, color: HEX.white, fill: { color: HEX.teal } } });
   const step = (s, label, x, y, w = 2.4) => s.addText(label, { x, y, w, h: 0.32, fontSize: 11, bold: true, color: HEX.teal, charSpacing: 2, margin: 0, isTextBox: true, objectName: "eyebrow" });
   const notes = (s, t) => s.addNotes(t);
   const iconDot = async (s, name, x, y, d = 0.62, bg = HEX.teal, fg = "#FFFFFF") => {
@@ -156,9 +157,9 @@ async function icon(name, color = "#FFFFFF", size = 256) {
   const stages = [
     ["LuPenLine", "6 drawing tasks", "Spiral, wave, 3 lines,\nback-and-forth line,\nclock 11:10, memory"],
     ["LuSpline", "Touch strokes", "x, y in mm, time in ms,\nfinger up/down;\nno pressure needed"],
-    ["LuSigma", "30 features + extras", "Speed, jerk, pauses,\nspiral/wave geometry,\nclock and memory content"],
-    ["LuLayers", "Ensembles", "RF + SVM + XGBoost\nper disease; clock\nand memory scores"],
-    ["LuScanEye", "Explained report", "Risk level, SHAP per\nactivity, heatmap on\nthe drawing"],
+    ["LuSigma", "30 features + extras", "Speed, jerk [11], pauses,\nspiral/wave geometry,\nclock and memory content"],
+    ["LuLayers", "Ensembles", "RF [6] + SVM [7] +\nXGBoost [8] per disease;\nclock and memory scores"],
+    ["LuScanEye", "Explained report", "Risk level, SHAP [9]\nper activity, heatmap\non the drawing"],
   ];
   for (let i = 0; i < stages.length; i++) {
     const x = 0.6 + i * 2.5;
@@ -202,6 +203,27 @@ async function icon(name, color = "#FFFFFF", size = 256) {
     { x: 0.6, y: 6.6, w: 11.5, h: 0.4, fontSize: 12, margin: 0, isTextBox: true, objectName: "tests" });
   notes(s, "~50 s. Eight modules, all working and integrated. Mention one fix the panel will care about: the original plan mapped DARWIN, an Alzheimer's dataset, to Parkinson's; we corrected it. Close on the automated tests.");
 
+  // ---- 5b. FYP-1 targets vs achieved ------------------------------------------------------------------------------
+  s = pres.addSlide({ masterName: "NL_CONTENT", sectionTitle: "Progress" });
+  s.addText("FYP-1 targets vs what we achieved", { placeholder: "title" });
+  const ok = (t) => ({ text: t, options: { bold: true, color: HEX.green } });
+  const pend = (t) => ({ text: t, options: { bold: true, color: HEX.amber } });
+  const tgt = [
+    [hdr("Target set in FYP-1 (proposal V3)"), hdr("Achieved at FYP-2 mid"), hdr("Status")],
+    ["Parkinson's accuracy 75–85% (minimum 70%)", "90.0% · AUC 0.956 (95% CI 81–97%)", ok("Above target")],
+    ["Alzheimer's accuracy 75–85% (minimum 70%)", "80.0% · AUC 0.875 (95% CI 74–86%)", ok("Met")],
+    ["Sensitivity ≥ 65%", "86% (Parkinson's) · 81% (Alzheimer's)", ok("Met")],
+    ["RF, SVM, XGBoost with 10-fold cross-validation", "Soft-voting ensemble, nested CV (stricter)", ok("Met")],
+    ["30 pressure-free features (14 PD + 16 AD)", "All 30 implemented and tested", ok("Met")],
+    ["SHAP explanations for every result", "SHAP per feature and per activity + heatmaps", ok("Met")],
+    ["4 tasks: spiral, lines, clock, memory", "All 4, plus wave and back-and-forth line", ok("Met")],
+    ["Cross-device variance < 10% (5 Android, 3 iOS)", "Groundwork: phone ↔ tablet test, calibration plan", pend("Final phase")],
+  ];
+  s.addTable(tgt, { x: 0.6, y: 1.5, w: 12.15, colW: [4.6, 5.55, 2.0], fontSize: 13, color: HEX.ink, border: { type: "solid", pt: 0.75, color: HEX.line }, rowH: 0.52, margin: [3, 8, 3, 8], objectName: "targets" });
+  s.addText("Targets from our FYP-1 report and proposal V3. At FYP-1 no model was trained; every number above is from nested cross-validation on public datasets.",
+    { x: 0.6, y: 6.3, w: 12.15, h: 0.5, fontSize: 12, color: HEX.ink2, margin: 0, isTextBox: true, objectName: "targets-note" });
+  notes(s, "~30 s. Before vs now: at FYP-1 we had targets and no trained models. Every accuracy target is met or beaten; the one open item, cross-device validation, is the main goal of the final phase.");
+
   // ---- 6. The app -------------------------------------------------------------------------------------------------
   s = pres.addSlide({ masterName: "NL_CONTENT", sectionTitle: "Progress" });
   s.addText("The app: draw, upload, get an explained result", { placeholder: "title" });
@@ -217,30 +239,41 @@ async function icon(name, color = "#FFFFFF", size = 256) {
   }
   notes(s, "~30 s. Real screenshots from the integrated build. Say: we will show it live in the demo.");
 
-  // ---- 7. Remaining work ------------------------------------------------------------------------------------------
+  // ---- 7. Working on now and goals for the final evaluation --------------------------------------------------------
   pres.addSection({ title: "Remaining work" });
   s = pres.addSlide({ masterName: "NL_CONTENT", sectionTitle: "Remaining work" });
-  s.addText("Remaining work until the final evaluation", { placeholder: "title" });
-  const todo = [
-    ["LuMail", "Data access", ["DARWIN-RAW raw signals (Cassino)", "NHATS clock drawings with diagnosis", "Johns Hopkins NLS handwriting"]],
-    ["LuUsers", "Volunteer study", ["Ethics approval and consent", "Healthy reference for lines and memory", "Per-device calibration (10 healthy users)"]],
-    ["LuSmartphone", "Cross-device test", ["5+ Android and 3+ iOS phones", "Target: < 10% feature variation", "Template-relative wave height"]],
-    ["LuRocket", "Release and thesis", ["Deploy API on Render + MongoDB Atlas", "Android build (APK)", "Thesis, final demo"]],
+  s.addText("Working on now, and goals for the final evaluation", { placeholder: "title" });
+  step(s, "IN PROGRESS NOW", 0.6, 1.5, 4);
+  const now = [
+    ["LuMail", "Data access requests", "DARWIN-RAW (Univ. of Cassino), NHATS registration, Johns Hopkins handwriting data"],
+    ["LuShieldCheck", "Ethics approval", "Consent form and protocol for a healthy-volunteer pilot"],
+    ["LuRocket", "Deployment", "API on Render + MongoDB Atlas; Android build"],
+    ["LuRuler", "Device robustness", "Per-device healthy calibration; wave height relative to the template"],
   ];
-  s.addShape(pres.shapes.LINE, { x: 0.9, y: 2.12, w: 11.5, h: 0, line: { color: HEX.line, width: 2 }, objectName: "timeline" });
-  for (let i = 0; i < todo.length; i++) {
-    const x = 0.6 + i * 3.07;
-    await iconDot(s, todo[i][0], x + 0.05, 1.8, 0.64);
-    s.addText(todo[i][1], { x, y: 2.65, w: 2.85, h: 0.4, fontSize: 16, bold: true, color: HEX.ink, margin: 0, isTextBox: true, objectName: `todo-h${i}` });
-    s.addText(todo[i][2].map((t, k) => ({ text: t, options: { bullet: true, breakLine: k < todo[i][2].length - 1 } })),
-      { x, y: 3.15, w: 2.85, h: 1.6, fontSize: 13, color: HEX.ink2, paraSpaceAfter: 6, margin: 0, valign: "top", isTextBox: true, objectName: `todo-t${i}` });
+  for (let i = 0; i < now.length; i++) {
+    const y = 1.9 + i * 1.12;
+    await iconDot(s, now[i][0], 0.6, y, 0.52, HEX.soft, "#0E6B66");
+    s.addText(now[i][1], { x: 1.3, y: y - 0.04, w: 4.4, h: 0.36, fontSize: 15, bold: true, color: HEX.ink, margin: 0, isTextBox: true, objectName: `now-h${i}` });
+    s.addText(now[i][2], { x: 1.3, y: y + 0.33, w: 4.4, h: 0.6, fontSize: 12, color: HEX.ink2, margin: 0, valign: "top", isTextBox: true, objectName: `now-t${i}` });
   }
-  card(s, 0.6, 5.2, 12.15, 1.25, HEX.soft, "todo-goal");
-  await iconDot(s, "LuTarget", 0.85, 5.5, 0.62);
-  s.addText([{ text: "Goal for the final evaluation: ", options: { bold: true, color: HEX.teal } },
-    { text: "the clock score trained on real Alzheimer's diagnoses, results validated on our own volunteers across devices, and the app installable on a phone.", options: { color: HEX.ink } }],
-    { x: 1.65, y: 5.3, w: 10.9, h: 1.05, fontSize: 15, margin: 0, valign: "middle", isTextBox: true, objectName: "todo-goal-t" });
-  notes(s, "1 minute. Four work streams. Emails for DARWIN-RAW and Johns Hopkins are drafted; NHATS needs only registration. The volunteer study needs ethics approval first.");
+  step(s, "GOALS FOR THE FINAL EVALUATION", 6.25, 1.5, 6);
+  const goalsF = [
+    ["Installable app on a real phone", "Android build connected to the cloud API; live demo on a phone", "Committed"],
+    ["Healthy-volunteer pilot (20–30 people)", "Normal ranges for three-line and memory tasks; per-device reference", "Committed"],
+    ["Cross-device study on ≥ 5 phones", "Same volunteers on different phones; target < 10% feature variation", "Committed"],
+    ["Clock score trained on diagnoses", "With NHATS data if access is granted in time; else CDT.v3 with stated limits", "If data arrives"],
+    ["Thesis with full results", "Methods, results with confidence intervals, limitations, comparison", "Committed"],
+  ];
+  for (let i = 0; i < goalsF.length; i++) {
+    const y = 1.88 + i * 0.9;
+    card(s, 6.25, y, 6.5, 0.8, i === 3 ? HEX.amberBg : HEX.bg, `goalf-card${i}`);
+    s.addText(goalsF[i][0], { x: 6.45, y: y + 0.07, w: 4.6, h: 0.32, fontSize: 13.5, bold: true, color: HEX.ink, margin: 0, isTextBox: true, objectName: `goalf-h${i}` });
+    s.addText(goalsF[i][1], { x: 6.45, y: y + 0.4, w: 4.6, h: 0.36, fontSize: 11, color: HEX.ink2, margin: 0, isTextBox: true, objectName: `goalf-t${i}` });
+    s.addText(goalsF[i][2], { x: 11.0, y: y + 0.2, w: 1.6, h: 0.4, fontSize: 11, bold: true, align: "right", color: i === 3 ? HEX.amber : HEX.green, margin: 0, isTextBox: true, objectName: `goalf-s${i}` });
+  }
+  s.addText("Out of scope for this FYP: clinical validation on patients, which needs a hospital partnership and ethics approval beyond a student project.",
+    { x: 0.6, y: 6.45, w: 12.15, h: 0.4, fontSize: 11.5, italic: true, color: HEX.ink2, margin: 0, isTextBox: true, objectName: "scope-note" });
+  notes(s, "1 minute. Left: what the team is doing this month. Right: what we commit to show at the final evaluation. The NHATS goal depends on data access, so it is marked conditional. We are explicit that patient trials are outside a student project.");
 
   // ---- 8. Divider -------------------------------------------------------------------------------------------------
   pres.addSection({ title: "Results" });
@@ -253,19 +286,18 @@ async function icon(name, color = "#FFFFFF", size = 256) {
   // ---- 9. Methodology ---------------------------------------------------------------------------------------------
   s = pres.addSlide({ masterName: "NL_CONTENT", sectionTitle: "Results" });
   s.addText("Methodology and evaluation metrics", { placeholder: "title" });
-  const hdr = (t) => ({ text: t, options: { bold: true, color: HEX.white, fill: { color: HEX.teal } } });
   const rows = [
     [hdr("Dataset"), hdr("Used for"), hdr("People")],
-    ["ParkinsonHW (PLOS ONE 2025), finger on phone", "Parkinson's model", "58 (28 PD)"],
-    ["PaHaW (Drotár), pen tablet, pressure removed", "External test", "75 (37 PD)"],
-    ["DARWIN (Cilia 2022), lines + clock tasks", "Alzheimer's model", "174 (89 AD)"],
-    ["CDT.v3 clock scans, NHATS 0–5 score", "Clock score", "2,980 drawings"],
-    ["MNIST + real clock digits from CDT.v3", "Clock digit reader", "35,859 digits"],
+    ["ParkinsonHW [1], finger on phone", "Parkinson's model", "58 (28 PD)"],
+    ["PaHaW [2], pen tablet, pressure removed", "External test", "75 (37 PD)"],
+    ["DARWIN [3], lines + clock tasks", "Alzheimer's model", "174 (89 AD)"],
+    ["CDT.v3 clock scans [4], NHATS 0–5 score", "Clock score", "2,980 drawings"],
+    ["MNIST [5] + real clock digits from CDT.v3", "Clock digit reader", "35,859 digits"],
   ];
   s.addTable(rows, { x: 0.6, y: 1.55, w: 7.3, colW: [3.9, 1.9, 1.5], fontSize: 13, color: HEX.ink, border: { type: "solid", pt: 0.75, color: HEX.line }, rowH: 0.7, margin: [3, 6, 3, 6], objectName: "datasets" });
   step(s, "VALIDATION PROTOCOL", 8.35, 1.55, 4);
   const proto = [
-    ["LuShuffle", "Nested cross-validation", "Inner 5-fold grid search, outer 10-fold × 3 repeats"],
+    ["LuShuffle", "Nested cross-validation [10]", "Inner 5-fold grid search, outer 10-fold × 3 repeats"],
     ["LuUsers", "No person in train and test", "Clock reader trained on one half of people, scored on the other"],
     ["LuTarget", "Screening threshold", "Chosen for ≥ 80% sensitivity"],
     ["LuListChecks", "Metrics", "Accuracy, AUC, sensitivity, specificity, QWK, 95% CI, permutation test"],
@@ -385,21 +417,49 @@ async function icon(name, color = "#FFFFFF", size = 256) {
   const ours = (t) => ({ text: t, options: { bold: true, color: HEX.teal } });
   const lit = [
     [hdr("Study"), hdr("Data"), hdr("Method"), hdr("Result"), hdr("Explains"), hdr("Phone")],
-    ["ParkinsonHW authors, PLOS ONE 2025", "Same 58-person phone data", "1D-CNN + BiGRU", "91.2% acc", no, yes],
-    [ours("NeuroLens (Parkinson's)"), "Same 58-person phone data", "RF+SVM+XGB, pressure-free", ours("90.0% · AUC 0.956"), yes, yes],
-    ["Sahin & Aydin 2025", "NewHandPD images", "Multi-branch CNN", "97.9% acc", no, no],
-    ["Razaq et al. 2025", "56 people, scanned images", "RGB-fusion CNN", "98.7% acc", no, no],
-    ["Impedovo et al. 2018", "Tablet, early PD", "Dynamic features", "74.8% acc", "Partly", no],
-    ["DARWIN-RAW study, 2026", "DARWIN, all 25 tasks, pen", "Segment-level deep model", "AUC 0.958", "Partly", no],
-    [ours("NeuroLens (Alzheimer's)"), "DARWIN, 2 phone-like tasks", "RF+SVM+XGB", ours("80.0% · AUC 0.875"), yes, yes],
-    ["Hosseini-Kivanani et al. 2024", "58 people, HC / MCI / AD", "CNN / RNN", "82% acc · AUC 0.86", no, no],
-    ["Chen et al. 2020", "Clock drawings, 1,315 people", "Deep CNN", "96.7% acc", no, no],
-    [ours("NeuroLens (clock score)"), "CDT.v3, 1,486 held-out", "8 transparent features", ours("AUC 0.805"), yes, yes],
+    ["Zhu et al. 2025 [1]", "ParkinsonHW, 58 people (same as ours)", "1D-CNN + BiGRU", "91.2% acc", no, yes],
+    [ours("NeuroLens (Parkinson's)"), "ParkinsonHW, 58 people", "RF+SVM+XGB, pressure-free", ours("90.0% · AUC 0.956"), yes, yes],
+    ["Sahin & Akman Aydin 2025 [12]", "Pen handwriting signals", "Multimodal CNN", "97.9% acc", no, no],
+    ["Razaq et al. 2025 [13]", "Spiral and wave images", "EfficientNetV2-S", "98.7% acc (spiral)", no, no],
+    ["Impedovo et al. 2018 [14]", "PaHaW, pen tablet", "Dynamic handwriting features", "74.8% acc", "Partly", no],
+    ["Gong et al. 2026 [15]", "DARWIN raw, all 25 tasks, pen", "Segment-level deep model", "92.6% bal. acc · AUC 0.958", "Partly", no],
+    [ours("NeuroLens (Alzheimer's)"), "DARWIN [3], 2 phone-like tasks", "RF+SVM+XGB", ours("80.0% · AUC 0.875"), yes, yes],
+    ["Thebaud et al. 2024 [16]", "Handwriting tasks, AD vs controls", "Interpretable features", "up to 87% acc", yes, no],
+    ["Chen et al. 2020 [17]", "Clock drawings, 1,315 people", "Deep CNN", "96.7% acc (screening)", no, no],
+    [ours("NeuroLens (clock score)"), "CDT.v3 [4], 1,486 held-out", "8 transparent features", ours("AUC 0.805"), yes, yes],
   ];
-  s.addTable(lit, { x: 0.6, y: 1.45, w: 12.15, colW: [3.0, 2.85, 2.55, 1.85, 0.95, 0.95], fontSize: 11, color: HEX.ink, border: { type: "solid", pt: 0.75, color: HEX.line }, rowH: 0.4, margin: [2, 6, 2, 6], objectName: "lit" });
-  s.addText("Only the ParkinsonHW row uses the same data as ours: we match the deep model (90.0% vs 91.2%) while staying explainable and pressure-free. Image-based studies use different, small datasets, so their numbers are not directly comparable.",
+ s.addTable(lit, { x: 0.6, y: 1.45, w: 12.15, colW: [3.0, 2.85, 2.55, 1.85, 0.95, 0.95], fontSize: 11, color: HEX.ink, border: { type: "solid", pt: 0.75, color: HEX.line }, rowH: 0.4, margin: [2, 6, 2, 6], objectName: "lit" });
+  s.addText("Only the ParkinsonHW row uses the same data as ours: we match the deep model (90.0% vs 91.2%) while staying explainable and pressure-free. The other studies use different datasets (pen tablets, scanned images, other tasks), so their numbers are not directly comparable.",
     { x: 0.6, y: 6.25, w: 12.15, h: 0.6, fontSize: 11.5, color: HEX.ink2, margin: 0, isTextBox: true, objectName: "lit-note" });
   notes(s, "~40 s. The fair comparison is the first two rows: same phone dataset, our explainable ensemble is within about one point of the authors' deep model. Image models report higher accuracy on different, small image sets and give no explanation. No other study does both diseases on a phone.");
+
+  // ---- References -------------------------------------------------------------------------------------------------
+  s = pres.addSlide({ masterName: "NL_CONTENT", sectionTitle: "Results" });
+  s.addText("References", { placeholder: "title" });
+  const refs = [
+    "Z. Zhu, E. Wu, P. Leng, J. Sun, M. Ma, Z. Pan, “Finger drawing on smartphone screens enables early Parkinson’s disease detection through hybrid 1D-CNN and BiGRU deep learning architecture,” PLOS One, 20(7), e0327733, 2025.",
+    "P. Drotár, J. Mekyska, I. Rektorová, L. Masarová, Z. Smékal, M. Faundez-Zanuy, “Evaluation of handwriting kinematics and pressure for differential diagnosis of Parkinson’s disease,” Artificial Intelligence in Medicine, 67, 39–46, 2016.",
+    "N. D. Cilia, G. De Gregorio, C. De Stefano, F. Fontanella, A. Marcelli, A. Parziale, “Diagnosing Alzheimer’s disease from on-line handwriting: A novel dataset and performance benchmarking,” Eng. Appl. of Artificial Intelligence, 111, 104822, 2022.",
+    "CDT – v3 (icloud_robo), clock drawing dataset, Roboflow Universe, CC BY 4.0, universe.roboflow.com/cdt-acaci/cdt-ejwb1 (exported Apr. 2024).",
+    "Y. LeCun, L. Bottou, Y. Bengio, P. Haffner, “Gradient-based learning applied to document recognition,” Proc. IEEE, 86(11), 2278–2324, 1998.",
+    "L. Breiman, “Random forests,” Machine Learning, 45(1), 5–32, 2001.",
+    "C. Cortes, V. Vapnik, “Support-vector networks,” Machine Learning, 20(3), 273–297, 1995.",
+    "T. Chen, C. Guestrin, “XGBoost: A scalable tree boosting system,” Proc. 22nd ACM SIGKDD, 785–794, 2016.",
+    "S. M. Lundberg, S.-I. Lee, “A unified approach to interpreting model predictions,” NeurIPS 30, 2017 (arXiv:1705.07874).",
+    "S. Varma, R. Simon, “Bias in error estimation when using cross-validation for model selection,” BMC Bioinformatics, 7, 91, 2006.",
+    "N. Hogan, D. Sternad, “Sensitivity of smoothness measures to movement duration, amplitude, and arrests,” J. Motor Behavior, 41(6), 529–534, 2009.",
+    "E. Sahin, E. Akman Aydin, “A multimodal convolutional neural network model for Parkinson’s disease diagnosis based on fused handwriting dynamics signals,” J. Medical Systems, 49, 132, 2025.",
+    "A. Razaq, S. Ramzan, S. Jabbar, M. M. Iqbal, M. A. Habib, U. Raza, “A deep learning framework for early Parkinson’s disease detection: Leveraging spiral and wave handwriting tasks with EfficientNetV2-S,” Diagnostics, 15(21), 2795, 2025.",
+    "D. Impedovo, G. Pirlo, G. Vessio, “Dynamic handwriting analysis for supporting earlier Parkinson’s disease diagnosis,” Information, 9(10), 247, 2018.",
+    "C. Gong, H. Qin, M. A. El-Yacoubi, “Segment-level risk discovery in online handwriting for Alzheimer’s disease detection,” arXiv:2609.29384, 2026.",
+    "T. Thebaud, A. Favaro, C. Chen, G. Chavez, L. Moro-Velazquez, A. Butala, N. Dehak, “Interpretable features for the assessment of neurodegenerative diseases through handwriting analysis,” arXiv:2409.08303, 2024.",
+    "S. Chen, D. Stromer, H. A. Alabdalrahim, S. Schwab, M. Weih, A. Maier, “Automatic dementia screening and scoring by applying deep learning on clock-drawing tests,” Scientific Reports, 10, 20854, 2020.",
+    "National Health and Aging Trends Study (NHATS), Johns Hopkins Bloomberg School of Public Health, www.nhats.org."
+];
+  const col = (from, to) => refs.slice(from, to).map((r, k) => ({ text: `[${from + k + 1}]  ${r}`, options: { breakLine: from + k + 1 < to } }));
+  s.addText(col(0, 9), { x: 0.6, y: 1.4, w: 6.0, h: 5.4, fontSize: 9.5, color: HEX.ink2, paraSpaceAfter: 5, margin: 0, valign: "top", isTextBox: true, objectName: "refs-a" });
+  s.addText(col(9, 18), { x: 6.85, y: 1.4, w: 5.9, h: 5.4, fontSize: 9.5, color: HEX.ink2, paraSpaceAfter: 5, margin: 0, valign: "top", isTextBox: true, objectName: "refs-b" });
+  notes(s, "Not presented; shown if the panel asks about sources. Every reference was checked against Crossref or the publisher's record.");
 
   // ---- 15. Thanks -------------------------------------------------------------------------------------------------
   s = pres.addSlide({ masterName: "NL_TITLE", sectionTitle: "Results" });
