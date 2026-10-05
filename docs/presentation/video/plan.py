@@ -16,7 +16,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 PRES = HERE.parent
 FPS = 30
-LEAD, GAP, OUTRO = 2.2, 1.0, 5.0
+LEAD, GAP, OUTRO = 2.2, 1.0, 8.5
 FF = imageio_ffmpeg.get_ffmpeg_exe()
 
 timing = json.loads((HERE / "audio" / "timing.json").read_text())
@@ -114,16 +114,16 @@ still("03_calibrate.png", mid, b)
 phone.append((a, b))
 # scene 2: Parkinson's tasks, real drawing footage
 e = split(S[2]["start"], S[2]["end"], [3.8, 2.9, 2.0])
-clip(marks["spiral_draw"] - 0.3, marks["spiral_drawn"] + 0.2, e[0], e[1])
-clip(marks["wave_draw"] - 0.2, marks["wave_drawn"] + 0.2, e[1], e[2])
-clip(marks["lines_draw"] - 0.2, marks["lines_drawn"] + 0.2, e[2], e[3])
+clip(marks["spiral_draw"] - 0.3, marks["spiral_drawn"] - 0.35, e[0], e[1])
+clip(marks["wave_draw"] - 0.2, marks["wave_drawn"] - 0.35, e[1], e[2])
+clip(marks["lines_draw"] - 0.2, marks["lines_drawn"] - 0.35, e[2], e[3])
 phone.append((S[2]["start"], S[2]["end"]))
 # scene 3: Alzheimer's tasks
 e = split(S[3]["start"], S[3]["end"], [1.7, 3.6, 1.2, 1.7])
-clip(marks["lines_repeat_draw"] - 0.2, marks["lines_repeat_drawn"] + 0.2, e[0], e[1])
-clip(marks["clock_draw"] - 0.2, marks["clock_drawn"] + 0.3, e[1], e[2])
+clip(marks["lines_repeat_draw"] - 0.2, marks["lines_repeat_drawn"] - 0.35, e[0], e[1])
+clip(marks["clock_draw"] - 0.2, marks["clock_drawn"] - 0.35, e[1], e[2])
 clip(marks["memory_view"] + 0.6, marks["memory_view"] + 3.0, e[2], e[3])
-clip(marks["memory_draw"] - 0.2, marks["memory_drawn"] + 0.3, e[3], e[4])
+clip(marks["memory_draw"] - 0.2, marks["memory_drawn"] - 0.35, e[3], e[4])
 phone.append((S[3]["start"], S[3]["end"]))
 # scene 5: explained result
 a, b = S[5]["start"], S[5]["end"]

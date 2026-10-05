@@ -31,7 +31,7 @@ MARKS, T0 = [], [0.0]
 def mark(name):
     """Time (s since the page opened, i.e. since the screen recording started) of each step, for video editing."""
     MARKS.append((name, round(time.perf_counter() - T0[0], 2)))
-MM_PER_PX = 25.4 / 160                # app default before calibration; "It matches" keeps it on the web
+MM_PER_PX = 25.4 / 160                # app default scale, kept by skipping the card calibration
 
 # ---- tiny stroke font for the clock numbers (unit box, y down) ---------------------------------------------------
 DIGITS = {
@@ -221,7 +221,8 @@ def main():
         time.sleep(0.8)
         mark("calibrate")
         shot(page, "03_calibrate")
-        click(page, "It matches — start the tasks")
+        # Skip: the browser has no physical card to match, and the replayed drawings assume the default scale.
+        click(page, "I don't have a card — skip")
         page.wait_for_url("**/task/**", timeout=30000)
         for task in ("spiral", "wave", "lines", "lines_repeat", "clock", "memory"):
             page.wait_for_url(f"**/task/{task}", timeout=30000)

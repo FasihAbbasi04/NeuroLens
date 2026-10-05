@@ -53,6 +53,8 @@ async function icon(name, color = "#FFFFFF", size = 256) {
     objects: [
       { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.4, w: 10.6, h: 0.85, fontSize: 30, bold: true, color: C.text1, valign: "middle", align: "left", margin: 0 }, text: "" } },
       { image: { path: path.join(BRAND, "neurolens_logo.png"), x: 11.35, y: 0.5, w: 1.45, h: 0.48 } },
+      { image: { path: path.join(BRAND, "nuces_logo.png"), x: 0.6, y: 6.93, w: 0.34, h: 0.34 } },
+      { text: { text: "FYP S26-022-R  ·  FAST School of Computing, NUCES Islamabad", options: { x: 1.02, y: 6.95, w: 6, h: 0.3, fontSize: 10, color: HEX.muted, fontFace: "Segoe UI", margin: 0 } } },
     ],
     slideNumber: { x: 12.45, y: 6.95, w: 0.5, h: 0.3, fontSize: 10, color: HEX.muted, fontFace: "Segoe UI" },
   });
@@ -61,6 +63,18 @@ async function icon(name, color = "#FFFFFF", size = 256) {
     objects: [{ placeholder: { options: { name: "title", type: "title", x: 0.8, y: 2.6, w: 8.2, h: 1.4, fontSize: 44, bold: true, color: C.accent1, valign: "bottom", align: "left", margin: 0 }, text: "" } }],
   });
 
+  // Team and supervision, as on the university's FYP documents.
+  const credits = (s, x, y, heading) => {
+    const team = [["Fasih Shahid Abbasi", "22I-2235"], ["Hamza Ijaz", "22I-2330"], ["Ifrah Naseem", "22I-2354"]];
+    s.addText(heading, { x, y, w: 7.3, h: 0.34, fontSize: 13, bold: true, color: HEX.teal, margin: 0, isTextBox: true, objectName: "credits-h" });
+    s.addTable(team.map(([n, r]) => [{ text: n, options: { bold: true } }, { text: r, options: { color: HEX.ink2 } }]),
+      { x, y: y + 0.42, w: 4.6, colW: [3.0, 1.6], fontSize: 13, color: HEX.ink, rowH: 0.3, margin: [1, 0, 1, 0], border: { type: "none" }, objectName: "credits-team" });
+    s.addText([
+      { text: "Supervisor: ", options: { bold: true, color: HEX.ink } }, { text: "Dr. Qurat Ul Ain, Assistant Professor, Dept. of AI & DS", options: { breakLine: true } },
+      { text: "Co-supervisor: ", options: { bold: true, color: HEX.ink } }, { text: "Mr. Muhammad Owais Idrees", options: { breakLine: true } },
+      { text: "FAST School of Computing, National University of Computer & Emerging Sciences, Islamabad", options: {} },
+    ], { x, y: y + 1.42, w: 7.3, h: 1.05, fontSize: 12, color: HEX.ink2, paraSpaceAfter: 3, margin: 0, valign: "top", isTextBox: true, objectName: "credits-sup" });
+  };
   const step = (s, label, x, y, w = 2.4) => s.addText(label, { x, y, w, h: 0.32, fontSize: 11, bold: true, color: HEX.teal, charSpacing: 2, margin: 0, isTextBox: true, objectName: "eyebrow" });
   const notes = (s, t) => s.addNotes(t);
   const iconDot = async (s, name, x, y, d = 0.62, bg = HEX.teal, fg = "#FFFFFF") => {
@@ -75,13 +89,9 @@ async function icon(name, color = "#FFFFFF", size = 256) {
   pres.addSection({ title: "Overview" });
   let s = pres.addSlide({ masterName: "NL_TITLE", sectionTitle: "Overview" });
   s.addImage({ path: path.join(BRAND, "neurolens_logo.png"), x: 0.8, y: 0.9, w: 4.2, h: 1.4, objectName: "logo" });
+  s.addImage({ path: path.join(BRAND, "nuces_logo.png"), x: 6.75, y: 0.95, w: 1.3, h: 1.3, objectName: "nuces" });
   s.addText("Smartphone drawing-based screening for Parkinson's and Alzheimer's disease with explainable machine learning", { placeholder: "title" });
-  s.addText([
-    { text: "FYP-2 Mid Evaluation  ·  S26-022-R (R&D)", options: { bold: true, color: HEX.teal, breakLine: true } },
-    { text: "Fasih Shahid Abbasi (22I-2235)  ·  Hamza Ijaz (22I-2330)  ·  Ifrah Naseem (22I-2354)", options: { breakLine: true } },
-    { text: "Supervisor: Dr. Qurat Ul Ain   ·   Co-supervisor: Mr. Muhammad Owais Idrees", options: { breakLine: true } },
-    { text: "FAST School of Computing, NUCES Islamabad", options: {} },
-  ], { x: 0.8, y: 4.75, w: 7.4, h: 1.6, fontSize: 14, color: HEX.ink2, paraSpaceAfter: 4, margin: 0, isTextBox: true, objectName: "team" });
+  credits(s, 0.8, 4.55, "FYP-2 Mid Evaluation  ·  S26-022-R (R&D)");
   s.addShape(pres.shapes.OVAL, { x: 8.55, y: 0.6, w: 6.6, h: 6.6, fill: { color: HEX.soft }, line: { color: HEX.soft }, objectName: "halo" });
   s.addImage({ path: IMG("phone_20_results_top.png"), x: 10.55, y: 0.75, w: 2.62, h: 5.6, objectName: "phone-results" });
   s.addImage({ path: IMG("phone_11_spiral_drawn.png"), x: 8.55, y: 1.35, w: 2.62, h: 5.6, objectName: "phone-spiral" });
@@ -394,12 +404,10 @@ async function icon(name, color = "#FFFFFF", size = 256) {
   // ---- 15. Thanks -------------------------------------------------------------------------------------------------
   s = pres.addSlide({ masterName: "NL_TITLE", sectionTitle: "Results" });
   s.addImage({ path: path.join(BRAND, "neurolens_logo.png"), x: 0.8, y: 0.9, w: 4.2, h: 1.4, objectName: "logo" });
-  s.addText("Thank you", { placeholder: "title", fontSize: 44 });
-  s.addText([
-    { text: "Questions and live demo", options: { bold: true, color: HEX.teal, breakLine: true } },
-    { text: "Code: github.com/bobmediamarketing-glitch/FYP (private)", options: { breakLine: true } },
-    { text: "NeuroLens is a research screening tool, not a diagnosis.", options: {} },
-  ], { x: 0.8, y: 3.7, w: 7.4, h: 1.3, fontSize: 15, color: HEX.ink2, paraSpaceAfter: 6, margin: 0, isTextBox: true, objectName: "thanks-sub" });
+  s.addImage({ path: path.join(BRAND, "nuces_logo.png"), x: 6.75, y: 0.95, w: 1.3, h: 1.3, objectName: "nuces" });
+  s.addText("Thank you", { x: 0.8, y: 2.6, w: 7, h: 0.9, fontSize: 44, bold: true, color: HEX.ink, margin: 0, isTextBox: true, objectName: "thanks" });
+  s.addText("Questions and live demo  ·  NeuroLens is a research screening tool, not a diagnosis.", { x: 0.8, y: 3.5, w: 7.4, h: 0.4, fontSize: 14, color: HEX.teal, bold: true, margin: 0, isTextBox: true, objectName: "thanks-sub" });
+  credits(s, 0.8, 4.3, "FYP-2 Mid Evaluation  ·  S26-022-R (R&D)");
   s.addShape(pres.shapes.OVAL, { x: 8.55, y: 0.6, w: 6.6, h: 6.6, fill: { color: HEX.soft }, line: { color: HEX.soft }, objectName: "halo" });
   s.addImage({ path: IMG("phone_21_results_1.png"), x: 9.6, y: 1.0, w: 2.62, h: 5.6, objectName: "phone-heat" });
   notes(s, "Thank the panel; open questions.");

@@ -5,7 +5,7 @@ import { ActivityIndicator, PanResponder, PixelRatio, StyleSheet, Text, useWindo
 import { Button } from "../components/Button";
 import { P, Screen } from "../components/Screen";
 import { api } from "../lib/api";
-import { CARD_WIDTH_MM } from "../lib/geometry";
+import { CARD_SHORT_MM } from "../lib/geometry";
 import { useSession } from "../lib/session";
 import { colors, space, type } from "../lib/theme";
 
@@ -16,16 +16,16 @@ class DragAnchor {
   get() { return this.w; }
 }
 
-// ID-1 card aspect ratio (85.60 x 53.98 mm).
-const CARD_RATIO = 53.98 / 85.6;
+// Height of the on-screen box relative to its width: a band for the card's short edge, not the whole card.
+const BOX_RATIO = 0.62;
 
 export default function Calibrate() {
   const { settings, saveSettings, profile, setSessionId, refreshTasks, tasks } = useSession();
   const { width: screenW } = useWindowDimensions();
-  const [boxW, setBoxW] = useState(CARD_WIDTH_MM / settings.mmPerDp);
+  const maxW = screenW - 2 * space.md - 26;          // room for the drag handle
+  const [boxW, setBoxW] = useState(() => Math.min(maxW, CARD_SHORT_MM / settings.mmPerDp));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const maxW = screenW - 2 * space.md;
 
   const [anchor] = useState(() => new DragAnchor());
   const drag = useMemo(() => PanResponder.create({
@@ -38,7 +38,7 @@ export default function Calibrate() {
     setBusy(true);
     setError(null);
     try {
-      if (useCalibration) await saveSettings({ mmPerDp: CARD_WIDTH_MM / boxW, calibrated: true });
+      if (useCalibration) await saveSettings({ mmPerDp: CARD_SHORT_MM / boxW, calibrated: true });
       await refreshTasks();
       const { session_id } = await api.createSession(settings.apiUrl, profile);
       setSessionId(session_id);
@@ -53,16 +53,16 @@ export default function Calibrate() {
   return (
     <Screen>
       <P>
-        Hold any bank card or your CNIC flat against the screen. Drag the blue handle until the box is exactly as wide as
-        the card. This lets NeuroLens measure your drawing in millimetres on any phone.
+        {"Hold any bank card or your CNIC upright, flat against the screen. Drag the handle until the box is exactly as " +
+          "wide as the card's short edge. This lets NeuroLens measure your drawing in millimetres on any phone."}
       </P>
-      <View style={[styles.card, { width: boxW, height: boxW * CARD_RATIO }]}>
-        <Text style={styles.cardText}>Card width</Text>
+      <View style={[styles.card, { width: boxW, height: boxW * BOX_RATIO }]}>
+        <Text style={styles.cardText}>{"Card's short edge"}</Text>
         <View style={styles.handle} {...drag.panHandlers}><Text style={styles.handleText}>⟷</Text></View>
       </View>
       <View style={styles.fine}>
         <Button label="−" variant="secondary" onPress={() => setBoxW((w) => Math.max(150, w - 1))} style={styles.step} />
-        <Text style={styles.readout}>{((boxW * 25.4) / CARD_WIDTH_MM * PixelRatio.get()).toFixed(0)} dpi</Text>
+        <Text style={styles.readout}>{((boxW * 25.4) / CARD_SHORT_MM * PixelRatio.get()).toFixed(0)} dpi</Text>
         <Button label="+" variant="secondary" onPress={() => setBoxW((w) => Math.min(maxW, w + 1))} style={styles.step} />
       </View>
 

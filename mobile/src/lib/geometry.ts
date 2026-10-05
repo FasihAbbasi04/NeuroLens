@@ -1,7 +1,9 @@
 import type { Template } from "./types";
 
-// Standard ID-1 card (CNIC, bank cards): 85.60 mm wide. Used for screen calibration.
+// Standard ID-1 card (CNIC, bank cards): 85.60 x 53.98 mm. Calibration matches the SHORT edge, held upright:
+// the long edge (85.6 mm) is wider than most phone screens in portrait (about 65-75 mm), so it cannot fit.
 export const CARD_WIDTH_MM = 85.6;
+export const CARD_SHORT_MM = 53.98;
 // Android's nominal density: 1 dp = 1/160 inch. Replaced by the calibrated value when available.
 export const DEFAULT_MM_PER_DP = 25.4 / 160;
 
