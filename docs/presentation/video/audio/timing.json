@@ -1,0 +1,22 @@
+{
+ "voice": "en-US-AndrewNeural",
+ "rate": "-4%",
+ "durations": [
+  6.82,
+  8.88,
+  8.69,
+  6.82,
+  15.72,
+  13.22,
+  12.05
+ ],
+ "text": [
+  "Parkinson's and Alzheimer's often show up in the way we move, long before anyone makes a diagnosis.",
+  "Spotting those signs usually needs a clinic visit, or a special pressure-sensitive tablet. NeuroLens needs only a smartphone, and a finger.",
+  "In about ten minutes, you complete six short drawing tasks. A spiral, a wave, and three straight lines, for Parkinson's.",
+  "Then a back-and-forth line, a clock set to ten past eleven, and a shape memory test, for Alzheimer's.",
+  "From every stroke, NeuroLens measures thirty features that need no pressure: speed, smoothness, pauses, and how the clock and the shapes are drawn. An ensemble of Random Forest, SVM and XGBoost scores each disease.",
+  "And every result is explained. SHAP shows how much each drawing contributed, and a heatmap marks the exact parts of the line behind the signs. Here, a Parkinson's spiral next to a healthy one.",
+  "On public datasets, it reaches ninety percent accuracy for Parkinson's, and eighty for Alzheimer's. NeuroLens. A research screening tool, built to make early signs visible."
+ ]
+}

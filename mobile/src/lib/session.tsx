@@ -1,4 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import Constants from "expo-constants";
+import { Platform } from "react-native";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { api } from "./api";
@@ -7,7 +9,14 @@ import { FALLBACK_TASKS } from "./tasks";
 import type { Profile, Report, Task, TaskId } from "./types";
 
 const KEY_SETTINGS = "neurolens.settings.v1";
-export const DEFAULT_API_URL = "http://192.168.1.10:8000";
+/** The API runs on port 8000 of the machine that serves the app: the page's host on the web, and the laptop
+ *  Expo Go loaded the app from on a phone. Settings can still override it (e.g. the deployed Render URL). */
+function defaultApiUrl(): string {
+  if (Platform.OS === "web" && typeof window !== "undefined") return `${window.location.protocol}//${window.location.hostname}:8000`;
+  const host = Constants.expoConfig?.hostUri?.split(":")[0];
+  return host ? `http://${host}:8000` : "http://localhost:8000";
+}
+export const DEFAULT_API_URL = defaultApiUrl();
 
 interface Settings {
   apiUrl: string;

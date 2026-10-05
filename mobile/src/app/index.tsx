@@ -1,6 +1,6 @@
 import { Link, router, Stack } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Button } from "../components/Button";
 import { H1, P, Screen } from "../components/Screen";
@@ -14,7 +14,10 @@ export default function Welcome() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ headerRight: () => <Link href="/settings" style={styles.link}>Settings</Link> }} />
+      <Stack.Screen options={{
+        headerTitle: () => <Image source={require("../../assets/logo.png")} style={styles.logo} resizeMode="contain" accessibilityLabel="NeuroLens" />,
+        headerRight: () => <Link href="/settings" style={styles.link}>Settings</Link>,
+      }} />
       <H1>{"Check your drawing for early signs of Parkinson's and Alzheimer's"}</H1>
       <P muted>
         You will do {tasks.length} short drawing tasks, about {minutes} minutes in total. NeuroLens measures how you move,
@@ -48,6 +51,7 @@ export default function Welcome() {
 }
 
 const styles = StyleSheet.create({
+  logo: { width: 150, height: 42 },
   link: { color: colors.accent, fontSize: type.small + 1, fontWeight: "600", paddingHorizontal: space.md, paddingVertical: space.sm },
   box: { backgroundColor: colors.card, borderRadius: 16, padding: space.md, gap: space.xs, borderWidth: 1, borderColor: colors.line },
   boxTitle: { fontSize: type.body, fontWeight: "700", color: colors.ink, marginBottom: 2 },

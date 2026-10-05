@@ -1,0 +1,262 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>NeuroLens video stage</title>
+<style>
+:root{--bg:#F4F7F7;--white:#FFFFFF;--ink:#15222B;--ink2:#4A5863;--muted:#7A8791;--line:#D8E0E3;--teal:#0E6B66;--soft:#E1F1EF;--blue:#1F4E9C;--red:#C62828;--amber:#D98A1E}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);font-family:"Segoe UI",Arial,sans-serif;color:var(--ink)}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1200px 800px at 75% 40%,#E9F4F2 0%,var(--bg) 60%)}
+.abs{position:absolute;will-change:transform,opacity}
+.h1{font-weight:700;font-size:72px;letter-spacing:-1px;line-height:1.08}
+.h2{font-weight:700;font-size:50px;letter-spacing:-.5px;line-height:1.12}
+.eyebrow{font-weight:700;font-size:22px;letter-spacing:4px;color:var(--teal);text-transform:uppercase}
+.body{font-size:30px;color:var(--ink2);line-height:1.35}
+.card{background:var(--white);border:1px solid var(--line);border-radius:28px;box-shadow:0 18px 40px rgba(21,34,43,.08)}
+.icon{display:inline-block;color:var(--teal)}
+.icon svg{width:100%;height:100%}
+.chip{display:flex;align-items:center;gap:22px;padding:22px 30px;border-radius:24px;background:var(--white);border:2px solid var(--line);font-size:34px;font-weight:600;width:620px}
+.chip .icon{width:56px;height:56px;padding:10px;border-radius:50%;background:var(--soft)}
+.chip.on{border-color:var(--teal);background:var(--soft)}
+.tag{display:inline-block;padding:10px 22px;border-radius:999px;font-size:24px;font-weight:700}
+#phone{width:452px;height:940px;border-radius:66px;background:var(--ink);padding:24px 31px;box-shadow:0 40px 80px rgba(21,34,43,.25)}
+#phone img{width:390px;height:844px;border-radius:44px;display:block;background:#fff;object-fit:cover}
+#phone .notch{position:absolute;left:176px;top:8px;width:100px;height:10px;border-radius:8px;background:#2a3a45}
+#caption{left:50%;bottom:44px;transform:translateX(-50%);background:rgba(21,34,43,.86);color:#fff;font-size:32px;font-weight:500;padding:14px 30px;border-radius:18px;white-space:nowrap}
+.feat{padding:14px 26px;border-radius:999px;background:var(--white);border:2px solid var(--line);font-size:28px;font-weight:600;color:var(--ink);white-space:nowrap}
+.model{width:230px;height:150px;border-radius:28px;background:var(--white);border:3px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:30px;font-weight:700}
+.model .icon{width:54px;height:54px}
+.stat{font-size:150px;font-weight:700;color:var(--teal);letter-spacing:-4px;line-height:1}
+.bar{height:46px;border-radius:12px;background:var(--teal)}
+</style></head>
+<body><div id="stage">
+
+  <!-- brand mark: big in the intro, small top-left afterwards -->
+  <div id="brandBig" class="abs" style="left:760px;top:250px;width:400px;height:400px"><svg viewBox="0 0 220 220" width="400" height="400">__MARK__</svg></div>
+  <div id="wordBig" class="abs h1" style="left:0;width:1920px;top:690px;text-align:center;font-size:96px">Neuro<span style="color:var(--teal)">Lens</span></div>
+  <div id="brandSmall" class="abs" style="left:56px;top:40px;display:flex;align-items:center;gap:14px"><svg viewBox="0 0 220 220" width="70" height="70">__MARK__</svg><div style="font-size:36px;font-weight:700">Neuro<span style="color:var(--teal)">Lens</span></div></div>
+
+  <!-- scene 0: hook -->
+  <div id="hook" class="abs" style="left:0;width:1920px;top:360px;text-align:center">
+    <div class="eyebrow" style="margin-bottom:26px">Parkinson's · Alzheimer's</div>
+    <div class="h1" style="font-size:84px">Early signs live in<br><span style="color:var(--teal)">how we move</span></div>
+  </div>
+  <svg id="hookLine" class="abs" style="left:0;top:0" width="1920" height="1080"><path id="hookPath" fill="none" stroke="#1F4E9C" stroke-width="7" stroke-linecap="round"/></svg>
+
+  <!-- scene 1: old way vs NeuroLens -->
+  <div id="oldWay" class="abs" style="left:140px;top:250px;width:760px">
+    <div class="eyebrow" style="margin-bottom:28px">Today</div>
+    <div id="old1" class="card" style="display:flex;align-items:center;gap:30px;padding:30px 36px;margin-bottom:28px"><span class="icon" style="width:84px;height:84px;color:var(--ink2)">__ICON_LuHospital__</span><div><div style="font-size:38px;font-weight:700">Clinic visits</div><div class="body" style="font-size:26px">specialist tests, waiting lists</div></div></div>
+    <div id="old2" class="card" style="display:flex;align-items:center;gap:30px;padding:30px 36px"><span class="icon" style="width:84px;height:84px;color:var(--ink2)">__ICON_LuTablet__</span><div><div style="font-size:38px;font-weight:700">Pressure tablets</div><div class="body" style="font-size:26px">expensive pen hardware</div></div></div>
+    <div id="newWay" style="margin-top:60px;display:flex;align-items:center;gap:26px"><span class="icon" style="width:90px;height:90px;padding:18px;border-radius:50%;background:var(--teal);color:#fff">__ICON_LuSmartphone__</span><div class="h2" style="font-size:52px">Just a phone<br>and a finger</div></div>
+  </div>
+
+  <!-- scenes 2-3: tasks -->
+  <div id="tasks" class="abs" style="left:150px;top:230px">
+    <div id="taskTag" class="tag" style="background:var(--soft);color:var(--teal);margin-bottom:22px">Parkinson's</div>
+    <div id="taskTitle" class="h2" style="margin-bottom:40px">Six short drawing tasks</div>
+    <div id="chipList" style="display:flex;flex-direction:column;gap:22px"></div>
+  </div>
+
+  <!-- scene 4: pipeline -->
+  <div id="pipe" class="abs" style="left:0;top:0;width:1920px;height:1080px">
+    <div id="pipeTitle" class="abs h2" style="left:150px;top:170px">From strokes to a risk score</div>
+    <svg class="abs" style="left:110px;top:330px" width="420" height="420"><path id="pipeStroke" fill="none" stroke="#1F4E9C" stroke-width="7" stroke-linecap="round"/></svg>
+    <div id="pipeLbl" class="abs body" style="left:150px;top:770px;width:360px;text-align:center;font-weight:600;color:var(--ink)">x, y, time<br><span style="font-size:24px;color:var(--muted)">no pressure needed</span></div>
+    <div id="featCount" class="abs" style="left:640px;top:300px;font-size:96px;font-weight:700;color:var(--teal)">0</div>
+    <div id="featLbl" class="abs body" style="left:640px;top:410px;font-weight:600;color:var(--ink)">pressure-free features</div>
+    <div id="feats" class="abs" style="left:620px;top:480px;width:640px;display:flex;flex-wrap:wrap;gap:16px"></div>
+    <svg id="links" class="abs" style="left:0;top:0" width="1920" height="1080"></svg>
+    <div id="mRF" class="abs model"><span class="icon">__ICON_LuTreePine__</span>Random Forest</div>
+    <div id="mSVM" class="abs model"><span class="icon">__ICON_LuSpline__</span>SVM</div>
+    <div id="mXGB" class="abs model"><span class="icon">__ICON_LuNetwork__</span>XGBoost</div>
+    <div id="mEns" class="abs model" style="width:270px;height:170px;border-color:var(--teal);background:var(--soft);color:var(--teal)"><span class="icon">__ICON_LuGitMerge__</span>Ensemble</div>
+    <div id="outPD" class="abs card" style="padding:22px 30px;font-size:30px;font-weight:700">Parkinson's risk <span style="color:var(--teal)">✓</span></div>
+    <div id="outAD" class="abs card" style="padding:22px 30px;font-size:30px;font-weight:700">Alzheimer's risk <span style="color:var(--teal)">✓</span></div>
+  </div>
+
+  <!-- scene 5: explained -->
+  <div id="explain" class="abs" style="left:720px;top:150px;width:1000px">
+    <div class="eyebrow" style="margin-bottom:16px">Explained, down to the drawing</div>
+    <div class="card" style="padding:26px 30px 18px;overflow:hidden"><div id="heatWrap" style="overflow:hidden;width:940px;height:528px"><img src="../img/heatmap_compare.png" style="width:940px;display:block"></div></div>
+    <div style="display:flex;gap:30px;margin-top:30px;align-items:center">
+      <div style="font-size:28px;font-weight:700;width:330px">SHAP share by drawing</div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px"><div style="width:110px;font-size:26px">Spiral</div><div id="barS" class="bar"></div><div id="barSv" style="font-size:26px;font-weight:700">0%</div></div>
+        <div style="display:flex;align-items:center;gap:16px"><div style="width:110px;font-size:26px">Wave</div><div id="barW" class="bar" style="background:#1F4E9C"></div><div id="barWv" style="font-size:26px;font-weight:700">0%</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- scene 6: results + outro -->
+  <div id="stats" class="abs" style="left:0;width:1920px;top:250px;display:flex;justify-content:center;gap:120px">
+    <div style="text-align:center"><div id="statPD" class="stat">0%</div><div style="font-size:38px;font-weight:700;margin-top:18px">Parkinson's</div><div class="body" style="font-size:26px">accuracy · AUC 0.956</div></div>
+    <div style="text-align:center"><div id="statAD" class="stat" style="color:var(--blue)">0%</div><div style="font-size:38px;font-weight:700;margin-top:18px">Alzheimer's</div><div class="body" style="font-size:26px">accuracy · AUC 0.875</div></div>
+  </div>
+  <div id="statsNote" class="abs body" style="left:0;width:1920px;top:690px;text-align:center;font-size:26px">Public research datasets · nested cross-validation · every score explained with SHAP</div>
+  <div id="outro" class="abs" style="left:0;width:1920px;top:250px;text-align:center">
+    <svg viewBox="0 0 220 220" width="300" height="300">__MARK__</svg>
+    <div class="h1" style="font-size:96px;margin-top:10px">Neuro<span style="color:var(--teal)">Lens</span></div>
+    <div class="body" style="margin-top:14px;font-size:34px">Making early signs visible</div>
+    <div style="margin-top:40px;font-size:22px;color:var(--muted)">FAST-NUCES Islamabad · Final Year Project 2026 · A research screening tool, not a diagnosis</div>
+  </div>
+
+  <div id="phone" class="abs"><div class="notch"></div><img id="phoneImg" src="phone/ph_00300.jpg"></div>
+  <div id="caption" class="abs"></div>
+</div>
+
+<script>
+const SCHED = __SCHEDULE__;
+const S = {}; SCHED.scenes.forEach(s => S[s.i] = s);
+const $ = id => document.getElementById(id);
+const clamp = v => Math.max(0, Math.min(1, v));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+function show(el, t, a, b, fade = 0.5, dy = 30) {           // visible in [a, b] with fade in/out and a rise
+  const i = easeOut(prog(t, a, a + fade)), o = 1 - prog(t, b - fade, b);
+  el.style.opacity = Math.min(i, o);
+  el.style.transform = (el.dataset.base || "") + ` translateY(${(1 - i) * dy}px)`;
+  el.style.visibility = (t >= a && t <= b) ? "visible" : "hidden";
+}
+
+// ---- logo pieces ------------------------------------------------------------------------------------------------------
+function markParts(root) {
+  const c = root.querySelectorAll("circle"), p = root.querySelectorAll("path");
+  return { bg: c[0], glint: p[0], spiral: p[1], ring: c[1], handle: p[2], branches: [p[3], p[4], p[5]], nodes: [c[2], c[3], c[4]] };
+}
+const big = markParts($("brandBig"));
+const len = el => el.getTotalLength ? el.getTotalLength() : 400;
+[big.spiral, big.handle, ...big.branches].forEach(el => { const L = len(el); el.style.strokeDasharray = L; el.dataset.L = L; });
+big.ring.style.strokeDasharray = 2 * Math.PI * 62; big.ring.dataset.L = 2 * Math.PI * 62;
+function drawPath(el, f) { el.style.strokeDashoffset = (1 - f) * el.dataset.L; }
+
+// ---- hook spiral line across the screen ---------------------------------------------------------------------------------
+(function () {
+  let d = ""; for (let k = 0; k <= 400; k++) { const x = 600 + k * 1.8, y = 640 + 10 * Math.sin(k / 400 * 4 * Math.PI) + 2.2 * Math.sin(k * 1.3); d += (k ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1); }
+  $("hookPath").setAttribute("d", d); const L = $("hookPath").getTotalLength(); $("hookPath").style.strokeDasharray = L; $("hookPath").dataset.L = L;
+  let d2 = ""; for (let k = 0; k <= 300; k++) { const th = k / 300 * 6 * Math.PI, r = 4 + th * 9.5; d2 += (k ? "L" : "M") + (210 + r * Math.cos(th) + 1.6 * Math.sin(k * .9)).toFixed(1) + " " + (210 + r * Math.sin(th)).toFixed(1); }
+  $("pipeStroke").setAttribute("d", d2); const L2 = $("pipeStroke").getTotalLength(); $("pipeStroke").style.strokeDasharray = L2; $("pipeStroke").dataset.L = L2;
+})();
+
+// ---- task chips ---------------------------------------------------------------------------------------------------------
+const ICON = __ICONS__;
+const PD_TASKS = [["LuSpline", "Spiral"], ["LuWaves", "Wave"], ["LuMinus", "Three lines"]];
+const AD_TASKS = [["LuArrowLeftRight", "Back-and-forth line"], ["LuClock", "Clock at 11:10"], ["LuShapes", "Shape memory"]];
+function buildChips(list) {
+  $("chipList").innerHTML = list.map(([ic, name], k) => `<div class="chip" id="chip${k}"><span class="icon">${ICON[ic]}</span>${name}</div>`).join("");
+}
+let chipsFor = null;
+
+// ---- features + models ----------------------------------------------------------------------------------------------------
+const FEATS = ["Speed", "Speed variability", "Jerk", "Tremor 4–7 Hz", "Pauses", "Time lifted", "Spiral shape", "Wave rhythm", "Line straightness", "Clock numbers", "Hands at 11:10", "Shapes recalled"];
+$("feats").innerHTML = FEATS.map((f, k) => `<div class="feat" id="feat${k}">${f}</div>`).join("");
+const pos = { mRF: [1330, 230], mSVM: [1330, 430], mXGB: [1330, 630], mEns: [1640, 410], outPD: [1600, 640], outAD: [1600, 740] };
+Object.entries(pos).forEach(([id, [x, y]]) => { $(id).style.left = x + "px"; $(id).style.top = y + "px"; });
+$("links").innerHTML = ["mRF", "mSVM", "mXGB"].map((id, k) => `<path id="link${k}" d="M${1330 + 230} ${pos[id][1] + 75} C ${1600} ${pos[id][1] + 75}, ${1600} ${495}, ${1640} ${495}" fill="none" stroke="#0E6B66" stroke-width="5" stroke-linecap="round"/>`).join("")
+  + `<path id="linkF" d="M1270 545 L1325 545" stroke="#0E6B66" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+document.querySelectorAll("#links path").forEach(p => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.dataset.L = L; });
+
+// ---- phone -----------------------------------------------------------------------------------------------------------------
+const phone = $("phone"), phoneImg = $("phoneImg");
+function phoneFrame(t) {
+  const f = Math.round(t * SCHED.fps);
+  for (const r of SCHED.phone) if (t >= r.start && t < r.end) return "phone/ph_" + String(Math.min(f, Math.round(r.end * SCHED.fps) - 1)).padStart(5, "0") + ".jpg";
+  return null;
+}
+
+// ---- main ------------------------------------------------------------------------------------------------------------------
+async function render(t) {
+  const s1 = S[1], s2 = S[2], s3 = S[3], s4 = S[4], s5 = S[5], s6 = S[6];
+
+  // intro logo: ring, spiral, handle, branches, nodes; then shrink away
+  const outIntro = 1 - prog(t, 4.6, 5.4);
+  $("brandBig").style.opacity = outIntro; $("wordBig").style.opacity = Math.min(prog(t, 2.6, 3.4), outIntro);
+  $("brandBig").style.transform = `scale(${0.85 + 0.15 * easeOut(prog(t, 0, 1.2))})`;
+  big.bg.style.opacity = easeOut(prog(t, 0.0, 0.6));
+  drawPath(big.ring, easeInOut(prog(t, 0.1, 1.2)));
+  drawPath(big.spiral, easeInOut(prog(t, 0.6, 2.1)));
+  drawPath(big.handle, easeOut(prog(t, 1.8, 2.3)));
+  big.branches.forEach((b, k) => drawPath(b, easeOut(prog(t, 2.2 + k * .1, 2.6 + k * .1))));
+  big.nodes.forEach((n, k) => { n.style.opacity = prog(t, 2.5 + k * .1, 2.7 + k * .1); });
+  big.glint.style.opacity = prog(t, 2.6, 3.0);
+  $("wordBig").style.transform = `translateY(${(1 - easeOut(prog(t, 2.6, 3.4))) * 30}px)`;
+  $("brandSmall").style.opacity = prog(t, 5.2, 5.8) * (1 - prog(t, s6.start + 8.0, s6.start + 8.6));
+
+  // hook
+  show($("hook"), t, 5.3, s1.start, 0.6);
+  $("hookLine").style.opacity = Math.min(prog(t, 5.0, 5.4), 1 - prog(t, s1.start - 0.6, s1.start));
+  drawPath($("hookPath"), easeInOut(prog(t, 5.2, 9.0)));
+
+  // scene 1
+  show($("oldWay"), t, s1.start, s1.end, 0.5);
+  const strike = prog(t, s1.start + 3.0, s1.start + 3.8);
+  ["old1", "old2"].forEach(id => { $(id).style.opacity = 1 - 0.55 * strike; $(id).style.filter = `grayscale(${strike})`; });
+  $("newWay").style.opacity = easeOut(prog(t, s1.start + 3.6, s1.start + 4.3));
+  $("newWay").style.transform = `translateX(${(1 - easeOut(prog(t, s1.start + 3.6, s1.start + 4.3))) * -40}px)`;
+
+  // scenes 2-3: tasks
+  const inTasks = t >= s2.start - 0.2 && t < s4.start;
+  const isAD = t >= s3.start;
+  if (inTasks && chipsFor !== isAD) { buildChips(isAD ? AD_TASKS : PD_TASKS); chipsFor = isAD; }
+  show($("tasks"), t, s2.start - 0.2, s4.start, 0.5);
+  $("taskTag").textContent = isAD ? "Alzheimer's" : "Parkinson's";
+  $("taskTag").style.background = isAD ? "#E4EAF6" : "var(--soft)"; $("taskTag").style.color = isAD ? "var(--blue)" : "var(--teal)";
+  $("taskTitle").textContent = isAD ? "Then three for Alzheimer's" : "Three tasks for Parkinson's";
+  if (inTasks) {
+    const sc = isAD ? s3 : s2, w = isAD ? [1.7, 3.6, 2.9] : [3.8, 2.9, 2.0], tot = w.reduce((a, b) => a + b);
+    let acc = sc.start;
+    w.forEach((wk, k) => { const a = acc, b = acc + (sc.end - sc.start) * wk / tot; acc = b;
+      const el = $("chip" + k); if (!el) return; el.classList.toggle("on", t >= a && t < b);
+      el.style.opacity = easeOut(prog(t, sc.start + k * 0.15, sc.start + 0.5 + k * 0.15)); });
+  }
+
+  // phone position per scene
+  let px = 2200, py = 70, ps = 0.9;
+  if (t >= s1.start + 3.0 && t < s1.end) { px = 1180 + (1 - easeOut(prog(t, s1.start + 3.0, s1.start + 3.8))) * 900; }
+  else if (t >= s2.start && t < s4.start) { px = 1180; }
+  else if (t >= s4.start && t < s4.start + 0.8) { px = 1180 + easeInOut(prog(t, s4.start, s4.start + 0.8)) * 900; }
+  else if (t >= s5.start && t < s5.end) { px = 150 - (1 - easeOut(prog(t, s5.start, s5.start + 0.8))) * 800 - easeInOut(prog(t, s5.end - 0.6, s5.end)) * 800; py = 130; ps = 0.88; }
+  const src = phoneFrame(t) || phoneFrame(Math.min(Math.max(t, s1.start + 3.01), s5.end - 0.05));
+  phone.style.transformOrigin = "0 0";
+  phone.style.transform = `translate(${px}px, ${py}px) scale(${ps})`;
+  phone.style.left = "0px"; phone.style.top = "0px";
+  if (src && phoneImg.getAttribute("src") !== src) { phoneImg.setAttribute("src", src); try { await phoneImg.decode(); } catch (e) {} }
+
+  // scene 4: pipeline
+  show($("pipe"), t, s4.start + 0.3, s4.end, 0.5, 0);
+  drawPath($("pipeStroke"), easeInOut(prog(t, s4.start + 0.6, s4.start + 3.0)));
+  $("pipeLbl").style.opacity = prog(t, s4.start + 1.5, s4.start + 2.2);
+  $("featCount").textContent = Math.round(30 * easeOut(prog(t, s4.start + 2.5, s4.start + 7.0)));
+  ["featCount", "featLbl"].forEach(id => $(id).style.opacity = prog(t, s4.start + 2.3, s4.start + 2.8));
+  FEATS.forEach((f, k) => { const a = s4.start + 2.8 + k * 0.38, el = $("feat" + k); el.style.opacity = easeOut(prog(t, a, a + 0.35));
+    el.style.transform = `scale(${0.7 + 0.3 * easeOut(prog(t, a, a + 0.35))})`; });
+  const m0 = s4.start + 8.6;
+  drawPath($("linkF"), easeOut(prog(t, m0 - 0.3, m0)));
+  ["mRF", "mSVM", "mXGB"].forEach((id, k) => { const a = m0 + k * 0.45; $(id).style.opacity = easeOut(prog(t, a, a + 0.4));
+    $(id).style.transform = `translateX(${(1 - easeOut(prog(t, a, a + 0.4))) * 40}px)`; drawPath($("link" + k), easeInOut(prog(t, m0 + 2.0, m0 + 3.0))); });
+  $("mEns").style.opacity = easeOut(prog(t, m0 + 2.8, m0 + 3.4)); $("mEns").style.transform = `scale(${0.8 + 0.2 * easeOut(prog(t, m0 + 2.8, m0 + 3.4))})`;
+  [["outPD", 4.2], ["outAD", 4.6]].forEach(([id, d]) => { $(id).style.opacity = easeOut(prog(t, m0 + d, m0 + d + .4));
+    $(id).style.transform = `translateY(${(1 - easeOut(prog(t, m0 + d, m0 + d + .4))) * 20}px)`; });
+
+  // scene 5: explained
+  show($("explain"), t, s5.start + 0.5, s5.end, 0.5);
+  $("heatWrap").style.clipPath = `inset(0 ${(1 - easeInOut(prog(t, s5.start + 1.0, s5.start + 2.6))) * 100}% 0 0)`;
+  const bs = easeOut(prog(t, s5.start + 3.0, s5.start + 4.4));
+  $("barS").style.width = (5.2 * 73 * bs) + "px"; $("barSv").textContent = Math.round(73 * bs) + "%";
+  $("barW").style.width = (5.2 * 27 * bs) + "px"; $("barWv").textContent = Math.round(27 * bs) + "%";
+
+  // scene 6: stats then outro
+  show($("stats"), t, s6.start, s6.start + 8.2, 0.5);
+  show($("statsNote"), t, s6.start + 1.6, s6.start + 8.2, 0.5);
+  $("statPD").textContent = Math.round(90 * easeOut(prog(t, s6.start + 0.3, s6.start + 2.3))) + "%";
+  $("statAD").textContent = Math.round(80 * easeOut(prog(t, s6.start + 0.6, s6.start + 2.6))) + "%";
+  show($("outro"), t, s6.start + 8.4, SCHED.total + 1, 0.8);
+
+  // captions
+  const c = SCHED.captions.find(c => t >= c.start && t < c.end + 0.25);
+  const cap = $("caption"); cap.textContent = c ? c.text : ""; cap.style.opacity = c ? 1 : 0;
+  return true;
+}
+window.render = render;
+render(0);
+</script>
+</body></html>

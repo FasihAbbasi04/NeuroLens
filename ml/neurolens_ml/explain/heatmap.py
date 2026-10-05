@@ -45,7 +45,8 @@ def local_measures(rec: Recording):
             continue
         x, y, tu = rs
         v, _, j = _derivatives(x, y)
-        j = np.convolve(j, np.ones(win) / win, mode="same")
+        k = min(win, len(j))                      # short strokes (a clock digit) are shorter than the window
+        j = np.convolve(j, np.ones(k) / k, mode="same")
         slow = v < PAUSE_SPEED_MM_S
         pause = np.zeros_like(slow)
         edges = np.diff(np.r_[0, slow.astype(int), 0])

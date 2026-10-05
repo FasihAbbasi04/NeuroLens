@@ -27,3 +27,14 @@ Thumbs.db
 # API session data (raw strokes) stays local
 api/storage_data/
 *.egg-info/
+
+# Presentation build outputs (regenerate with docs/presentation scripts)
+docs/presentation/node_modules/
+docs/presentation/shots/
+docs/presentation/rec/
+docs/presentation/video/frames/
+docs/presentation/video/phone/
+docs/presentation/video/preview/
+docs/presentation/video/stage.html
+docs/presentation/*.mp4
+docs/brand/_render_*.html

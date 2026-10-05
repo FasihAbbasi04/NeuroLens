@@ -33,7 +33,7 @@ function TaskRunner({ id }: { id: TaskId }) {
 
   const canvasW = sw - 2 * space.md;
   // The vertical wave (114 mm tall in ParkinsonHW) gets as much height as the screen allows.
-  const canvasH = task?.template.type === "vertical_wave" ? sh - 190 : Math.min(canvasW * 1.15, sh - 300);
+  const canvasH = task?.template.type === "vertical_wave" ? sh - 250 : Math.min(canvasW * 1.15, sh - 300);
 
   // Memory task: count down while the shapes are shown, then hide them.
   useEffect(() => {

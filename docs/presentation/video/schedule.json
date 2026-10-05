@@ -1,0 +1,238 @@
+{
+ "fps": 30,
+ "total": 85.4,
+ "scenes": [
+  {
+   "i": 0,
+   "start": 0.0,
+   "voice_end": 9.02,
+   "end": 10.02
+  },
+  {
+   "i": 1,
+   "start": 10.02,
+   "voice_end": 18.9,
+   "end": 19.9
+  },
+  {
+   "i": 2,
+   "start": 19.9,
+   "voice_end": 28.59,
+   "end": 29.59
+  },
+  {
+   "i": 3,
+   "start": 29.59,
+   "voice_end": 36.41,
+   "end": 37.41
+  },
+  {
+   "i": 4,
+   "start": 37.41,
+   "voice_end": 53.13,
+   "end": 54.13
+  },
+  {
+   "i": 5,
+   "start": 54.13,
+   "voice_end": 67.35,
+   "end": 68.35
+  },
+  {
+   "i": 6,
+   "start": 68.35,
+   "voice_end": 80.4,
+   "end": 85.4
+  }
+ ],
+ "captions": [
+  {
+   "text": "Parkinson's and Alzheimer's often show up in",
+   "start": 2.2,
+   "end": 5.29
+  },
+  {
+   "text": "the way we move,",
+   "start": 5.29,
+   "end": 6.42
+  },
+  {
+   "text": "long before anyone makes a diagnosis.",
+   "start": 6.42,
+   "end": 9.02
+  },
+  {
+   "text": "Spotting those signs usually needs a clinic",
+   "start": 10.02,
+   "end": 12.83
+  },
+  {
+   "text": "visit, or a special pressure-sensitive tablet.",
+   "start": 12.83,
+   "end": 15.83
+  },
+  {
+   "text": "NeuroLens needs only a smartphone,",
+   "start": 15.83,
+   "end": 18.05
+  },
+  {
+   "text": "and a finger.",
+   "start": 18.05,
+   "end": 18.9
+  },
+  {
+   "text": "In about ten minutes,",
+   "start": 19.9,
+   "end": 21.47
+  },
+  {
+   "text": "you complete six short drawing tasks.",
+   "start": 21.47,
+   "end": 24.24
+  },
+  {
+   "text": "A spiral, a wave,",
+   "start": 24.24,
+   "end": 25.52
+  },
+  {
+   "text": "and three straight lines,",
+   "start": 25.52,
+   "end": 27.39
+  },
+  {
+   "text": "for Parkinson's.",
+   "start": 27.39,
+   "end": 28.59
+  },
+  {
+   "text": "Then a back-and-forth line,",
+   "start": 29.59,
+   "end": 31.47
+  },
+  {
+   "text": "a clock set to ten past eleven,",
+   "start": 31.47,
+   "end": 33.63
+  },
+  {
+   "text": "and a shape memory test,",
+   "start": 33.63,
+   "end": 35.3
+  },
+  {
+   "text": "for Alzheimer's.",
+   "start": 35.3,
+   "end": 36.41
+  },
+  {
+   "text": "From every stroke,",
+   "start": 37.41,
+   "end": 38.77
+  },
+  {
+   "text": "NeuroLens measures thirty features that need no",
+   "start": 38.77,
+   "end": 42.32
+  },
+  {
+   "text": "pressure: speed, smoothness,",
+   "start": 42.32,
+   "end": 44.44
+  },
+  {
+   "text": "pauses, and how the clock and the",
+   "start": 44.44,
+   "end": 46.93
+  },
+  {
+   "text": "shapes are drawn.",
+   "start": 46.93,
+   "end": 48.22
+  },
+  {
+   "text": "An ensemble of Random Forest,",
+   "start": 48.22,
+   "end": 50.41
+  },
+  {
+   "text": "SVM and XGBoost scores each disease.",
+   "start": 50.41,
+   "end": 53.13
+  },
+  {
+   "text": "And every result is explained.",
+   "start": 54.13,
+   "end": 56.25
+  },
+  {
+   "text": "SHAP shows how much each drawing contributed,",
+   "start": 56.25,
+   "end": 59.43
+  },
+  {
+   "text": "and a heatmap marks the exact parts",
+   "start": 59.43,
+   "end": 61.91
+  },
+  {
+   "text": "of the line behind the signs.",
+   "start": 61.91,
+   "end": 63.96
+  },
+  {
+   "text": "Here, a Parkinson's spiral next to a",
+   "start": 63.96,
+   "end": 66.5
+  },
+  {
+   "text": "healthy one.",
+   "start": 66.5,
+   "end": 67.35
+  },
+  {
+   "text": "On public datasets,",
+   "start": 68.35,
+   "end": 69.71
+  },
+  {
+   "text": "it reaches ninety percent accuracy for Parkinson's,",
+   "start": 69.71,
+   "end": 73.37
+  },
+  {
+   "text": "and eighty for Alzheimer's.",
+   "start": 73.37,
+   "end": 75.31
+  },
+  {
+   "text": "NeuroLens. A research screening tool,",
+   "start": 75.31,
+   "end": 77.96
+  },
+  {
+   "text": "built to make early signs visible.",
+   "start": 77.96,
+   "end": 80.4
+  }
+ ],
+ "phone": [
+  {
+   "start": 13.22,
+   "end": 19.9
+  },
+  {
+   "start": 19.9,
+   "end": 29.59
+  },
+  {
+   "start": 29.59,
+   "end": 37.41
+  },
+  {
+   "start": 54.13,
+   "end": 68.35
+  }
+ ]
+}
