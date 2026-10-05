@@ -9,7 +9,7 @@ With --replay=phw_017 the spiral and wave are replayed from that ParkinsonHW par
 (original timing, centred and scaled like the app's template) so the results show a realistic case. That person
 is in the training data: use replays to demonstrate the app, never as evidence of accuracy.
 
-Usage: python capture_app.py [--fast] [--replay=SUBJECT]   (API on :8000 and Expo web on :8081 must be running)
+Usage: python capture_app.py [--fast] [--replay=SUBJECT] [--url=http://localhost:8000]   (API on :8000 and Expo web on :8081 must be running)
 """
 import math
 import sys
@@ -23,7 +23,8 @@ SHOTS, REC = OUT / "shots", OUT / "rec"
 SHOTS.mkdir(exist_ok=True)
 REC.mkdir(exist_ok=True)
 FAST = "--fast" in sys.argv
-REPLAY = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--replay=")), None)           # skips the 60 s memory viewing wait (for testing the script only)
+REPLAY = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--replay=")), None)
+BASE = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--url=")), "http://localhost:8081")           # skips the 60 s memory viewing wait (for testing the script only)
 W, H, DPR = 390, 844, 2
 MARKS, T0 = [], [0.0]
 
@@ -205,7 +206,7 @@ def main():
                                   record_video_size={"width": W * DPR, "height": H * DPR})
         page = ctx.new_page()
         T0[0] = time.perf_counter()
-        page.goto("http://localhost:8081", wait_until="networkidle")
+        page.goto(BASE, wait_until="networkidle")
         time.sleep(1.5)
         mark("home")
         shot(page, "01_home")

@@ -9,10 +9,14 @@ import { FALLBACK_TASKS } from "./tasks";
 import type { Profile, Report, Task, TaskId } from "./types";
 
 const KEY_SETTINGS = "neurolens.settings.v1";
-/** The API runs on port 8000 of the machine that serves the app: the page's host on the web, and the laptop
- *  Expo Go loaded the app from on a phone. Settings can still override it (e.g. the deployed Render URL). */
+/** Where the API is. Web, development (Expo dev server on :8081): port 8000 of the same machine. Web, deployed:
+ *  the API serves the app itself, so it is the page's own origin (works behind tunnels and on Hugging Face).
+ *  Expo Go on a phone: port 8000 of the laptop the app was loaded from. Settings can still override it. */
 function defaultApiUrl(): string {
-  if (Platform.OS === "web" && typeof window !== "undefined") return `${window.location.protocol}//${window.location.hostname}:8000`;
+  if (Platform.OS === "web" && typeof window !== "undefined") {
+    const { protocol, hostname, port, origin } = window.location;
+    return port === "8081" ? `${protocol}//${hostname}:8000` : origin;
+  }
   const host = Constants.expoConfig?.hostUri?.split(":")[0];
   return host ? `http://${host}:8000` : "http://localhost:8000";
 }

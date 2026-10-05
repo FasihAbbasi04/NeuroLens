@@ -109,3 +109,24 @@ def get_report(session_id: str = Depends(_require)):
 def delete_session(session_id: str = Depends(_require)):
     """Deletes the session, its drawings and its report (right to erasure)."""
     storage.delete_session(session_id)
+
+
+# ---- Web app (optional): serve the exported Expo web build from the same origin -------------------------------------
+# Set NEUROLENS_WEB_DIR to mobile/dist (after `npx expo export --platform web`) to host the app and the API on one
+# address, e.g. behind a tunnel or on Hugging Face Spaces. API routes above take precedence; any other path returns
+# the app's index.html so client-side routes like /task/spiral load on refresh.
+_WEB = os.environ.get("NEUROLENS_WEB_DIR")
+if _WEB and os.path.isdir(_WEB):
+    from fastapi.responses import FileResponse
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount("/_expo", StaticFiles(directory=os.path.join(_WEB, "_expo")), name="expo-static")
+    if os.path.isdir(os.path.join(_WEB, "assets")):
+        app.mount("/assets", StaticFiles(directory=os.path.join(_WEB, "assets")), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def web_app(path: str):
+        f = os.path.normpath(os.path.join(_WEB, path))
+        if path and f.startswith(os.path.normpath(_WEB)) and os.path.isfile(f):
+            return FileResponse(f)
+        return FileResponse(os.path.join(_WEB, "index.html"))

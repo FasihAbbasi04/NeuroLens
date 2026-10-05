@@ -466,7 +466,6 @@ async function icon(name, color = "#FFFFFF", size = 256) {
   s.addImage({ path: path.join(BRAND, "neurolens_logo.png"), x: 0.8, y: 0.9, w: 4.2, h: 1.4, objectName: "logo" });
   s.addImage({ path: path.join(BRAND, "nuces_logo.png"), x: 6.75, y: 0.95, w: 1.3, h: 1.3, objectName: "nuces" });
   s.addText("Thank you", { x: 0.8, y: 2.6, w: 7, h: 0.9, fontSize: 44, bold: true, color: HEX.ink, margin: 0, isTextBox: true, objectName: "thanks" });
-  s.addText("Questions and live demo  ·  NeuroLens is a research screening tool, not a diagnosis.", { x: 0.8, y: 3.5, w: 7.4, h: 0.4, fontSize: 14, color: HEX.teal, bold: true, margin: 0, isTextBox: true, objectName: "thanks-sub" });
   credits(s, 0.8, 4.3, "FYP-2 Mid Evaluation  ·  S26-022-R (R&D)");
   s.addShape(pres.shapes.OVAL, { x: 8.55, y: 0.6, w: 6.6, h: 6.6, fill: { color: HEX.soft }, line: { color: HEX.soft }, objectName: "halo" });
   s.addImage({ path: IMG("phone_21_results_1.png"), x: 9.6, y: 1.0, w: 2.62, h: 5.6, objectName: "phone-heat" });
