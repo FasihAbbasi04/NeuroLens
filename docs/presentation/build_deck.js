@@ -148,7 +148,7 @@ async function icon(name, color = "#FFFFFF", size = 256) {
   s.addText("How we addressed the feedback", { placeholder: "title" });
   const fixes = [
     ["No results available", "Results on public datasets with nested cross-validation: Parkinson's 90.0% (AUC 0.956), Alzheimer's 80.0% (AUC 0.875), clock score AUC 0.805; checked with permutation tests and 95% confidence intervals"],
-    ["No implementation / modules incomplete", "All modules implemented and integrated: 6-task app, 30 proposal features, ensembles, SHAP, heatmaps, clock and memory analysers, secure backend; 33 automated tests"],
+    ["No implementation / modules incomplete", "All modules implemented and integrated: 6-task app, 30 proposal features, ensembles, SHAP, heatmaps, clock and memory analysers, secure backend; 34 automated tests"],
     ["No live demo", "Working app shown live today; the panel can also try it on their own phones (public link + QR code)"],
     ["No base paper implementation; show its results", "Re-implemented both base papers and compared them with NeuroLens on the same data (next slides)"],
     ["Base paper from 2021 is too old", "Base paper updated from Tufail et al. (2021) to Zhu et al. (2025, PLOS One): same smartphone finger-drawing setting and dataset; Cilia et al. (2022) for Alzheimer's"],
@@ -214,7 +214,7 @@ async function icon(name, color = "#FFFFFF", size = 256) {
     s.addText(mods[i][1], { x: x + 0.22, y: y + 0.88, w: 2.45, h: 0.38, fontSize: 14, bold: true, color: HEX.ink, margin: 0, isTextBox: true, objectName: `mod-h${i}` });
     s.addText(mods[i][2], { x: x + 0.22, y: y + 1.28, w: 2.45, h: 0.85, fontSize: 11, color: HEX.ink2, margin: 0, valign: "top", isTextBox: true, objectName: `mod-t${i}` });
   }
-  s.addText([{ text: "33 automated tests passing", options: { bold: true, color: HEX.teal } }, { text: "  ·  features, models, SHAP additivity, clock, memory, heatmaps, API security, full app walkthrough", options: { color: HEX.ink2 } }],
+  s.addText([{ text: "34 automated tests passing", options: { bold: true, color: HEX.teal } }, { text: "  ·  features, models, SHAP additivity, clock, memory, heatmaps, API security, full app walkthrough", options: { color: HEX.ink2 } }],
     { x: 0.6, y: 6.6, w: 11.5, h: 0.4, fontSize: 12, margin: 0, isTextBox: true, objectName: "tests" });
   notes(s, "~50 s. Eight modules, all working and integrated. Mention one fix the panel will care about: the original plan mapped DARWIN, an Alzheimer's dataset, to Parkinson's; we corrected it. Close on the automated tests.");
 
@@ -262,7 +262,7 @@ async function icon(name, color = "#FFFFFF", size = 256) {
   const now = [
     ["LuMail", "Data access requests", "DARWIN-RAW (Univ. of Cassino), NHATS registration, Johns Hopkins handwriting data"],
     ["LuShieldCheck", "Ethics approval", "Consent form and protocol for a healthy-volunteer pilot"],
-    ["LuRocket", "Deployment", "API on Render + MongoDB Atlas; Android build"],
+    ["LuRocket", "Deployment", "Always-on host (Hugging Face PRO or slimmed free tier), MongoDB Atlas, Android build"],
     ["LuRuler", "Device robustness", "Per-device healthy calibration; wave height relative to the template"],
   ];
   for (let i = 0; i < now.length; i++) {
@@ -498,8 +498,8 @@ async function icon(name, color = "#FFFFFF", size = 256) {
     ["Chen et al. 2020 [17]", "Clock drawings, 1,315 people", "Deep CNN", "96.7% acc (screening)", no, no],
     [ours("NeuroLens (clock score)"), "CDT.v3 [4], 1,486 held-out", "8 transparent features", ours("AUC 0.805"), yes, yes],
   ];
-  s.addTable(lit, { x: 0.6, y: 1.4, w: 12.15, colW: [3.25, 2.6, 2.45, 1.95, 0.95, 0.95], fontSize: 10.5, color: HEX.ink, border: { type: "solid", pt: 0.75, color: HEX.line }, rowH: 0.34, margin: [1, 6, 1, 6], objectName: "lit" });
-  s.addText(BP.comparison_note || "", { x: 0.6, y: 6.05, w: 12.15, h: 0.75, fontSize: 11.5, color: HEX.ink2, margin: 0, valign: "top", isTextBox: true, objectName: "lit-note" });
+  s.addTable(lit, { x: 0.6, y: 1.4, w: 12.15, colW: [3.25, 2.6, 2.45, 1.95, 0.95, 0.95], fontSize: 10, color: HEX.ink, border: { type: "solid", pt: 0.75, color: HEX.line }, rowH: 0.31, margin: [1, 6, 1, 6], objectName: "lit" });
+  s.addText(BP.comparison_note || "", { x: 0.6, y: 6.2, w: 12.15, h: 0.65, fontSize: 11, color: HEX.ink2, margin: 0, valign: "top", isTextBox: true, objectName: "lit-note" });
   notes(s, "~40 s. Shaded rows are the fair comparison: same data and same evaluation. Other studies use pen tablets, scanned images or other tasks, so their numbers are not directly comparable. No other study screens both diseases on a phone with explanations.");
 
   // ---- References -------------------------------------------------------------------------------------------------

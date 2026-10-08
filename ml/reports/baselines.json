@@ -17,22 +17,36 @@
     "accuracy": 0.929,
     "auc": 0.981
    }
+  },
+  "ours_no_position": {
+   "accuracy": 0.963,
+   "auc": 1.0,
+   "protocol": "10-fold x 1"
   }
  },
  "cilia2022": {
   "reported": {
    "accuracy": 0.9428,
    "sensitivity": 0.8824,
-   "specificity": 1.0
+   "specificity": 1.0,
+   "source": "Ul Rehman & Mitra 2025"
   },
   "ours_full": {
-   "accuracy": 0.85,
-   "auc": 0.9
+   "accuracy": 0.883,
+   "auc": 0.971,
+   "sensitivity": 0.836,
+   "specificity": 0.934,
+   "tasks": 25
   },
   "ours_phone": {
-   "accuracy": 0.85,
-   "auc": 0.9
+   "accuracy": 0.686,
+   "auc": 0.862,
+   "sensitivity": 0.461,
+   "specificity": 0.921,
+   "tasks": 2
   }
  },
- "placeholder": true
+ "takeaway": "Parkinson's: our re-run of Zhu's deep model reaches 97.0% (still 96.3% without screen position, so it is not a shortcut), above the paper and above NeuroLens (90.0%, 95% CI 81–97%), but it cannot explain its scores. Alzheimer's: under the same phone constraints (2 tasks, no pressure) the Cilia protocol reaches 68.6% and NeuroLens 80.0%; Cilia's 88.3% needs all 25 pen-tablet tasks.",
+ "comparison_note": "Shaded rows: same data, same 10-fold × 3 evaluation. Zhu's deep model is more accurate on 58 people but unexplained; on phone-measurable Alzheimer's data NeuroLens beats the Cilia protocol by 11 points. Other studies use pen tablets, scans or other tasks, so their numbers are not directly comparable.",
+ "notes": "Be upfront: the deep model beats us on Parkinson's accuracy; we checked it is not a screen-position shortcut (96.3% without position). Our case: every score explained, transparent features, and on Alzheimer's under phone constraints we beat the base paper's protocol by 11 points. Final phase: add sequence-derived features to our explainable model."
 }

@@ -1,0 +1,26 @@
+NeuroLens live demo - how the panel tries the app on their phones
+====================================================================
+
+Before the evaluation (on the presenting laptop)
+1. Laptop plugged in; sleep off (Settings > System > Power > Screen and sleep > Never); reliable internet
+   (a phone hotspot is a good backup).
+2. In the NeuroLens folder: git pull, then double-click SETUP.bat once if packages changed.
+3. 10 minutes before: double-click "RUN PUBLIC DEMO.bat". Wait for the green line:
+       Public link (phones and other computers):  https://....trycloudflare.com
+   The link is saved in DEMO_LINK.txt and a QR code opens on screen (DEMO_QR.png).
+
+During the evaluation
+- Show DEMO_QR.png full screen: the panel scans it with the phone camera and the app opens in the browser.
+  No install, no account. Works on mobile data or any Wi-Fi.
+- Also open the same link on the laptop (or http://localhost:8000) to present the app on the projector.
+- Keep the black window open. Do NOT run STOP DEMO.bat until the evaluation is over.
+
+If something goes wrong
+- Link stops working: run "RUN PUBLIC DEMO.bat" again. It prints a NEW link and QR code; share the new one.
+- Phone shows "Inconclusive": the drawing was very unlike the phone finger drawings the model learned from
+  (often a mouse, or many finger lifts). Redo the spiral and wave in one smooth movement with a finger.
+- Full troubleshooting: NeuroLens_Setup_Guide.pdf, section 8.
+
+Why not a permanent link?
+Hugging Face now requires a paid PRO plan for this kind of app. The package and deploy workflow are in the
+repository (.github/workflows/deploy-huggingface.yml) and work as soon as a PRO account is used.

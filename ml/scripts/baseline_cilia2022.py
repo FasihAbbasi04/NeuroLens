@@ -112,14 +112,17 @@ def main():
            "| Setting | Tasks | Features | Accuracy | Sensitivity | Specificity | AUC |", "|---|---|---|---|---|---|---|"]
     settings = [("A. Base paper setting (pen tablet)", "all", "full", range(1, 26)),
                 ("B. NeuroLens constraints (phone)", (2, 24), "robust", (2, 24))]
+    picks = [""]
     for label, tasks, fs, tlist in settings:
         X, y = load_darwin(tasks=tasks, feature_set=fs)
         f, chosen = evaluate(X, y, list(tlist), label)
         out.append(f"| {label} | {len(list(tlist))} | {X.shape[1]} | {f.accuracy.mean():.3f} ± {f.accuracy.std():.3f} | "
                    f"{f.sensitivity.mean():.3f} | {f.specificity.mean():.3f} | {f.auc.mean():.3f} |")
-        out.append("")
-        out.append(f"Classifiers chosen per task ({label}): " + ", ".join(f"{k} {v}" for k, v in sorted(chosen.items(), key=lambda kv: -kv[1])))
-        out.append("")
+        picks += [f"Classifiers chosen per task ({label}): " + ", ".join(f"{k} {v}" for k, v in sorted(chosen.items(), key=lambda kv: -kv[1])), ""]
+    out += picks
+    out.append("With only two tasks, a majority vote needs both task classifiers to agree on Alzheimer's, which explains "
+               "the low sensitivity in setting B.")
+    out.append("")
     out.append("Reported by the base paper (as summarised in Ul Rehman & Mitra 2025): 94.28% accuracy, "
                "88.24% sensitivity, 100% specificity.")
     (ROOT / "reports" / "baseline_cilia2022.md").write_text("\n".join(out), encoding="utf-8")

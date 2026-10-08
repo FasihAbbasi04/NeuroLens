@@ -1,0 +1,20 @@
+subjects 58 (28 PD); windows per spiral ~47
+fold 3/10 done: fused acc 1.000  (1006 s)
+fold 5/10 done: fused acc 1.000  (1030 s)
+fold 1/10 done: fused acc 1.000  (1042 s)
+fold 6/10 done: fused acc 0.833  (1048 s)
+fold 2/10 done: fused acc 1.000  (1057 s)
+fold 4/10 done: fused acc 1.000  (1061 s)
+fold 7/10 done: fused acc 1.000  (1779 s)
+fold 8/10 done: fused acc 1.000  (1803 s)
+fold 9/10 done: fused acc 1.000  (1818 s)
+fold 10/10 done: fused acc 0.800  (1823 s)
+# Base paper re-implementation: Zhu et al. 2025 (1D-CNN + BiGRU) on ParkinsonHW, without screen position (6 movement signals)
+
+Stratified 10-fold CV × 1, subject-level folds, 32-sample windows (75% overlap), Adam 1e-3, batch 4, 20 epochs.
+
+| Task | Accuracy | Sensitivity | Specificity | AUC | Paper reports (accuracy) |
+|---|---|---|---|---|---|
+| spiral | 0.930 ± 0.120 | 0.883 | 0.967 | 0.961 | 87.93% |
+| wave | 0.947 ± 0.086 | 0.950 | 0.933 | 0.989 | 87.24% |
+| fused | 0.963 ± 0.078 | 0.950 | 0.967 | 1.000 | 91.20% (AUC 0.949) |
