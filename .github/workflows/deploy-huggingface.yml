@@ -1,0 +1,70 @@
+# Builds the NeuroLens web app, packages it with the API and models, and publishes it to a Hugging Face Space
+# (free, always-on link). Runs on every push to main that touches the app, API or models, or by hand from the
+# Actions tab.
+#
+# One-time setup in GitHub (Settings -> Secrets and variables -> Actions):
+#   Secret   HF_TOKEN  = a Hugging Face access token with "Write" permission
+#   Variable HF_SPACE  = <your-hf-username>/neurolens
+name: Deploy to Hugging Face
+
+on:
+  push:
+    branches: [main]
+    paths: ["api/**", "ml/neurolens_ml/**", "ml/artifacts/**", "ml/requirements.txt", "mobile/**", "deploy/**", ".github/workflows/deploy-huggingface.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: hf-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check settings
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE" ]; then
+            echo "::error::Add the HF_TOKEN secret and the HF_SPACE variable (see the top of this file)."; exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Build the web app
+        working-directory: mobile
+        run: |
+          npm ci
+          npx expo export --platform web
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Package the Space
+        run: python deploy/huggingface/make_space.py space_out
+
+      - name: Publish to Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          pip install --quiet "huggingface_hub>=0.24"
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          space = os.environ["HF_SPACE"]
+          api.create_repo(space, repo_type="space", space_sdk="docker", exist_ok=True, private=False)
+          api.upload_folder(folder_path="space_out", repo_id=space, repo_type="space",
+                            commit_message=f"Deploy {os.environ.get('GITHUB_SHA', '')[:7]}", delete_patterns=["*"])
+          owner, name = space.split("/")
+          print(f"Deployed. Live app (after the Space finishes building): https://{owner}-{name}.hf.space".lower())
+          PY

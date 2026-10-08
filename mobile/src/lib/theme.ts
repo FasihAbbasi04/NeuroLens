@@ -16,7 +16,20 @@ export const colors = {
   moderateBg: "#FBF0DC",
   elevated: "#B23A3A",
   elevatedBg: "#FBE6E4",
+  blueSoft: "#E6EDF8",
+  hero: "#EAF4F2",
 };
+
+export const radius = { sm: 10, md: 16, lg: 22, pill: 999 };
+
+/** Soft card shadow (iOS/web) with matching Android elevation. */
+export const shadow = {
+  shadowColor: "#15222B",
+  shadowOpacity: 0.08,
+  shadowRadius: 14,
+  shadowOffset: { width: 0, height: 6 },
+  elevation: 3,
+} as const;
 
 export const type = {
   title: 28,

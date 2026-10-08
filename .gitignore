@@ -39,3 +39,8 @@ docs/presentation/video/stage.html
 docs/presentation/*.mp4
 docs/brand/_render_*.html
 mobile/dist/
+
+
+# Local tools and demo link (downloaded/created by scripts)
+tools/
+DEMO_LINK.txt

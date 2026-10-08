@@ -185,6 +185,45 @@ def clock_result(tasks: dict[str, dict]) -> dict | None:
     }
 
 
+# ---- Alzheimer's: combined level ---------------------------------------------------------------------------
+
+LEVEL_RANK = {"Low": 0, "Moderate": 1, "Elevated": 2}
+
+
+def combine_alzheimers(ad: dict | None, clock: dict | None, memory: dict | None) -> dict | None:
+    """The proposal's hybrid Alzheimer's output: risk model + clock content + memory, in one level.
+
+    The risk model sees only timing, pen lifts, speed and size (what DARWIN supports), so a clock with wrong
+    numbers or hands drawn at a normal pace looks healthy to it. The level is therefore raised when the content
+    checks show problems: clock score <= 3 is "impaired" on the NHATS scale (the cut-off the clock score was
+    validated on, AUC 0.805), <= 2 counts as marked errors, and an impaired clock together with a memory score
+    below the expected level means two independent tests agree. The model's own level is kept in model_level.
+    """
+    if ad is None:
+        return None
+    clock_s = clock.get("score") if clock and clock.get("available") else None
+    mem_low = bool(memory and (memory.get("flags") or memory.get("score", 100) < 60))
+    level, reasons = None, []
+    if clock_s is not None and clock_s <= 3:
+        level = "Elevated" if clock_s <= 2 else "Moderate"
+        reasons.append(f"Clock drawing score {clock_s} out of 5 ({clock.get('label', '').lower()}): "
+                       + (", ".join(clock.get("flags", [])) or "content errors") + ".")
+        if mem_low:
+            level = "Elevated"
+            reasons.append(f"Shape memory score {memory['score']:.0f} out of 100, below the expected level.")
+    if level is None:
+        return ad
+    base = ad["level"]
+    if base in LEVEL_RANK and LEVEL_RANK[base] >= LEVEL_RANK[level]:
+        return ad
+    ad["model_level"] = base
+    ad["level"] = level
+    ad["level_reasons"] = reasons
+    ad["level_note"] = ("Raised from the timing model's result (" + base.lower() + ") because the content of the drawings "
+                        "shows errors that the timing model cannot see.")
+    return ad
+
+
 # ---- memory score ------------------------------------------------------------------------------------------
 
 def memory_result(tasks: dict[str, dict]) -> dict | None:

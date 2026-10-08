@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NeuroLens Codebase Guide</title>
+<style>
+@page { size: A4; margin: 17mm 16mm 17mm 16mm; }
+:root { --ink:#15222B; --ink2:#44525C; --muted:#78858E; --line:#CDD6DA; --accent:#0E6B66; --soft:#E1F1EF; --blue:#1F4E9C; --bluebg:#E6EDF8; --ok:#2E7D4F; --okbg:#E5F3EA; --warn:#9A6212; --warnbg:#FBF0DC; }
+* { box-sizing: border-box; }
+body { font: 10.2pt/1.5 "Segoe UI", Calibri, Arial, sans-serif; color: var(--ink); margin: 0; }
+h1 { font-size: 23pt; margin: 0 0 4pt; color: var(--accent); }
+h2 { font-size: 14pt; margin: 16pt 0 6pt; color: var(--accent); border-bottom: 1.5pt solid var(--accent); padding-bottom: 3pt; break-after: avoid; }
+h3 { font-size: 11.3pt; margin: 11pt 0 4pt; break-after: avoid; }
+p { margin: 0 0 6pt; }
+ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
+li { margin-bottom: 2pt; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; font-size: 8.9pt; }
+tr { break-inside: avoid; }
+th, td { border: 0.6pt solid var(--line); padding: 3.5pt 5pt; text-align: left; vertical-align: top; }
+th { background: var(--soft); font-weight: 600; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cover { display: flex; justify-content: space-between; align-items: flex-start; gap: 12pt; border-left: 5pt solid var(--accent); padding: 8pt 0 8pt 12pt; margin-bottom: 10pt; }
+.meta { color: var(--ink2); font-size: 9.5pt; }
+.box { border: 0.8pt solid var(--line); border-radius: 4pt; padding: 7pt 9pt; margin: 6pt 0 8pt; break-inside: avoid; }
+.box.key { background: var(--soft); border-color: var(--accent); }
+.box.why { background: var(--bluebg); border-color: #B7C8E6; }
+.box.warn { background: var(--warnbg); border-color: #E2C48E; }
+.small { font-size: 8.7pt; color: var(--muted); }
+.pb { break-before: page; }
+code { font-family: Consolas, monospace; font-size: 8.6pt; background: #F1F4F5; padding: 0 2pt; }
+pre { font-family: Consolas, monospace; font-size: 8.3pt; background: #F4F7F7; border: 0.6pt solid var(--line); border-radius: 4pt; padding: 6pt 8pt; margin: 4pt 0 8pt; white-space: pre-wrap; break-inside: avoid; }
+.toc { columns: 2; column-gap: 18pt; font-size: 9.6pt; }
+.toc div { margin-bottom: 2pt; }
+svg text { font-family: "Segoe UI", Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div>
+    <h1>NeuroLens — Codebase Guide</h1>
+    <div><b>How the system works end to end, which models we use, and why</b></div>
+    <div class="meta">FYP S26-022-R · FAST School of Computing, NUCES Islamabad<br>
+    Team: Fasih Shahid Abbasi (22I-2235), Hamza Ijaz (22I-2330), Ifrah Naseem (22I-2354)<br>
+    Supervisor: Dr. Qurat Ul Ain · Co-supervisor: Mr. Muhammad Owais Idrees<br>
+    Version: October 2026 · Repository: github.com/bobmediamarketing-glitch/FYP</div>
+  </div>
+  <img src="../brand/nuces_logo.png" style="width:70pt;height:70pt" alt="NUCES">
+</div>
+
+<div class="toc">
+  <div>1. What NeuroLens does</div>
+  <div>2. Architecture at a glance</div>
+  <div>3. Repository map</div>
+  <div>4. Journey of one screening, step by step</div>
+  <div>5. The mobile app (<code>mobile/</code>)</div>
+  <div>6. The API server (<code>api/</code>)</div>
+  <div>7. The ML package (<code>ml/neurolens_ml/</code>)</div>
+  <div>8. Models we use, and why</div>
+  <div>9. How models are trained and validated</div>
+  <div>10. Base papers re-implemented</div>
+  <div>11. Explainability: SHAP and heatmaps</div>
+  <div>12. Deployment and live demo</div>
+  <div>13. Tests and quality checks</div>
+  <div>14. How to change common things</div>
+</div>
+
+<h2>1. What NeuroLens does</h2>
+<p>NeuroLens is a smartphone app that screens for early signs of <b>Parkinson's disease (PD)</b> and <b>Alzheimer's disease (AD)</b> from six short finger-drawing tasks. The phone records every touch point (position in millimetres, time in milliseconds, finger down or up). A server turns those points into measurable features (speed, jerk, tremor, pauses, shape accuracy, clock content, memory recall), runs trained machine-learning models, and returns an explained report: a risk level per disease, which drawing contributed how much, and a heatmap on the user's own drawing.</p>
+<div class="box key"><b>Design principles that shape every file</b>
+<ul>
+<li><b>Pressure-free:</b> a phone screen cannot measure pen pressure, tilt or hover, so no feature uses them, even when the training dataset has them.</li>
+<li><b>Same code for training and for the app:</b> one stroke format (<code>Recording</code>) and one feature extractor serve both public datasets and phone uploads, so the model sees identical features in both cases.</li>
+<li><b>Honest validation:</b> nested cross-validation, no person in both training and test, permutation tests, confidence intervals.</li>
+<li><b>Explainable:</b> every score is split into feature and activity contributions with SHAP; no black-box output reaches the user.</li>
+<li><b>Screening, not diagnosis:</b> the report always says it is a research screening tool.</li>
+</ul></div>
+
+<h2>2. Architecture at a glance</h2>
+<svg viewBox="0 0 720 250" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#44525C"/></marker></defs>
+  <rect x="10" y="20" width="190" height="200" rx="12" fill="#E1F1EF" stroke="#0E6B66"/>
+  <text x="105" y="44" text-anchor="middle" font-size="14" font-weight="700" fill="#0E6B66">Mobile app (Expo)</text>
+  <text x="105" y="70" text-anchor="middle" font-size="11" fill="#15222B">Intro, consent, profile</text>
+  <text x="105" y="90" text-anchor="middle" font-size="11" fill="#15222B">Card calibration (mm per px)</text>
+  <text x="105" y="110" text-anchor="middle" font-size="11" fill="#15222B">6 drawing tasks</text>
+  <text x="105" y="130" text-anchor="middle" font-size="11" fill="#15222B">StrokeRecorder: x_mm, y_mm,</text>
+  <text x="105" y="146" text-anchor="middle" font-size="11" fill="#15222B">t_ms, pen</text>
+  <text x="105" y="170" text-anchor="middle" font-size="11" fill="#15222B">Results: risk, SHAP bars,</text>
+  <text x="105" y="186" text-anchor="middle" font-size="11" fill="#15222B">heatmaps, clock, memory</text>
+  <rect x="265" y="20" width="190" height="200" rx="12" fill="#E6EDF8" stroke="#1F4E9C"/>
+  <text x="360" y="44" text-anchor="middle" font-size="14" font-weight="700" fill="#1F4E9C">API (FastAPI)</text>
+  <text x="360" y="70" text-anchor="middle" font-size="11" fill="#15222B">Sessions + JWT token</text>
+  <text x="360" y="90" text-anchor="middle" font-size="11" fill="#15222B">Upload + quality check</text>
+  <text x="360" y="110" text-anchor="middle" font-size="11" fill="#15222B">AES-256-GCM encryption</text>
+  <text x="360" y="130" text-anchor="middle" font-size="11" fill="#15222B">MongoDB or local files</text>
+  <text x="360" y="150" text-anchor="middle" font-size="11" fill="#15222B">inference.py → report</text>
+  <text x="360" y="176" text-anchor="middle" font-size="11" fill="#15222B">Also serves the web app</text>
+  <text x="360" y="192" text-anchor="middle" font-size="11" fill="#15222B">(same link, same origin)</text>
+  <rect x="520" y="20" width="190" height="200" rx="12" fill="#F4F7F7" stroke="#78858E"/>
+  <text x="615" y="44" text-anchor="middle" font-size="14" font-weight="700" fill="#15222B">ML package</text>
+  <text x="615" y="70" text-anchor="middle" font-size="11" fill="#15222B">Feature extraction</text>
+  <text x="615" y="90" text-anchor="middle" font-size="11" fill="#15222B">PD ensemble (RF+SVM+XGB)</text>
+  <text x="615" y="110" text-anchor="middle" font-size="11" fill="#15222B">AD ensemble (RF+SVM+XGB)</text>
+  <text x="615" y="130" text-anchor="middle" font-size="11" fill="#15222B">Clock: CNN digits + ridge</text>
+  <text x="615" y="150" text-anchor="middle" font-size="11" fill="#15222B">Memory analyser (rules)</text>
+  <text x="615" y="170" text-anchor="middle" font-size="11" fill="#15222B">SHAP + heatmaps</text>
+  <text x="615" y="190" text-anchor="middle" font-size="11" fill="#15222B">ml/artifacts/*.joblib, .pt</text>
+  <line x1="200" y1="100" x2="263" y2="100" stroke="#44525C" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="232" y="92" text-anchor="middle" font-size="9.5" fill="#44525C">strokes</text>
+  <line x1="263" y1="150" x2="202" y2="150" stroke="#44525C" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="232" y="166" text-anchor="middle" font-size="9.5" fill="#44525C">report</text>
+  <line x1="455" y1="100" x2="518" y2="100" stroke="#44525C" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="487" y="92" text-anchor="middle" font-size="9.5" fill="#44525C">Recording</text>
+  <line x1="518" y1="150" x2="457" y2="150" stroke="#44525C" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="487" y="166" text-anchor="middle" font-size="9.5" fill="#44525C">scores</text>
+  <text x="360" y="244" text-anchor="middle" font-size="10.5" fill="#78858E">Training happens offline (ml/scripts) on public datasets; the server only loads the saved models.</text>
+</svg>
+
+<h2>3. Repository map</h2>
+<table>
+<tr><th style="width:30%">Path</th><th>What is inside</th></tr>
+<tr><td><code>SETUP.bat</code>, <code>RUN DEMO.bat</code>, <code>RUN PUBLIC DEMO.bat</code>, <code>STOP DEMO.bat</code></td><td>One-click setup and demo on Windows; they call <code>scripts/*.ps1</code>. See <code>docs/SETUP_GUIDE.md</code>.</td></tr>
+<tr><td><code>mobile/src/app/</code></td><td>App screens (Expo Router: one file per screen): <code>index</code> (intro + home + consent), <code>profile</code>, <code>calibrate</code>, <code>task/[id]</code>, <code>results</code>, <code>settings</code>.</td></tr>
+<tr><td><code>mobile/src/components/</code></td><td><code>DrawingCanvas</code> (touch capture), <code>Heatmap</code>, <code>LogoMark</code> (animated logo), <code>Button</code>, <code>Card</code>, <code>Screen</code>.</td></tr>
+<tr><td><code>mobile/src/lib/</code></td><td><code>recorder.ts</code> (touch → mm samples), <code>tasks.ts</code> (task list), <code>api.ts</code> (server calls), <code>session.tsx</code> (state + server address), <code>geometry.ts</code>, <code>theme.ts</code>, <code>logoPaths.ts</code>.</td></tr>
+<tr><td><code>api/neurolens_api/</code></td><td><code>main.py</code> (endpoints, web hosting), <code>inference.py</code> (strokes → report), <code>security.py</code> (JWT, AES), <code>storage.py</code> (MongoDB / files), <code>schemas.py</code>, <code>tasks.py</code>.</td></tr>
+<tr><td><code>ml/neurolens_ml/io/</code></td><td><code>strokes.py</code> (the <code>Recording</code> format), <code>datasets.py</code> (ParkinsonHW, PaHaW, DARWIN, UCI loaders).</td></tr>
+<tr><td><code>ml/neurolens_ml/features/</code></td><td><code>proposal_pd.py</code> (14 proposal PD features + 5 extras per task), <code>kinematics.py</code> (signal processing), <code>darwin_like.py</code> (AD features from app strokes).</td></tr>
+<tr><td><code>ml/neurolens_ml/models/</code></td><td><code>final.py</code> (candidate models, nested CV, threshold, <code>ModelBundle</code>), <code>evaluate.py</code> (pipelines, metrics), <code>select.py</code> (feature selection inside CV).</td></tr>
+<tr><td><code>ml/neurolens_ml/clock/</code></td><td><code>analyze.py</code> (clock features from image or strokes), <code>digits.py</code> (digit CNN), <code>render.py</code>, <code>data.py</code>, <code>embed.py</code>/<code>scorer.py</code> (earlier embedding approach, kept for comparison).</td></tr>
+<tr><td><code>ml/neurolens_ml/explain/</code></td><td><code>shap_explain.py</code>, <code>heatmap.py</code>, <code>biomarkers.py</code> (plain-language names).</td></tr>
+<tr><td><code>ml/neurolens_ml/memory.py</code></td><td>Memory shape-copy analyser and 0–100 score.</td></tr>
+<tr><td><code>ml/scripts/</code></td><td>Training (<code>train_proposal.py</code>, <code>train_digits.py</code>), validation (<code>sanity_checks.py</code>, <code>run_selection_in_cv.py</code>, <code>run_pooling_external.py</code>, <code>validate_clock_features.py</code>), base papers (<code>baseline_zhu2025.py</code>, <code>baseline_cilia2022.py</code>), reports.</td></tr>
+<tr><td><code>ml/artifacts/</code></td><td>Saved models (<code>pd_plus.joblib</code>, <code>pd_plus_spiral.joblib</code>, <code>ad_proposal.joblib</code>, <code>clock_composite.joblib</code>, <code>digit_cnn.pt</code>) and model cards (<code>*.card.json</code>).</td></tr>
+<tr><td><code>ml/reports/</code></td><td>Results of every experiment as Markdown/CSV/logs.</td></tr>
+<tr><td><code>ml/tests/</code>, <code>api/tests/</code></td><td>Automated tests (pytest).</td></tr>
+<tr><td><code>deploy/huggingface/</code>, <code>.github/workflows/</code></td><td>Packaging and automatic deployment of the always-on public demo.</td></tr>
+<tr><td><code>docs/</code></td><td>Setup guide, this guide, progress report, slides and video builders, logo.</td></tr>
+</table>
+
+<h2>4. Journey of one screening, step by step</h2>
+<ol>
+<li><b>Intro and consent</b> (<code>index.tsx</code>). The animated logo plays once; the user reads what the test involves and ticks consent.</li>
+<li><b>Profile</b> (<code>profile.tsx</code>). Optional age band, sex, dominant hand. The app calls <code>POST /sessions</code>; the server creates an anonymous session id and returns a <b>JWT token</b> that only opens that session.</li>
+<li><b>Calibration</b> (<code>calibrate.tsx</code>). The user resizes an on-screen box to match a bank card (85.60 × 53.98 mm, a world standard). This gives millimetres per screen pixel, so features are in real units on any phone. Users without a card skip it and the screen DPI is used.</li>
+<li><b>Six tasks</b> (<code>task/[id].tsx</code>, <code>DrawingCanvas.tsx</code>). Spiral, wave, three lines (PD); back-and-forth line, clock at 11:10, shape memory (AD). <code>StrokeRecorder</code> stores each touch as <code>[x_mm, y_mm, t_ms, pen]</code> using the operating system's touch timestamps.</li>
+<li><b>Upload and quality check</b> (<code>PUT /sessions/{id}/tasks/{task}</code>). The server rejects drawings that are too short (&lt; 30 points, &lt; 1 s, &lt; 5 mm) or sampled too slowly (&lt; 30 Hz), so the user can redo them. Accepted strokes are encrypted (AES-256-GCM) and stored.</li>
+<li><b>Analysis</b> (<code>POST /sessions/{id}/analyze</code> → <code>inference.py</code>):
+  <ul>
+  <li>PD: proposal features for spiral and wave → <code>pd_plus</code> ensemble (or <code>pd_plus_spiral</code> if the wave was skipped) → probability, risk level, SHAP per feature and per activity, heatmaps.</li>
+  <li>AD: DARWIN-compatible features of the back-and-forth line and clock → <code>ad_proposal</code> ensemble → probability, risk level, SHAP.</li>
+  <li>Clock: clock features from the strokes (digit CNN reads the numbers; geometry finds the hands) → ridge composite → score 0–5 and flags outside the healthy range.</li>
+  <li>Memory: shapes recognised and matched to the originals → 4 memory features → 0–100 score.</li>
+  </ul></li>
+<li><b>Results</b> (<code>results.tsx</code>). Two risk cards, "how each activity contributed" bars, the clock and memory scores, and heatmaps on the user's drawings, with a disclaimer.</li>
+</ol>
+
+<h2>5. The mobile app (<code>mobile/</code>)</h2>
+<p>Built with <b>Expo SDK 57 + React Native + TypeScript</b>, routed with <b>Expo Router</b> (file = screen). The same code runs on Android, iOS and in a browser (the web export is what the live link serves).</p>
+<div class="box why"><b>Why Expo / React Native?</b> One codebase for Android, iOS and web, so the panel can test it from any phone browser without installing anything, and an Android build is possible later from the same code. Touch events carry OS timestamps, which our timing features need.</div>
+<ul>
+<li><b>Touch capture.</b> <code>DrawingCanvas</code> passes touch events to <code>StrokeRecorder</code>, which converts screen points to millimetres using the calibration and records time since the first touch. Drawing is shown with <code>react-native-svg</code>, with redraws limited to one per animation frame so recording is not slowed down.</li>
+<li><b>Task definitions.</b> <code>tasks.ts</code> holds the six tasks (order, disease, instructions, template size in mm). The server has a matching list in <code>api/neurolens_api/tasks.py</code>.</li>
+<li><b>Server address.</b> <code>session.tsx → defaultApiUrl()</code>: on the web the app talks to the same address it was loaded from (so the public link works on any phone); in development it uses port 8000 on the laptop.</li>
+<li><b>Design.</b> Light theme tokens in <code>theme.ts</code>; the animated logo <code>LogoMark</code> draws the lens ring, spiral and handle with one animation value (stroke-dash offsets), reused on the intro, home and loading screens.</li>
+</ul>
+
+<h2>6. The API server (<code>api/</code>)</h2>
+<table>
+<tr><th>Endpoint</th><th>Purpose</th></tr>
+<tr><td><code>GET /health</code>, <code>GET /tasks</code></td><td>Server status and model versions; the task battery.</td></tr>
+<tr><td><code>POST /sessions</code></td><td>New anonymous session; returns the session id and its JWT.</td></tr>
+<tr><td><code>PUT /sessions/{id}/tasks/{task}</code></td><td>Upload one drawing; returns a quality report.</td></tr>
+<tr><td><code>POST /sessions/{id}/analyze</code>, <code>GET /sessions/{id}/report</code></td><td>Run all models; fetch the stored report.</td></tr>
+<tr><td><code>DELETE /sessions/{id}</code></td><td>Delete everything for the session (user's right to erase).</td></tr>
+<tr><td>Any other path</td><td>When <code>NEUROLENS_WEB_DIR</code> is set, the server also serves the web app, so the app and API share one link and no cross-origin or address problems occur on phones.</td></tr>
+</table>
+<div class="box why"><b>Why FastAPI, JWT and AES-GCM?</b> FastAPI validates every request against typed schemas (<code>schemas.py</code>) and runs the same Python as the ML code, so models load directly without conversion. A JWT per session means nobody can read another person's drawings by guessing an id. Drawings are health data, so everything personal is encrypted before it is stored; MongoDB is used when <code>MONGODB_URI</code> is set, otherwise encrypted local files (convenient for demos).</div>
+
+<h2>7. The ML package (<code>ml/neurolens_ml/</code>)</h2>
+<h3>7.1 One stroke format</h3>
+<p><code>io/strokes.py</code> defines <code>Recording</code>: arrays of <code>x_mm, y_mm, t_ms, pen</code>. <code>io/datasets.py</code> converts each public dataset into it (unit conversion, axis fixes; for example DARWIN's tablet axes are rotated relative to the paper). The app's uploads become the same object, so training and inference share one code path.</p>
+<h3>7.2 Parkinson's features (<code>features/proposal_pd.py</code>)</h3>
+<p>The proposal's <b>14 features per task</b>: 7 kinematic (mean velocity, velocity variance, mean acceleration, mean jerk, jerk variance, maximum jerk, integrated squared jerk), 4 temporal (total time, finger-lifted time %, pause count, mean pause duration), 3 geometric (spiral: deviation from the ideal Archimedean spiral, tightness, symmetry; wave: shape deviation, amplitude and period inconsistency; lines: straightness, length and angle). Signals are resampled to 100 Hz and smoothed with a Savitzky–Golay filter before differentiation, because raw touch sampling on phones is uneven.</p>
+<p>The deployed model adds <b>5 extra measures per task</b> (speed peaks per second, speed variability, 4–7 Hz tremor-band power, and two shape measures). These were checked fairly by letting cross-validation choose them inside each training fold (<code>select.py</code>): 91.1% / AUC 0.959, the same as the deployed 90.0% / 0.956, so the gain is not from hand-picking.</p>
+<h3>7.3 Alzheimer's features (<code>features/darwin_like.py</code>)</h3>
+<p>DARWIN (Cilia et al. 2022) is the only open handwriting dataset with Alzheimer's labels. We use the two tasks a phone can reproduce, the back-and-forth line (task 2) and the clock (task 24), and only features a phone measures in the same way: total time, on-surface time, finger-lifted time, number of finger-downs, mean speed, and drawing width and height. That gives 14 features. Pressure, tilt and in-air movement are excluded.</p>
+<h3>7.4 Clock analyser (<code>clock/analyze.py</code>)</h3>
+<p>Works on an image, so it runs both on scanned clocks (CDT.v3, for validation) and on app clocks rendered to an image (<code>render.py</code>). Steps: ink mask → fit the clock circle → cut number glyphs and read them with the <b>digit CNN</b> → find the hands as long strokes from the centre → compute the proposal's clock features (numbers present, order, hands present, hands at 11:10, spacing evenness, left–right balance, number-size consistency). From app strokes it also adds timing features (completion time, pre-drawing pause, mid-task pauses, corrections) and whether the circle was drawn first.</p>
+<h3>7.5 Memory analyser (<code>memory.py</code>)</h3>
+<p>Groups the strokes into items, recognises each shape with geometric rules (convex hull, corners, ink through the centre for a cross), matches them to the five shapes shown, and computes the proposal's 4 memory features: recall accuracy, position accuracy, size/proportion accuracy and completion ratio. Their mean is the 0–100 memory score.</p>
+<div class="box warn">No public dataset has this memory task, so it is <b>rule-based with design thresholds</b>, not a trained model. We say this in the report and the app. Collecting healthy-volunteer data to set normal ranges is a final-phase goal.</div>
+
+<h2>8. Models we use, and why</h2>
+<table>
+<tr><th style="width:16%">Model</th><th style="width:22%">Where</th><th style="width:20%">Result</th><th>Why this model</th></tr>
+<tr><td><b>Soft-voting ensemble: Random Forest + SVM (RBF) + XGBoost</b></td><td>Parkinson's risk (<code>pd_plus</code>, 38 features: spiral + wave; <code>pd_plus_spiral</code> when the wave is skipped)</td><td class="n">90.0% acc<br>AUC 0.956<br>(nested CV, 58 people)</td><td>Specified in the proposal. The three models make different kinds of errors: RF (bagged trees) is robust on small tabular data, SVM draws smooth boundaries in scaled feature space, XGBoost (boosted trees) captures feature interactions. Averaging their probabilities ("soft voting") was the best of five algorithms on AUC in nested CV (LogReg 0.939, RF 0.935, SVM 0.926, XGB 0.907, ensemble 0.956). Tree models and SVM work with 58–174 people, where deep networks overfit.</td></tr>
+<tr><td><b>Same ensemble</b></td><td>Alzheimer's risk (<code>ad_proposal</code>, 14 DARWIN features of line + clock)</td><td class="n">80.0% acc<br>AUC 0.875<br>(174 people)</td><td>Same reasons; one model family for both diseases keeps SHAP explanations comparable. Adding the line task to the clock lifted AUC from 0.76 to 0.87.</td></tr>
+<tr><td><b>Small CNN</b> (2 conv layers, 11 outputs)</td><td>Reading clock numbers (<code>digit_cnn.pt</code>)</td><td>Trained on MNIST + 35,859 real clock digits (person-split)</td><td>Reading handwritten digits is an image task where CNNs are the standard [LeCun 1998]. MNIST teaches general digit shapes; real clock digits from half of the CDT.v3 people teach how people write numbers on clocks. An 11th "not a digit" class rejects hand fragments and arrowheads.</td></tr>
+<tr><td><b>Ridge regression</b> (ordinal composite)</td><td>Clock score 0–5 (<code>clock_composite.joblib</code>)</td><td class="n">AUC 0.805<br>QWK 0.48<br>(1,486 held-out drawings)</td><td>Combines the 7 transparent clock features into one score on the NHATS 0–5 scale. A linear model keeps each feature's weight readable and cannot overfit on 7 inputs. We compared it with a frozen ImageNet backbone + logistic regression (<code>embed.py</code>, <code>scorer.py</code>); the feature model is explainable, which the proposal requires.</td></tr>
+<tr><td><b>Rules</b> (no training)</td><td>Memory score 0–100</td><td>Design thresholds</td><td>No labelled data exist for this task; rules are honest and auditable until volunteer data are collected.</td></tr>
+<tr><td><b>SHAP</b> (TreeExplainer / KernelExplainer)</td><td>Every PD and AD prediction</td><td>Exact additive split</td><td>SHAP values add up exactly to the model's output [Lundberg &amp; Lee 2017], so "spiral 62% · wave 38%" is a true share of the score, not a heuristic. Required by the proposal's explainability objective.</td></tr>
+<tr><td><b>Logistic regression</b></td><td>Comparison only</td><td>AUC 0.939 (PD)</td><td>Simple linear baseline in every comparison; shows how much the ensemble adds.</td></tr>
+</table>
+<div class="box why"><b>Why not a deep network for the main models?</b> Our labelled datasets have 58 (PD) and 174 (AD) people. Deep sequence models need far more people to generalise, and their decisions are hard to explain to a clinician. We re-implemented the PD base paper's deep model (Zhu et al. 2025, 1D-CNN + BiGRU) on the same data to check this choice directly; see Section 10.</div>
+
+<h3>Screening threshold</h3>
+<p>Each model's decision threshold is chosen on out-of-fold predictions so that sensitivity is at least 80% (<code>final.py → choose_threshold</code>). Missing a sick person is worse than a false alarm in screening. The risk levels in the app (low, moderate, elevated) are bands around this threshold.</p>
+
+<h2>9. How models are trained and validated</h2>
+<pre>python ml/scripts/train_proposal.py         # PD and AD ensembles -> ml/artifacts/*.joblib + *.card.json
+python ml/scripts/train_digits.py --real    # digit CNN -> ml/artifacts/digit_cnn.pt
+python ml/scripts/validate_clock_features.py  # clock composite -> ml/artifacts/clock_composite.joblib</pre>
+<ul>
+<li><b>Leak-free pipeline:</b> imputation, scaling (and SMOTE where used) sit inside a scikit-learn/imblearn <code>Pipeline</code>, so they are fitted on training folds only.</li>
+<li><b>Nested cross-validation</b> [Varma &amp; Simon 2006]: an inner 5-fold grid search chooses hyperparameters by AUC; the outer stratified 10-fold × 3 repeats only measures. Reported numbers were never tuned on the data they are measured on.</li>
+<li><b>Person-level splits:</b> in the clock pipeline, people (not images) are split, because CDT.v3 has augmented copies of each drawing.</li>
+<li><b>Verification</b> (<code>sanity_checks.py</code>): permutation test with 100 label shuffles (AUC drops to 0.49 PD / 0.51 AD, p = 0.01); bootstrap 95% CIs (PD accuracy 81–97%, AUC 0.886–0.999; AD 74–86%).</li>
+<li><b>External test</b> (<code>run_pooling_external.py</code>): a model trained on tablet data (PaHaW) ranks phone patients at AUC 0.82; calibrating with 10 healthy users per device lifts accuracy from 57% to 71%. This is why per-device calibration is a final-phase goal.</li>
+<li><b>Model cards:</b> every saved model has a <code>.card.json</code> with dataset, features, metrics, threshold and training date; the server reports versions at <code>/health</code>.</li>
+</ul>
+
+<h2>10. Base papers re-implemented</h2>
+<p>The FYP-1 panel asked us to replace the 2021 base paper (Tufail et al.) with recent work and to show its results. We chose one recent base paper per disease, re-implemented each from its description, and ran it on the same data and folds style as NeuroLens.</p>
+<table>
+<tr><th>Base paper</th><th>Method (as re-implemented)</th><th>Reported by authors</th><th>Our re-implementation</th><th>NeuroLens</th></tr>
+<tr><td><b>Zhu et al. 2025</b>, PLOS One 20(7) e0327733 (Parkinson's)</td><td>8 signals (x, y, velocity, acceleration, jerk); 32-sample windows, 75% overlap; two multi-branch 1D-CNN blocks + BiGRU(64); Adam, batch 4; window probabilities averaged per drawing; spiral and wave fused. <code>ml/scripts/baseline_zhu2025.py</code></td><td class="n">91.2% acc<br>AUC 0.949</td><td class="n">BP_ZHU_RESULT</td><td class="n">90.0% acc<br>AUC 0.956</td></tr>
+<tr><td><b>Cilia et al. 2022</b>, Eng. Appl. of AI 111:104822 (Alzheimer's, DARWIN)</td><td>One classifier per task chosen among RF, LR, KNN, LDA, GNB, SVM, DT, MLP; majority vote across tasks. A: all 25 tasks, all features (pen tablet). B: only the 2 phone-like tasks and phone-measurable features. <code>ml/scripts/baseline_cilia2022.py</code></td><td class="n">94.28% acc<br>(as reported by Ul Rehman &amp; Mitra 2025)</td><td class="n">BP_CILIA_RESULT</td><td class="n">80.0% acc<br>AUC 0.875</td></tr>
+</table>
+<p>BP_SUMMARY</p>
+
+<h2>11. Explainability: SHAP and heatmaps</h2>
+<ul>
+<li><b>Per person</b> (<code>shap_explain.explain_one</code>): SHAP values on the model's own scaled input; the top features that raised and lowered risk, each with its plain-language name (<code>biomarkers.py</code>) and where the value sits among healthy people (percentile band).</li>
+<li><b>Per activity:</b> sum of the SHAP values of that drawing's features, shown as "how each activity contributed".</li>
+<li><b>Out-of-range inputs:</b> values far outside the training data are clipped to its range and flagged, so one odd measurement cannot dominate.</li>
+<li><b>Heatmaps</b> (<code>heatmap.py</code>): each point of the drawing gets local tremor (jerk above the healthy 90th percentile), slowness (speed below the healthy 10th percentile) and hesitation (pauses) scores, weighted by how much the matching features pushed this person's risk up in SHAP. A drawing the model found typical shows no hot spots. Patients' drawings light up 5–6× more than healthy drawings.</li>
+</ul>
+
+<h2>12. Deployment and live demo</h2>
+<table>
+<tr><th>Way</th><th>How</th><th>When to use</th></tr>
+<tr><td>Laptop</td><td><code>RUN DEMO.bat</code> → http://localhost:8000. Starts uvicorn serving both the API and the built web app (<code>mobile/dist</code>).</td><td>Development, offline demo</td></tr>
+<tr><td>Temporary public link</td><td><code>RUN PUBLIC DEMO.bat</code>: same server plus a Cloudflare quick tunnel; waits until the link answers, then saves it in <code>DEMO_LINK.txt</code>.</td><td>Phone testing while the laptop is on</td></tr>
+<tr><td>Always-on link</td><td><code>.github/workflows/deploy-huggingface.yml</code>: on every push to <code>main</code>, GitHub builds the web app, packages it with the API and models (<code>deploy/huggingface/make_space.py</code>, Docker, port 7860) and uploads it to a Hugging Face Space.</td><td>Panel testing from any phone, any time</td></tr>
+</table>
+<p>Because the app and the API are served from one address, the phone never needs to know a laptop's IP address. The earlier "page did not open" problem came from the app pointing at a different port from the one the link exposed.</p>
+
+<h2>13. Tests and quality checks</h2>
+<pre>.venv\Scripts\python -m pytest -q ml\tests     # features, clock, memory, heatmap, SHAP
+.venv\Scripts\python -m pytest -q api\tests    # endpoints, auth, encryption, full walkthrough
+cd mobile &amp;&amp; npx tsc --noEmit &amp;&amp; npx expo lint</pre>
+<p>The API tests include a complete screening session with real drawings, so a broken model file or feature change fails the tests before it reaches the demo.</p>
+
+<h2>14. How to change common things</h2>
+<table>
+<tr><th>I want to…</th><th>Edit</th></tr>
+<tr><td>Change a task's instructions or size</td><td><code>mobile/src/lib/tasks.ts</code> and <code>api/neurolens_api/tasks.py</code></td></tr>
+<tr><td>Add a feature</td><td><code>ml/neurolens_ml/features/proposal_pd.py</code> (+ its name in <code>explain/biomarkers.py</code>), then retrain with <code>train_proposal.py</code> and run the tests</td></tr>
+<tr><td>Retrain after new data</td><td>Add a loader in <code>io/datasets.py</code>, run <code>train_proposal.py</code>; new models land in <code>ml/artifacts/</code></td></tr>
+<tr><td>Change colours or the logo animation</td><td><code>mobile/src/lib/theme.ts</code>, <code>mobile/src/components/LogoMark.tsx</code></td></tr>
+<tr><td>Change the risk wording</td><td><code>ml/neurolens_ml/explain/shap_explain.py → risk_level</code> and <code>mobile/src/app/results.tsx</code></td></tr>
+</table>
+
+<h3>References</h3>
+<p class="small">
+Z. Zhu et al., "Finger drawing on smartphone screens enables early Parkinson's disease detection through hybrid 1D-CNN and BiGRU deep learning architecture," PLOS One 20(7):e0327733, 2025 ·
+N. D. Cilia et al., "Diagnosing Alzheimer's disease from on-line handwriting: A novel dataset and performance benchmarking," Eng. Appl. of AI 111:104822, 2022 ·
+S. Ul Rehman, U. Mitra, "Cognitive handwriting insights for Alzheimer's diagnosis: A hybrid framework," Information 16(3):249, 2025 ·
+L. Breiman, "Random forests," Machine Learning 45:5–32, 2001 ·
+C. Cortes, V. Vapnik, "Support-vector networks," Machine Learning 20:273–297, 1995 ·
+T. Chen, C. Guestrin, "XGBoost," KDD 2016 ·
+S. M. Lundberg, S.-I. Lee, "A unified approach to interpreting model predictions," NeurIPS 2017 ·
+Y. LeCun et al., "Gradient-based learning applied to document recognition," Proc. IEEE 86(11), 1998 ·
+S. Varma, R. Simon, "Bias in error estimation when using cross-validation for model selection," BMC Bioinformatics 7:91, 2006.
+</p>
+</body>
+</html>

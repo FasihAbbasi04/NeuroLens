@@ -1,45 +1,46 @@
 # NeuroLens
 
-Smartphone screening for Parkinson's disease (PD) and Alzheimer's disease (AD) from drawing tasks,
-using pressure-free touch features and explainable ML. Final Year Project, FAST-NUCES Islamabad (S26-022-R).
+Smartphone screening for Parkinson's disease (PD) and Alzheimer's disease (AD) from six short drawing tasks,
+using pressure-free touch features, RF + SVM + XGBoost ensembles and SHAP explanations.
+Final Year Project S26-022-R, FAST School of Computing, NUCES Islamabad.
 
-Team: Hamza Ijaz (22I-2330), Ifrah Naseem (22I-2354), Fasih Shahid Abbasi (22I-2235).
+Team: Fasih Shahid Abbasi (22I-2235), Hamza Ijaz (22I-2330), Ifrah Naseem (22I-2354).
 Supervisor: Dr. Qurat Ul Ain. Co-supervisor: Mr. Muhammad Owais Idrees.
 
-> Screening aid for research only. Not a diagnostic device.
+> Research screening tool only. Not a diagnostic device.
+
+## Run it on a new laptop (Windows)
+
+Full step-by-step instructions, with screenshots of what to expect: **[docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md)**.
+
+1. Install **Git**, **Python 3.10–3.12** (tick "Add to PATH") and **Node.js LTS**.
+2. `git clone https://github.com/bobmediamarketing-glitch/FYP.git` and open the folder.
+3. Double-click **`SETUP.bat`** (one time, 5–10 minutes).
+4. Double-click **`RUN DEMO.bat`** (opens the app at http://localhost:8000) or **`RUN PUBLIC DEMO.bat`**
+   (also prints a public link for phones, saved in `DEMO_LINK.txt`). **`STOP DEMO.bat`** stops it.
+
+The always-on public version is deployed to Hugging Face automatically on every push
+(`.github/workflows/deploy-huggingface.yml`; one-time setup in the guide).
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `ml/neurolens_ml/io` | One stroke format (`Recording`) and loaders for ParkinsonHW, UCI spiral, DARWIN |
-| `ml/neurolens_ml/features` | Feature extractor from raw x, y, t (shared by training and the app) |
-| `ml/neurolens_ml/models` | Leak-free cross-validation (imputation, scaling, SMOTE inside folds) |
-| `ml/scripts` | Experiments: `run_ad_darwin.py`, `run_pd.py` |
-| `ml/reports` | Result tables (CSV) and extracted features |
-| `ml/artifacts` | Trained model bundles, model cards, SHAP plots |
-| `ml/tests` | Unit tests on synthetic spirals |
-| `api/` | FastAPI inference service: sessions, raw-stroke uploads, quality checks, PD/AD reports (see `api/README.md`) |
-| `mobile/` | Expo React Native app: consent, calibration, 6 drawing tasks, results (see `mobile/README.md`) |
-| `docs/` | Data manifest, results |
+| `mobile/` | Expo React Native app: intro, consent, calibration, 6 drawing tasks, explained results |
+| `api/` | FastAPI server: sessions (JWT), uploads, quality checks, reports; also serves the web app |
+| `ml/neurolens_ml/` | Feature extraction, models, SHAP explanations, clock and memory analysers |
+| `ml/artifacts/` | Trained models and model cards used by the server |
+| `ml/scripts/` | Training, validation and base-paper re-implementation scripts |
+| `ml/reports/` | Results of every experiment (Markdown/CSV) |
+| `deploy/huggingface/` | Builds the Hugging Face Space package |
+| `docs/` | Setup guide, codebase guide, progress report, slides, video, brand |
+| `scripts/` | Setup and demo scripts behind the `.bat` files |
 
-## Setup
-
-```bash
-python -m venv .venv
-.venv/Scripts/python -m pip install -r ml/requirements.txt
-```
-
-Raw data is not in git. Download it as described in `docs/DATA.md`, then set
-`NEUROLENS_DATA_ROOT` to the folder that contains `data/` (defaults to `D:\desktop\Desktop\FYP`).
+## Tests
 
 ```bash
-cd ml
-python -m pytest -q tests
-python scripts/run_ad_darwin.py
-python scripts/run_pd.py
+.venv\Scripts\python -m pytest -q ml\tests
+.venv\Scripts\python -m pytest -q api\tests
 ```
 
-## Results so far
-
-See `docs/RESULTS.md`.
+Raw datasets (only needed for retraining) are not in git; see `docs/DATA.md`.

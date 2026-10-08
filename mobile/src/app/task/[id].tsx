@@ -3,7 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, PixelRatio, Platform, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Button } from "../../components/Button";
+import Ionicons from "@expo/vector-icons/Ionicons";
+
+import { Button, IconBadge } from "../../components/Button";
+import { Card } from "../../components/Card";
 import { DrawingCanvas, MemoryShapes, type CanvasHandle } from "../../components/DrawingCanvas";
 import { P } from "../../components/Screen";
 import { api } from "../../lib/api";
@@ -13,6 +16,11 @@ import { colors, space, type } from "../../lib/theme";
 import type { TaskId } from "../../lib/types";
 
 type Phase = "intro" | "view" | "draw" | "sending" | "retry";
+
+const TASK_ICON: Record<TaskId, React.ComponentProps<typeof Ionicons>["name"]> = {
+  spiral: "aperture-outline", wave: "pulse-outline", lines: "reorder-three-outline",
+  lines_repeat: "swap-horizontal-outline", clock: "time-outline", memory: "shapes-outline",
+};
 
 export default function TaskScreen() {
   const { id } = useLocalSearchParams<{ id: TaskId }>();
@@ -110,18 +118,41 @@ function TaskRunner({ id }: { id: TaskId }) {
   };
 
   const title = `${idx + 1} of ${tasks.length}: ${task.title}`;
+  const isPD = task.model === "PD";
+  const tagColor = isPD ? colors.accent : colors.stroke;
+  const tagBg = isPD ? colors.accentSoft : colors.blueSoft;
 
   return (
     <SafeAreaView style={styles.safe} edges={["bottom", "left", "right"]}>
       <Stack.Screen options={{ title }} />
-      <View style={styles.progress}><View style={[styles.progressFill, { width: `${(idx / tasks.length) * 100}%` }]} /></View>
+      <View style={styles.progress}>
+        {tasks.map((t, k) => (
+          <View key={t.id} style={[styles.seg, k < idx && styles.segDone, k === idx && styles.segNow]} />
+        ))}
+      </View>
 
       {phase === "intro" && (
         <View style={styles.pad}>
-          <Text style={styles.instruction}>{task.instruction}</Text>
-          <P muted>About {task.minutes} minute{task.minutes > 1 ? "s" : ""}. Rest your hand on the table if it helps. Go at your normal pace.</P>
+          <Card style={{ alignItems: "flex-start", gap: space.md, padding: space.lg }}>
+            <View style={styles.introHead}>
+              <IconBadge name={TASK_ICON[task.id]} size={64} color={tagColor} bg={tagBg} />
+              <View style={[styles.tag, { backgroundColor: tagBg }]}>
+                <Text style={[styles.tagText, { color: tagColor }]}>{isPD ? "Parkinson's task" : "Alzheimer's task"}</Text>
+              </View>
+            </View>
+            <Text style={styles.taskTitle}>{task.title}</Text>
+            <Text style={styles.instruction}>{task.instruction}</Text>
+            <View style={styles.meta}>
+              <Ionicons name="time-outline" size={18} color={colors.ink2} />
+              <Text style={styles.metaText}>About {task.minutes} minute{task.minutes > 1 ? "s" : ""}</Text>
+            </View>
+          </Card>
+          <View style={styles.tip}>
+            <Ionicons name="bulb-outline" size={20} color={colors.moderate} />
+            <Text style={styles.tipText}>Rest your hand on the table if it helps. Go at your normal pace.</Text>
+          </View>
           <View style={{ flex: 1 }} />
-          <Button label={task.template.type === "shapes" ? "Show me the shapes" : "I'm ready"}
+          <Button label={task.template.type === "shapes" ? "Show me the shapes" : "I'm ready"} icon="arrow-forward"
             onPress={startTask} />
           <Button label="Skip this task" variant="ghost" onPress={goNext} />
         </View>
@@ -131,7 +162,10 @@ function TaskRunner({ id }: { id: TaskId }) {
         <View style={styles.pad}>
           <Text style={styles.instruction}>Remember these shapes and where they are.</Text>
           <MemoryShapes mmPerDp={settings.mmPerDp} width={canvasW} height={canvasH} />
-          <Text style={styles.countdown}>{countdown} s</Text>
+          <View style={styles.timer}>
+            <Ionicons name="hourglass-outline" size={22} color={colors.accent} />
+            <Text style={styles.countdown}>{countdown} s</Text>
+          </View>
         </View>
       )}
 
@@ -158,7 +192,7 @@ function TaskRunner({ id }: { id: TaskId }) {
               <>
                 <Button label={phase === "retry" ? "Try again" : "Clear"} variant="secondary" style={{ flex: 1 }}
                   onPress={() => { canvas.current?.clear(); setStrokes(0); setPhase("draw"); }} />
-                <Button label="Done" style={{ flex: 2 }} disabled={strokes === 0 || phase === "retry"} onPress={submit} />
+                <Button label="Done" icon="checkmark" style={{ flex: 2 }} disabled={strokes === 0 || phase === "retry"} onPress={submit} />
               </>
             )}
           </View>
@@ -171,11 +205,22 @@ function TaskRunner({ id }: { id: TaskId }) {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   pad: { flex: 1, padding: space.md, gap: space.md },
-  progress: { height: 6, backgroundColor: colors.line },
-  progressFill: { height: 6, backgroundColor: colors.accent },
-  instruction: { fontSize: type.heading, lineHeight: 30, fontWeight: "600", color: colors.ink },
+  progress: { flexDirection: "row", gap: 5, paddingHorizontal: space.md, paddingTop: 4, paddingBottom: 2 },
+  seg: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.line },
+  segDone: { backgroundColor: colors.accent },
+  segNow: { backgroundColor: "#7FB8B3" },
+  introHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", alignSelf: "stretch" },
+  tag: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  tagText: { fontSize: 13, fontWeight: "700" },
+  taskTitle: { fontSize: type.title, fontWeight: "800", color: colors.ink, letterSpacing: -0.3 },
+  meta: { flexDirection: "row", alignItems: "center", gap: 6 },
+  metaText: { fontSize: type.small, color: colors.ink2 },
+  tip: { flexDirection: "row", gap: space.sm, alignItems: "center", backgroundColor: colors.moderateBg, borderRadius: 14, padding: space.md },
+  tipText: { flex: 1, fontSize: type.small + 1, lineHeight: 22, color: colors.ink },
+  timer: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, alignSelf: "center", backgroundColor: colors.accentSoft, borderRadius: 999, paddingHorizontal: 22, paddingVertical: 8 },
+  instruction: { fontSize: type.body, lineHeight: 26, fontWeight: "500", color: colors.ink },
   hint: { fontSize: type.small + 1, lineHeight: 22, color: colors.ink2 },
-  countdown: { fontSize: 40, fontWeight: "700", color: colors.accent, textAlign: "center" },
+  countdown: { fontSize: 30, fontWeight: "800", color: colors.accent, textAlign: "center" },
   actions: { flexDirection: "row", gap: space.sm },
   issues: { backgroundColor: colors.moderateBg, borderRadius: 12, padding: space.sm, gap: 4 },
   issueText: { color: colors.moderate, fontSize: type.small + 1 },

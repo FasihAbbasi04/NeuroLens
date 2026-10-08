@@ -107,10 +107,11 @@ export function MemoryShapes({ mmPerDp, width, height }: { mmPerDp: number; widt
 const styles = StyleSheet.create({
   canvas: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 16,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: "#E2E9EB",
     overflow: "hidden",
     alignSelf: "center",
+    shadowColor: "#15222B", shadowOpacity: 0.07, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 3,
   },
 });

@@ -106,11 +106,12 @@ def split(t0, t1, weights):
 
 S = {s["i"]: s for s in scenes}
 phone = []
-# scene 1: the phone slides in on the home screen, then the card calibration
+# scene 1: the phone slides in playing the app's logo intro, then the home screen and the card calibration
 a, b = S[1]["start"] + 3.2, S[1]["end"]
-mid = a + (b - a) * 0.55
-still("01_home.png", a, mid)
-still("03_calibrate.png", mid, b)
+e = split(a, b, [1.1, 1.0, 1.0])
+clip(max(marks["intro"] - 0.9, 0.0), marks["home"] - 0.1, e[0], e[1])
+still("01_home.png", e[1], e[2])
+still("03_calibrate.png", e[2], e[3])
 phone.append((a, b))
 # scene 2: Parkinson's tasks, real drawing footage
 e = split(S[2]["start"], S[2]["end"], [3.8, 2.9, 2.0])

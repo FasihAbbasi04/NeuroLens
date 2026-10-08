@@ -1,7 +1,7 @@
 # NeuroLens data manifest
 
 Verified 28 Sep 2026: every dataset below loads in Python (`NeuroLens-repo/.venv`).
-Raw data stays out of git. Paths are relative to `D:\desktop\Desktop\FYP`.
+Raw data stays out of git. Paths are relative to the folder that contains this repository (override with NEUROLENS_DATA_ROOT).
 
 `OLD` = `NeuroLens (Researcch and Comparisons)/DataSet`
 

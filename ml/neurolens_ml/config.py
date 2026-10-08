@@ -6,7 +6,7 @@ contains `data/` and the original `NeuroLens (Researcch and Comparisons)/DataSet
 import os
 from pathlib import Path
 
-DATA_ROOT = Path(os.environ.get("NEUROLENS_DATA_ROOT", r"D:\desktop\Desktop\FYP"))
+DATA_ROOT = Path(os.environ.get("NEUROLENS_DATA_ROOT", Path(__file__).resolve().parents[3]))
 
 RAW = DATA_ROOT / "data" / "raw"
 LEGACY = DATA_ROOT / "NeuroLens (Researcch and Comparisons)" / "DataSet"

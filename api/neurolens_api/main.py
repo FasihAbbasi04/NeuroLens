@@ -93,6 +93,7 @@ def analyze(session_id: str = Depends(_require)):
         "models": inference.model_versions(),
         "disclaimer": DISCLAIMER,
     }
+    inference.combine_alzheimers(report["alzheimers"], report["clock_score"], report["memory_score"])
     storage.save_report(session_id, report)
     return report
 

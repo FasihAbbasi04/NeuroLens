@@ -57,6 +57,10 @@ export interface DiseaseResult {
   probability: number;
   threshold: number;
   level: "Low" | "Moderate" | "Elevated" | "Inconclusive";
+  /** Alzheimer's only: the timing model's own level when clock or memory errors raised the combined level. */
+  model_level?: "Low" | "Moderate" | "Elevated" | "Inconclusive";
+  level_reasons?: string[];
+  level_note?: string;
   notes?: string[];
   by_task?: { task: string; share_pct: number; effect: "raises risk" | "lowers risk"; summary: string }[];
   top_biomarkers: Biomarker[];

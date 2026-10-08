@@ -176,3 +176,25 @@ def test_end_to_end_on_real_phone_recordings(client, subject_label):
     mem = rep["memory_score"]
     assert mem["score"] > 80 and mem["flags"] == []
     assert client.get(f"/v1/sessions/{sid}/report", headers=auth).json()["session_id"] == sid
+
+
+def test_alzheimers_level_raised_by_clock_and_memory():
+    """A wrong clock drawn at a normal pace must not read as "no signs": clock and memory errors raise the level."""
+    from neurolens_api.inference import combine_alzheimers
+
+    def ad(level="Low"):
+        return {"level": level, "probability": 0.15, "threshold": 0.5}
+
+    good_clock = {"available": True, "score": 5, "label": "Normal", "flags": []}
+    bad_clock = {"available": True, "score": 3, "label": "Moderate errors", "flags": ["Number order", "Hands at 11:10"]}
+    poor_clock = {"available": True, "score": 2, "label": "Marked errors", "flags": ["Numbers present"]}
+    good_mem, low_mem = {"score": 95.0, "flags": []}, {"score": 64.0, "flags": ["shape_recall_accuracy"]}
+
+    assert combine_alzheimers(ad(), good_clock, good_mem)["level"] == "Low"
+    r = combine_alzheimers(ad(), bad_clock, good_mem)
+    assert (r["level"], r["model_level"]) == ("Moderate", "Low") and "Number order" in r["level_reasons"][0]
+    assert combine_alzheimers(ad(), bad_clock, low_mem)["level"] == "Elevated"
+    assert combine_alzheimers(ad(), poor_clock, None)["level"] == "Elevated"
+    assert combine_alzheimers(ad("Inconclusive"), bad_clock, None)["level"] == "Moderate"
+    assert "model_level" not in combine_alzheimers(ad("Elevated"), bad_clock, good_mem)   # never lowered
+    assert combine_alzheimers(ad(), {"available": False}, low_mem)["level"] == "Low"      # memory alone: no change

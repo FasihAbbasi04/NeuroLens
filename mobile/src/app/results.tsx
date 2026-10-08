@@ -1,13 +1,16 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
-import { Button } from "../components/Button";
+import Ionicons from "@expo/vector-icons/Ionicons";
+
+import { Button, IconBadge } from "../components/Button";
+import { LogoMark } from "../components/LogoMark";
 import { HeatmapRow } from "../components/Heatmap";
 import { H2, P, Screen } from "../components/Screen";
 import { api } from "../lib/api";
 import { useSession } from "../lib/session";
-import { colors, space, type } from "../lib/theme";
+import { colors, radius, shadow, space, type } from "../lib/theme";
 import type { ClockResult, DiseaseResult, MemoryResult } from "../lib/types";
 
 const LEVEL_STYLE = {
@@ -16,6 +19,38 @@ const LEVEL_STYLE = {
   Elevated: { fg: colors.elevated, bg: colors.elevatedBg, text: "Several signs were found. Please see a doctor for a proper check-up." },
   Inconclusive: { fg: colors.ink2, bg: colors.line, text: "We could not reach a reliable result from these drawings." },
 } as const;
+
+type IconName = React.ComponentProps<typeof Ionicons>["name"];
+
+/** Where the screening score sits on 0-100, with a marker at the screening cut-off. */
+function ScoreBar({ p, thr, color }: { p: number; thr: number; color: string }) {
+  return (
+    <View style={styles.bar} accessibilityLabel={`Screening score ${Math.round(p * 100)} of 100, cut-off ${Math.round(thr * 100)}`}>
+      <View style={[styles.barFill, { width: `${Math.max(3, p * 100)}%`, backgroundColor: color }]} />
+      <View style={[styles.barMark, { left: `${thr * 100}%` }]} />
+    </View>
+  );
+}
+
+function SectionHead({ icon, text }: { icon: IconName; text: string }) {
+  return (
+    <View style={styles.secHead}>
+      <Ionicons name={icon} size={18} color={colors.ink2} />
+      <Text style={styles.why}>{text}</Text>
+    </View>
+  );
+}
+
+function SummaryTile({ label, r, icon }: { label: string; r: DiseaseResult | null; icon: IconName }) {
+  const s = r ? LEVEL_STYLE[r.level] : null;
+  return (
+    <View style={[styles.tile, s && { backgroundColor: s.bg, borderColor: s.bg }]}>
+      <Ionicons name={icon} size={22} color={s ? s.fg : colors.muted} />
+      <Text style={styles.tileLabel}>{label}</Text>
+      <Text style={[styles.tileLevel, { color: s ? s.fg : colors.muted }]}>{r ? r.level : "Skipped"}</Text>
+    </View>
+  );
+}
 
 function ResultCard({ title, r, children }: { title: string; r: DiseaseResult | null; children?: React.ReactNode }) {
   if (!r) {
@@ -28,23 +63,37 @@ function ResultCard({ title, r, children }: { title: string; r: DiseaseResult | 
     );
   }
   const s = LEVEL_STYLE[r.level];
+  const isPD = r.disease === "PD";
   return (
     <View style={styles.card} accessible accessibilityLabel={`${title}: ${r.level}`}>
       <View style={styles.cardHead}>
-        <H2>{title}</H2>
+        <View style={styles.titleRow}>
+          <IconBadge name={isPD ? "pulse" : "bulb-outline"} color={isPD ? colors.accent : colors.stroke} bg={isPD ? colors.accentSoft : colors.blueSoft} />
+          <H2>{title}</H2>
+        </View>
         <View style={[styles.pill, { backgroundColor: s.bg }]}><Text style={[styles.pillText, { color: s.fg }]}>{r.level}</Text></View>
       </View>
       <P>{s.text}</P>
-      <Text style={styles.meta}>Screening score {Math.round(r.probability * 100)} / 100 (flag at {Math.round(r.threshold * 100)})</Text>
+      {r.level_reasons?.map((t, i) => (
+        <View key={i} style={styles.bio}>
+          <Flag on />
+          <Text style={styles.bioText}>{t}</Text>
+        </View>
+      ))}
+      {r.level_note && <Text style={styles.meta}>{r.level_note}</Text>}
+      <ScoreBar p={r.probability} thr={r.threshold} color={s.fg} />
+      <Text style={styles.meta}>
+        {r.model_level ? "Timing model score" : "Screening score"} {Math.round(r.probability * 100)} / 100 (flag at {Math.round(r.threshold * 100)})
+      </Text>
       {r.notes?.map((n, i) => <Text key={i} style={styles.note}>{n}</Text>)}
-      {r.by_task && r.by_task.length > 0 && <Text style={styles.why}>How each activity contributed</Text>}
+      {r.by_task && r.by_task.length > 0 && <SectionHead icon="git-branch-outline" text="How each activity contributed" />}
       {r.by_task?.map((t) => (
         <View key={t.task} style={styles.bio}>
           <View style={[styles.dot, { backgroundColor: t.effect === "raises risk" ? colors.elevated : colors.low }]} />
           <Text style={styles.bioText}>{t.summary}</Text>
         </View>
       ))}
-      <Text style={styles.why}>What influenced this result</Text>
+      <SectionHead icon="list-outline" text="What influenced this result" />
       {r.top_biomarkers.map((b) => (
         <View key={b.feature} style={styles.bio}>
           <View style={[styles.dot, { backgroundColor: b.effect === "raises risk" ? colors.elevated : colors.low }]} />
@@ -69,6 +118,10 @@ function Flag({ on }: { on: boolean }) {
   return <View style={[styles.dot, { backgroundColor: on ? colors.elevated : colors.low }]} />;
 }
 
+function fmtSec(s: number | null | undefined) {
+  return s == null ? "–" : `${s < 10 ? s.toFixed(1) : Math.round(s)} s`;
+}
+
 function ClockSection({ c }: { c: ClockResult | null | undefined }) {
   if (!c) return null;
   if (!c.available || c.score == null) return <P muted>{c.note ?? "The clock score is not available."}</P>;
@@ -79,6 +132,14 @@ function ClockSection({ c }: { c: ClockResult | null | undefined }) {
         <Text style={styles.subScore}>{c.score} / 5</Text>
       </View>
       <Text style={styles.meta}>{c.summary}</Text>
+      {c.timing && (
+        <Text style={styles.bioText}>
+          Timing: {fmtSec(c.timing.total_completion_time)} to draw
+          {c.timing.pre_execution_pause != null ? `, ${fmtSec(c.timing.pre_execution_pause)} before starting` : ""}
+          {c.timing.mid_task_pauses != null ? `, ${c.timing.mid_task_pauses} pause${c.timing.mid_task_pauses === 1 ? "" : "s"} over 2 s` : ""}
+          <Text style={styles.meta}>  (speed and pauses feed the Alzheimer&apos;s timing model above)</Text>
+        </Text>
+      )}
       {c.features?.map((f) => (
         <View key={f.feature} style={styles.bio}>
           <Flag on={f.flag} />
@@ -139,7 +200,7 @@ export default function Results() {
           </>
         ) : (
           <View style={styles.center}>
-            <ActivityIndicator size="large" color={colors.accent} />
+            <LogoMark size={140} animate />
             <P muted>Analysing {completed.length} drawings…</P>
           </View>
         )}
@@ -149,26 +210,42 @@ export default function Results() {
 
   return (
     <Screen>
+      <View style={styles.summary}>
+        <SummaryTile label="Parkinson's" r={report.parkinsons} icon="pulse" />
+        <SummaryTile label="Alzheimer's" r={report.alzheimers} icon="bulb-outline" />
+      </View>
       <ResultCard title="Parkinson's signs" r={report.parkinsons} />
       <ResultCard title="Alzheimer's signs" r={report.alzheimers}>
         <ClockSection c={report.clock_score} />
         <MemorySection m={report.memory_score} />
       </ResultCard>
-      <View style={styles.disclaimer}><Text style={styles.disclaimerText}>{report.disclaimer}</Text></View>
+      <View style={styles.disclaimer}>
+        <Ionicons name="information-circle-outline" size={22} color={colors.accent} />
+        <Text style={styles.disclaimerText}>{report.disclaimer}</Text>
+      </View>
       <Text style={styles.meta}>Session {report.session_id.slice(0, 8)}</Text>
-      <Button label="Start a new screening" variant="secondary" onPress={() => { reset(); router.replace("/"); }} />
+      <Button label="Start a new screening" icon="refresh" variant="secondary" onPress={() => { reset(); router.replace("/"); }} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: space.md },
-  card: { backgroundColor: colors.card, borderRadius: 16, padding: space.md, gap: space.sm, borderWidth: 1, borderColor: colors.line },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.md, gap: space.sm, borderWidth: 1, borderColor: "#E7EDEF", ...shadow },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: space.sm, flex: 1 },
+  summary: { flexDirection: "row", gap: space.sm },
+  tile: { flex: 1, borderRadius: radius.lg, padding: space.md, gap: 4, backgroundColor: colors.card, borderWidth: 1, borderColor: "#E7EDEF" },
+  tileLabel: { fontSize: type.small, color: colors.ink2, fontWeight: "600" },
+  tileLevel: { fontSize: type.heading, fontWeight: "800" },
+  bar: { height: 10, borderRadius: 5, backgroundColor: colors.line, marginTop: 2 },
+  barFill: { height: 10, borderRadius: 5 },
+  barMark: { position: "absolute", top: -4, width: 3, height: 18, borderRadius: 2, backgroundColor: colors.ink, marginLeft: -1 },
+  secHead: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: space.xs },
   cardHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm },
   pill: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999 },
   pillText: { fontSize: type.small + 1, fontWeight: "700" },
   meta: { fontSize: type.small, color: colors.muted },
-  why: { fontSize: type.small + 1, fontWeight: "700", color: colors.ink2, marginTop: space.xs },
+  why: { fontSize: type.small + 1, fontWeight: "700", color: colors.ink2 },
   bio: { flexDirection: "row", gap: space.sm, alignItems: "flex-start" },
   dot: { width: 10, height: 10, borderRadius: 5, marginTop: 8 },
   bioText: { flex: 1, fontSize: type.small + 1, lineHeight: 23, color: colors.ink },
@@ -176,6 +253,6 @@ const styles = StyleSheet.create({
   subTitle: { fontSize: type.small + 2, fontWeight: "700", color: colors.ink },
   subScore: { fontSize: type.small + 2, fontWeight: "700", color: colors.accent },
   note: { fontSize: type.small, color: colors.moderate },
-  disclaimer: { backgroundColor: colors.accentSoft, borderRadius: 12, padding: space.md },
-  disclaimerText: { fontSize: type.small + 1, lineHeight: 23, color: colors.ink },
+  disclaimer: { flexDirection: "row", gap: space.sm, backgroundColor: colors.accentSoft, borderRadius: radius.md, padding: space.md },
+  disclaimerText: { flex: 1, fontSize: type.small + 1, lineHeight: 23, color: colors.ink },
 });

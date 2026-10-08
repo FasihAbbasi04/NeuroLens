@@ -1,0 +1,40 @@
+subjects 58 (28 PD); windows per spiral ~47
+fold 3/30 done: fused acc 1.000  (942 s)
+fold 5/30 done: fused acc 1.000  (953 s)
+fold 1/30 done: fused acc 0.833  (963 s)
+fold 4/30 done: fused acc 1.000  (975 s)
+fold 6/30 done: fused acc 1.000  (976 s)
+fold 2/30 done: fused acc 1.000  (978 s)
+fold 7/30 done: fused acc 1.000  (2002 s)
+fold 8/30 done: fused acc 1.000  (2035 s)
+fold 11/30 done: fused acc 1.000  (2058 s)
+fold 9/30 done: fused acc 1.000  (2068 s)
+fold 10/30 done: fused acc 0.800  (2093 s)
+fold 12/30 done: fused acc 1.000  (2102 s)
+fold 13/30 done: fused acc 0.833  (3290 s)
+fold 14/30 done: fused acc 1.000  (3294 s)
+fold 15/30 done: fused acc 1.000  (3310 s)
+fold 16/30 done: fused acc 1.000  (3316 s)
+fold 18/30 done: fused acc 1.000  (3356 s)
+fold 17/30 done: fused acc 1.000  (3369 s)
+fold 22/30 done: fused acc 1.000  (4320 s)
+fold 19/30 done: fused acc 0.800  (4326 s)
+fold 20/30 done: fused acc 1.000  (4334 s)
+fold 24/30 done: fused acc 1.000  (4335 s)
+fold 23/30 done: fused acc 1.000  (4351 s)
+fold 21/30 done: fused acc 1.000  (4358 s)
+fold 25/30 done: fused acc 1.000  (5216 s)
+fold 28/30 done: fused acc 1.000  (5247 s)
+fold 26/30 done: fused acc 1.000  (5255 s)
+fold 29/30 done: fused acc 1.000  (5270 s)
+fold 30/30 done: fused acc 1.000  (5281 s)
+fold 27/30 done: fused acc 0.833  (5282 s)
+# Base paper re-implementation: Zhu et al. 2025 (1D-CNN + BiGRU) on ParkinsonHW
+
+Stratified 10-fold CV × 3, subject-level folds, 32-sample windows (75% overlap), Adam 1e-3, batch 4, 20 epochs.
+
+| Task | Accuracy | Sensitivity | Specificity | AUC | Paper reports (accuracy) |
+|---|---|---|---|---|---|
+| spiral | 0.941 ± 0.100 | 0.911 | 0.967 | 0.994 | 87.93% |
+| wave | 0.929 ± 0.112 | 0.917 | 0.933 | 0.981 | 87.24% |
+| fused | 0.970 ± 0.069 | 0.944 | 0.989 | 0.993 | 91.20% (AUC 0.949) |

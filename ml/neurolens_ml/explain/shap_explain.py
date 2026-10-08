@@ -162,7 +162,9 @@ def explain_one(bundle: ModelBundle, x: pd.Series | dict, top_k: int = 3) -> dic
             notes.append(f"Your {' and '.join(tasks_hit)} drawing{'s were' if len(tasks_hit) > 1 else ' was'} very different "
                          "from the drawings this model learned from (" + ", ".join(measures) + "). This often happens when "
                          "the finger is lifted several times or a mouse is used. Please redo "
-                         + ("these tasks" if len(tasks_hit) > 1 else "this task") + " in one smooth, continuous movement.")
+                         + ("these tasks" if len(tasks_hit) > 1 else "this task") + " in one smooth, continuous movement. "
+                         f"The score ({round(prob * 100)}/100) is shown for reference only: outside the range the model "
+                         "learned from, it is not reliable enough to call the result low or elevated.")
         else:
             reliability = "partly_out_of_range"
             notes.append("A few measurements were outside the range the model was trained on and were capped ("

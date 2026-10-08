@@ -206,8 +206,12 @@ def main():
                                   record_video_size={"width": W * DPR, "height": H * DPR})
         page = ctx.new_page()
         T0[0] = time.perf_counter()
-        page.goto(BASE, wait_until="networkidle")
-        time.sleep(1.5)
+        page.goto(BASE, wait_until="domcontentloaded")
+        mark("intro")
+        time.sleep(1.1)
+        shot(page, "00_intro")                       # logo drawing itself
+        page.get_by_role("checkbox").wait_for(timeout=20000)
+        time.sleep(1.0)
         mark("home")
         shot(page, "01_home")
         page.get_by_role("checkbox").click()
@@ -269,12 +273,14 @@ def main():
         print("results screen OK", flush=True)
         ctx.close()
         browser.close()
-    vids = sorted(REC.glob("*.webm"), key=lambda f: f.stat().st_mtime)
-    if vids:
-        vids[-1].rename(REC / "walkthrough.webm")
-        print("recording:", REC / "walkthrough.webm")
     import json
     (REC / "marks.json").write_text(json.dumps(dict(MARKS), indent=1))
+    vids = sorted((v for v in REC.glob("page@*.webm")), key=lambda f: f.stat().st_mtime)
+    if vids:
+        vids[-1].replace(REC / "walkthrough.webm")     # replace(): overwrites the previous recording on Windows too
+        for old in vids[:-1]:
+            old.unlink()
+        print("recording:", REC / "walkthrough.webm")
 
 
 if __name__ == "__main__":

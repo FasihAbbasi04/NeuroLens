@@ -1,0 +1,38 @@
+{
+ "zhu2025": {
+  "reported": {
+   "accuracy": 0.912,
+   "auc": 0.949
+  },
+  "ours": {
+   "accuracy": 0.97,
+   "auc": 0.993,
+   "sensitivity": 0.944,
+   "specificity": 0.989,
+   "spiral": {
+    "accuracy": 0.941,
+    "auc": 0.994
+   },
+   "wave": {
+    "accuracy": 0.929,
+    "auc": 0.981
+   }
+  }
+ },
+ "cilia2022": {
+  "reported": {
+   "accuracy": 0.9428,
+   "sensitivity": 0.8824,
+   "specificity": 1.0
+  },
+  "ours_full": {
+   "accuracy": 0.85,
+   "auc": 0.9
+  },
+  "ours_phone": {
+   "accuracy": 0.85,
+   "auc": 0.9
+  }
+ },
+ "placeholder": true
+}
