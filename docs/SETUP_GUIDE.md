@@ -87,6 +87,9 @@ For a link that does not depend on any laptop, use section 6.
 
 ## 6. Always-on public link (Hugging Face, free) — one-time setup
 
+> **Already done for this repository.** The live app is at **https://bobs1122-neurolens.hf.space** and updates
+> itself on every push to `main`. The steps below are only needed if the Space is ever moved to another account.
+
 The repository contains a GitHub Action that builds the app and publishes it to a free Hugging Face Space every time
 code is pushed to `main`. It needs one token, which only the account owner ever sees.
 
