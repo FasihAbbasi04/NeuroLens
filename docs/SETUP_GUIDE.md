@@ -74,21 +74,35 @@ Cloudflare (no account needed; the tool `cloudflared.exe` is downloaded once int
 Public link (phones and other computers):  https://something-random.trycloudflare.com
 ```
 
-The link is also saved in **`DEMO_LINK.txt`**. Open it on any phone (mobile data or any Wi-Fi).
+The link is also saved in **`DEMO_LINK.txt`**, and a **QR code** (`DEMO_QR.png`) opens on screen: anyone can scan it
+with a phone camera to open the app (mobile data or any Wi-Fi).
 
 Keep in mind:
 - The link works **only while this laptop is on, awake and online**. Plug the laptop in and disable sleep during demos.
 - **Every start creates a new link**. Always send the latest link from `DEMO_LINK.txt`.
 - If Windows Firewall asks about Python or cloudflared, click **Allow**.
 
-For a link that does not depend on any laptop, use section 6.
+### Demo-day checklist (panel testing on their phones)
+
+1. The day before: `git pull`, run `SETUP.bat` once, then `RUN PUBLIC DEMO.bat` and do one full test on your own phone.
+2. On the day: laptop **plugged in**, sleep turned off (Settings → System → Power → Screen and sleep → *Never*), connected
+   to reliable internet (a phone hotspot works as a backup).
+3. 10 minutes before: run **`RUN PUBLIC DEMO.bat`**. Wait for the green "Public link" line.
+4. Show **`DEMO_QR.png`** full screen (or on a slide) so the panel can scan it; also paste the link from `DEMO_LINK.txt`
+   in the chat if needed.
+5. Keep the black window open. Do **not** run `STOP DEMO.bat` until the evaluation is over.
+6. If the link stops working: run `RUN PUBLIC DEMO.bat` again — it prints a **new** link and QR code.
+
+For a link that does not depend on any laptop, see section 6.
 
 ---
 
 ## 6. Always-on public link (Hugging Face, free) — one-time setup
 
-> **Already done for this repository.** The live app is at **https://bobs1122-neurolens.hf.space** and updates
-> itself on every push to `main`. The steps below are only needed if the Space is ever moved to another account.
+> **Status (October 2026):** Hugging Face now requires a paid **PRO** plan (about $9/month) to create this kind of
+> Space; on a free account the deploy fails with "402 Payment Required". The team therefore uses the laptop link from
+> section 5. If a PRO account is used later, the steps below still work; the workflow then runs by hand from
+> **Actions → Deploy to Hugging Face → Run workflow** (it no longer runs on every push).
 
 The repository contains a GitHub Action that builds the app and publishes it to a free Hugging Face Space every time
 code is pushed to `main`. It needs one token, which only the account owner ever sees.
@@ -106,7 +120,7 @@ code is pushed to `main`. It needs one token, which only the account owner ever 
 
    **`https://<your-hf-username>-neurolens.hf.space`**
 
-From then on every push to `main` updates the live app automatically, from any team member's laptop.
+Run the workflow again after changes to update the live app.
 
 Notes:
 - Free Spaces sleep after about 48 hours without visitors and wake up in about a minute when opened. Open the link
@@ -150,5 +164,6 @@ Scan the QR code with Expo Go. The phone and laptop must be on the same Wi-Fi, t
 | The browser shows "Can't reach the NeuroLens server" | The server stopped; run `RUN DEMO.bat` again |
 | Public link says "site can't be reached" | The link is from an earlier start or the laptop slept. Run `RUN PUBLIC DEMO.bat` and use the new link |
 | Antivirus blocks `cloudflared.exe` | Allow it (it is Cloudflare's official tunnel tool), or use the Hugging Face link from section 6 |
+| The Hugging Face Action fails with "402 Payment Required" | The account needs Hugging Face PRO; use the laptop link (section 5) |
 | The Hugging Face Action fails at "Check settings" | The `HF_TOKEN` secret or `HF_SPACE` variable is missing or misspelled (section 6, step 3) |
 | The Space shows "Build error" | Open the Space → **Logs**, and send the last lines to the team |

@@ -242,8 +242,8 @@ python ml/scripts/validate_clock_features.py  # clock composite -> ml/artifacts/
 <table>
 <tr><th>Way</th><th>How</th><th>When to use</th></tr>
 <tr><td>Laptop</td><td><code>RUN DEMO.bat</code> → http://localhost:8000. Starts uvicorn serving both the API and the built web app (<code>mobile/dist</code>).</td><td>Development, offline demo</td></tr>
-<tr><td>Temporary public link</td><td><code>RUN PUBLIC DEMO.bat</code>: same server plus a Cloudflare quick tunnel; waits until the link answers, then saves it in <code>DEMO_LINK.txt</code>.</td><td>Phone testing while the laptop is on</td></tr>
-<tr><td>Always-on link</td><td><code>.github/workflows/deploy-huggingface.yml</code>: on every push to <code>main</code>, GitHub builds the web app, packages it with the API and models (<code>deploy/huggingface/make_space.py</code>, Docker, port 7860) and uploads it to a Hugging Face Space.</td><td>Panel testing from any phone, any time</td></tr>
+<tr><td>Public link + QR code</td><td><code>RUN PUBLIC DEMO.bat</code>: same server plus a Cloudflare quick tunnel; waits until the link answers, then saves it in <code>DEMO_LINK.txt</code> and a QR code in <code>DEMO_QR.png</code>.</td><td>Panel testing on their phones (laptop on during the demo)</td></tr>
+<tr><td>Always-on link (optional)</td><td><code>.github/workflows/deploy-huggingface.yml</code> (run by hand): GitHub builds the web app, packages it with the API and models (<code>deploy/huggingface/make_space.py</code>, Docker, port 7860) and uploads it to a Hugging Face Space. Hugging Face now requires a paid PRO account for Docker Spaces.</td><td>When a PRO account is available</td></tr>
 </table>
 <p>Because the app and the API are served from one address, the phone never needs to know a laptop's IP address. The earlier "page did not open" problem came from the app pointing at a different port from the one the link exposed.</p>
 

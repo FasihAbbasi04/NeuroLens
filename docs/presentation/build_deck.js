@@ -26,7 +26,7 @@ const THEME = {
     hlink: "1F4E9C", folHlink: "4A5863",
   },
 };
-const HEX = { ink: "15222B", ink2: "4A5863", muted: "7A8791", line: "D8E0E3", teal: "0E6B66", soft: "E1F1EF", blue: "1F4E9C",
+const HEX = { ink: "15222B", ink2: "4A5863", muted: "7A8791", line: "D8E0E3", teal: "0E6B66", soft: "E1F1EF", blue: "1F4E9C", blueBg: "E6EDF8",
   red: "B23A3A", redBg: "FBE6E4", green: "2E7D4F", greenBg: "E3F3E9", amber: "9A6212", amberBg: "FBF0DC", bg: "F4F7F7", white: "FFFFFF" };
 
 async function icon(name, color = "#FFFFFF", size = 256) {
@@ -149,7 +149,7 @@ async function icon(name, color = "#FFFFFF", size = 256) {
   const fixes = [
     ["No results available", "Results on public datasets with nested cross-validation: Parkinson's 90.0% (AUC 0.956), Alzheimer's 80.0% (AUC 0.875), clock score AUC 0.805; checked with permutation tests and 95% confidence intervals"],
     ["No implementation / modules incomplete", "All modules implemented and integrated: 6-task app, 30 proposal features, ensembles, SHAP, heatmaps, clock and memory analysers, secure backend; 33 automated tests"],
-    ["No live demo", "Working app shown live today, also on phones through a public link (hosted on Hugging Face)"],
+    ["No live demo", "Working app shown live today; the panel can also try it on their own phones (public link + QR code)"],
     ["No base paper implementation; show its results", "Re-implemented both base papers and compared them with NeuroLens on the same data (next slides)"],
     ["Base paper from 2021 is too old", "Base paper updated from Tufail et al. (2021) to Zhu et al. (2025, PLOS One): same smartphone finger-drawing setting and dataset; Cilia et al. (2022) for Alzheimer's"],
     ["No proper division of iteration", "Work split into 5 iterations, each with a deliverable: data & features → models → clock & memory analysers → app, explainability & backend → verification & deployment"],
@@ -185,7 +185,7 @@ async function icon(name, color = "#FFFFFF", size = 256) {
     if (i < 4) s.addShape(pres.shapes.RIGHT_ARROW, { x: x + 2.23, y: 3.1, w: 0.25, h: 0.3, fill: { color: HEX.teal }, line: { color: HEX.teal }, objectName: `stage-arrow${i}` });
   }
   step(s, "STACK", 0.6, 5.2);
-  const stack = [["LuSmartphone", "React Native (Expo) app"], ["LuServer", "Python FastAPI"], ["LuDatabase", "MongoDB"], ["LuShieldCheck", "JWT + AES-256 at rest"], ["LuRocket", "Render deployment"]];
+  const stack = [["LuSmartphone", "React Native (Expo) app"], ["LuServer", "Python FastAPI"], ["LuDatabase", "MongoDB"], ["LuShieldCheck", "JWT + AES-256 at rest"], ["LuQrCode", "Public link + QR code"]];
   for (let i = 0; i < stack.length; i++) {
     const x = 0.6 + i * 2.5;
     await iconDot(s, stack[i][0], x, 5.62, 0.48, HEX.soft, "#0E6B66");
@@ -298,9 +298,34 @@ async function icon(name, color = "#FFFFFF", size = 256) {
   s.addImage({ path: path.join(BRAND, "neurolens_mark.png"), x: 9.0, y: 1.4, w: 3.9, h: 3.9, objectName: "mark" });
   notes(s, "Switch to the live demo here (app in the browser at phone size, or Expo Go on a phone), then come back for the results.");
 
+  // ---- 8b. Methodology, step by step -----------------------------------------------------------------------------
+  s = pres.addSlide({ masterName: "NL_CONTENT", sectionTitle: "Results" });
+  s.addText("Methodology: from touch strokes to a decision", { placeholder: "title" });
+  const meth = [
+    ["LuSmartphone", "1  Capture & preprocess", ["Card calibration → millimetres on any phone", "OS touch timestamps (ms), finger up/down", "Quality gate: ≥ 30 points, ≥ 1 s, ≥ 30 Hz", "Resample to 100 Hz, Savitzky–Golay smoothing"]],
+    ["LuSigma", "2  Extract features", ["PD: 14 proposal features per task (7 kinematic, 4 temporal, 3 geometric) + 5 movement extras [11]", "AD: timing, pen lifts, speed, size (DARWIN-compatible)", "Clock: 8 content checks (CNN digit reader [5]) + 4 timing", "Memory: 4 recall features"]],
+    ["LuLayers", "3  Model & decide", ["Soft-voting RF [6] + SVM [7] + XGBoost [8] per disease", "Impute + scale inside each CV fold; hyper-parameters by inner CV [10]", "Threshold set for ≥ 80% sensitivity", "3 or more inputs outside the training range → Inconclusive"]],
+    ["LuScanEye", "4  Explain", ["SHAP [9] per feature, summed per drawing", "Plain-language biomarker names, healthy percentiles", "Heatmap on the user's own line: tremor, slowness, pauses", "Weighted by the SHAP push towards risk"]],
+  ];
+  for (let i = 0; i < meth.length; i++) {
+    const x = 0.6 + i * 3.08;
+    card(s, x, 1.45, 2.88, 3.9, i === 2 ? HEX.soft : HEX.bg, `meth-card${i}`);
+    await iconDot(s, meth[i][0], x + 0.2, 1.62, 0.55);
+    s.addText(meth[i][1], { x: x + 0.85, y: 1.62, w: 1.95, h: 0.55, fontSize: 14, bold: true, color: HEX.ink, margin: 0, valign: "middle", isTextBox: true, objectName: `meth-h${i}` });
+    s.addText(meth[i][2].map((t, k) => ({ text: t, options: { bullet: { indent: 12 }, breakLine: k < meth[i][2].length - 1 } })),
+      { x: x + 0.18, y: 2.32, w: 2.58, h: 2.95, fontSize: 12.5, color: HEX.ink2, paraSpaceAfter: 6, margin: 0, valign: "top", isTextBox: true, objectName: `meth-t${i}` });
+    if (i < 3) s.addShape(pres.shapes.RIGHT_ARROW, { x: x + 2.9, y: 3.2, w: 0.17, h: 0.3, fill: { color: HEX.teal }, line: { color: HEX.teal }, objectName: `meth-arrow${i}` });
+  }
+  card(s, 0.6, 5.5, 12.15, 1.25, HEX.blueBg, "meth-ad-card");
+  s.addText([
+    { text: "Alzheimer's is a hybrid decision (proposal design):  ", options: { bold: true, color: HEX.blue } },
+    { text: "timing model level, raised to Moderate when the clock score is ≤ 3/5 (impaired on the NHATS scale, the cut-off validated at AUC 0.805) and to Elevated when it is ≤ 2/5 or when an impaired clock and a low memory score agree. A wrong clock drawn at normal speed can therefore no longer read as \u201cno signs\u201d.", options: { color: HEX.ink } },
+  ], { x: 0.85, y: 5.58, w: 11.7, h: 1.1, fontSize: 12, margin: 0, valign: "middle", isTextBox: true, objectName: "meth-ad" });
+  notes(s, "~45 s. Four steps, the same code for public datasets and for the phone: capture and clean the touch signal, compute the proposal features, score with the ensemble at a screening threshold, explain with SHAP and heatmaps. Bottom: Alzheimer's combines three tests, so content errors in the clock count even when timing looks normal.");
+
   // ---- 9. Methodology ---------------------------------------------------------------------------------------------
   s = pres.addSlide({ masterName: "NL_CONTENT", sectionTitle: "Results" });
-  s.addText("Methodology and evaluation metrics", { placeholder: "title" });
+  s.addText("Datasets and evaluation protocol", { placeholder: "title" });
   const rows = [
     [hdr("Dataset"), hdr("Used for"), hdr("People")],
     ["ParkinsonHW [1], finger on phone", "Parkinson's model", "58 (28 PD)"],

@@ -1,6 +1,8 @@
 # Builds the NeuroLens web app, packages it with the API and models, and publishes it to a Hugging Face Space
-# (free, always-on link). Runs on every push to main that touches the app, API or models, or by hand from the
-# Actions tab.
+# (always-on link). Runs by hand from the Actions tab (Run workflow).
+#
+# Note (Oct 2026): Hugging Face now requires a paid PRO plan to create Docker Spaces ("402 Payment Required").
+# The team demo uses RUN PUBLIC DEMO.bat instead; this workflow is kept ready for when a PRO account is used.
 #
 # One-time setup in GitHub (Settings -> Secrets and variables -> Actions):
 #   Secret   HF_TOKEN  = a Hugging Face access token with "Write" permission
@@ -8,9 +10,6 @@
 name: Deploy to Hugging Face
 
 on:
-  push:
-    branches: [main]
-    paths: ["api/**", "ml/neurolens_ml/**", "ml/artifacts/**", "ml/requirements.txt", "mobile/**", "deploy/**", ".github/workflows/deploy-huggingface.yml"]
   workflow_dispatch:
 
 concurrency:

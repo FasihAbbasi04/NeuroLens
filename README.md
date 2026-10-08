@@ -17,10 +17,11 @@ Full step-by-step instructions, with screenshots of what to expect: **[docs/SETU
 2. `git clone https://github.com/bobmediamarketing-glitch/FYP.git` and open the folder.
 3. Double-click **`SETUP.bat`** (one time, 5–10 minutes).
 4. Double-click **`RUN DEMO.bat`** (opens the app at http://localhost:8000) or **`RUN PUBLIC DEMO.bat`**
-   (also prints a public link for phones, saved in `DEMO_LINK.txt`). **`STOP DEMO.bat`** stops it.
+   (also prints a public link and a QR code for phones, saved in `DEMO_LINK.txt` and `DEMO_QR.png`).
+   **`STOP DEMO.bat`** stops it.
 
-The always-on public version is deployed to Hugging Face automatically on every push
-(`.github/workflows/deploy-huggingface.yml`; one-time setup in the guide).
+A Hugging Face Space package and deploy workflow are included (`.github/workflows/deploy-huggingface.yml`); they need a
+Hugging Face PRO account, so the team demo uses the laptop link above (demo-day checklist in the guide).
 
 ## Layout
 

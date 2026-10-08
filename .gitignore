@@ -44,4 +44,5 @@ mobile/dist/
 # Local tools and demo link (downloaded/created by scripts)
 tools/
 DEMO_LINK.txt
+DEMO_QR.png
 docs/presentation/capture.log

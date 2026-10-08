@@ -30,7 +30,7 @@ $vpy = "$Repo\.venv\Scripts\python.exe"
 Write-Host "3/4  Installing Python packages (first time: 5-10 minutes)..." -ForegroundColor Cyan
 & $vpy -m pip install --extra-index-url https://download.pytorch.org/whl/cpu -r "$Repo\ml\requirements.txt"
 if ($LASTEXITCODE -ne 0) { Write-Host "Installing the ML packages failed (see above)." -ForegroundColor Red; exit 1 }
-& $vpy -m pip install -e "$Repo\ml" "fastapi>=0.115" "uvicorn>=0.30" "pydantic>=2" "httpx>=0.27" "pytest>=8" "pymongo>=4.8" "PyJWT>=2.9" "cryptography>=43" "mongomock>=4.2" "playwright>=1.45"
+& $vpy -m pip install -e "$Repo\ml" "fastapi>=0.115" "uvicorn>=0.30" "pydantic>=2" "httpx>=0.27" "pytest>=8" "pymongo>=4.8" "PyJWT>=2.9" "cryptography>=43" "mongomock>=4.2" "playwright>=1.45" "segno>=1.6"
 if ($LASTEXITCODE -ne 0) { Write-Host "Installing the API packages failed (see above)." -ForegroundColor Red; exit 1 }
 
 Write-Host "4/4  Installing the app and building its web version..." -ForegroundColor Cyan

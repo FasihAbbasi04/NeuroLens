@@ -7,3 +7,4 @@ pymongo>=4.8
 PyJWT>=2.9
 cryptography>=43
 mongomock>=4.2
+segno>=1.6

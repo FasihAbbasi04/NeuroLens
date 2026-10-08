@@ -48,7 +48,11 @@ if (-not $url) { Write-Host "Could not open a public link. Details: $tools\tunne
 # Wait until the link actually answers before handing it out (new links take a few seconds to go live).
 for ($i = 0; $i -lt 30; $i++) { try { if ((Invoke-WebRequest "$url/health" -UseBasicParsing -TimeoutSec 5).StatusCode -eq 200) { break } } catch {}; Start-Sleep -Seconds 2 }
 Set-Content -Path "$Repo\DEMO_LINK.txt" -Value $url
+# QR code for the panel to scan with their phone cameras (shown full screen)
+$qr = "$Repo\DEMO_QR.png"
+& $vpy -c "import segno, sys; segno.make(sys.argv[1], error='m').save(sys.argv[2], scale=14, border=3)" $url $qr
 Write-Host ""
 Write-Host "Public link (phones and other computers):  $url" -ForegroundColor Green
-Write-Host "Saved in DEMO_LINK.txt. It works while this laptop is on; each start gives a new link."
+Write-Host "Saved in DEMO_LINK.txt, QR code in DEMO_QR.png. It works while this laptop is on; each start gives a new link."
 Start-Process $url
+if (Test-Path $qr) { Start-Process $qr }
