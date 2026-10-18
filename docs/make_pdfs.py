@@ -4,8 +4,9 @@
   docs/supervisor_report/report.html   -> docs/supervisor_report/NeuroLens_Progress_Report.pdf
   docs/ethics/study_protocol.html      -> docs/ethics/NeuroLens_Study_Protocol.pdf
   docs/ethics/consent_form.html        -> docs/ethics/NeuroLens_Consent_Form.pdf
+  docs/paper/paper.html                -> docs/paper/NeuroLens_Paper_Draft.pdf
 
-Usage: python docs/make_pdfs.py [setup|codebase|report|ethics ...]   (default: all)
+Usage: python docs/make_pdfs.py [setup|codebase|report|ethics|paper ...]   (default: all)
 """
 import subprocess
 import sys
@@ -75,7 +76,11 @@ def ethics():
     edge_pdf(DOCS / "ethics" / "consent_form.html", DOCS / "ethics" / "NeuroLens_Consent_Form.pdf")
 
 
+def paper():
+    edge_pdf(DOCS / "paper" / "paper.html", DOCS / "paper" / "NeuroLens_Paper_Draft.pdf")
+
+
 if __name__ == "__main__":
-    jobs = {"setup": setup, "codebase": codebase, "report": report, "ethics": ethics}
+    jobs = {"setup": setup, "codebase": codebase, "report": report, "ethics": ethics, "paper": paper}
     for name in sys.argv[1:] or jobs:
         jobs[name]()

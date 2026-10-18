@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NeuroLens paper draft</title>
+<style>
+@page { size: A4; margin: 17mm 15mm 18mm 15mm; }
+* { box-sizing: border-box; }
+body { font: 9.6pt/1.36 "Times New Roman", Times, serif; color: #111; margin: 0; text-align: justify; hyphens: auto; }
+.draft { font: 8pt "Segoe UI", Arial, sans-serif; color: #9A6212; background: #FBF0DC; border: 0.6pt solid #E2C48E; padding: 3pt 6pt; margin-bottom: 8pt; text-align: left; }
+h1 { font-size: 20pt; font-weight: normal; text-align: center; margin: 0 0 8pt; line-height: 1.2; }
+.authors { text-align: center; font-size: 10.5pt; margin-bottom: 3pt; }
+.affil { text-align: center; font-size: 9pt; font-style: italic; margin-bottom: 10pt; }
+.cols { column-count: 2; column-gap: 7mm; }
+.abstract { font-weight: bold; font-size: 9pt; }
+.abstract i { font-weight: bold; }
+.kw { font-size: 9pt; margin-top: 3pt; }
+h2 { font-size: 9.6pt; font-weight: normal; text-align: center; font-variant: small-caps; letter-spacing: .4pt; margin: 9pt 0 4pt; break-after: avoid; }
+h3 { font-size: 9.6pt; font-weight: normal; font-style: italic; margin: 6pt 0 2pt; break-after: avoid; }
+p { margin: 0 0 3pt; text-indent: 1.2em; }
+p.ni { text-indent: 0; }
+ol, ul { margin: 0 0 4pt; padding-left: 14pt; }
+li { margin-bottom: 1.5pt; }
+table { border-collapse: collapse; width: 100%; font-size: 7.8pt; margin: 2pt 0 7pt; break-inside: avoid; text-align: left; }
+caption { font-size: 7.8pt; font-variant: small-caps; text-align: center; margin-bottom: 3pt; caption-side: top; }
+th, td { padding: 1.6pt 3pt; vertical-align: top; }
+thead th { border-top: 0.8pt solid #000; border-bottom: 0.5pt solid #000; font-weight: bold; }
+tbody tr:last-child td { border-bottom: 0.8pt solid #000; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+tr.ours td { font-weight: bold; }
+figure { margin: 3pt 0 8pt; break-inside: avoid; text-align: center; }
+figcaption { font-size: 7.8pt; text-align: justify; margin-top: 3pt; }
+.wide { column-span: all; }
+.fill { background: #FFF3B0; }
+.todo { border: 0.8pt dashed #9A6212; background: #FFFBEF; padding: 4pt 6pt; margin: 4pt 0 6pt; font-size: 8.8pt; break-inside: avoid; }
+.todo p { text-indent: 0; }
+.refs { font-size: 7.8pt; padding-left: 18pt; text-align: left; list-style: none; counter-reset: ref; }
+.refs li { counter-increment: ref; position: relative; }
+.refs li::before { content: "[" counter(ref) "]"; position: absolute; left: -18pt; }
+.refs li { margin-bottom: 2pt; }
+.eq { text-align: center; margin: 3pt 0; font-style: italic; }
+svg text { font-family: "Times New Roman", serif; }
+</style>
+</head>
+<body>
+
+<div class="draft">DRAFT v0.1 — for supervisor review. Venue not yet chosen; will be moved to the venue's LaTeX/Word template. Clinical validation results (Section V) are pending the patient study. Highlighted text = to be filled in.</div>
+
+<h1>NeuroLens: Explainable, Pressure-Free Smartphone Drawing Analysis for Screening Parkinson's and Alzheimer's Disease</h1>
+<div class="authors">Hamza Ijaz, Fasih Shahid Abbasi, Ifrah Naseem, Muhammad Owais Idrees, Qurat Ul Ain</div>
+<div class="affil">Department of Artificial Intelligence and Data Science, FAST School of Computing,<br>National University of Computer and Emerging Sciences (NUCES), Islamabad, Pakistan<br>
+{i222330, i222235, i222354}@nu.edu.pk, <span class="fill">[supervisor and co-supervisor emails]</span></div>
+
+<div class="cols">
+
+<p class="ni abstract"><i>Abstract</i>—Drawing tests reveal motor and cognitive signs of Parkinson's disease (PD) and Alzheimer's disease (AD), but most automated methods require pressure-sensitive pen tablets and return scores without explanation. We present NeuroLens, a smartphone application and analysis pipeline that screens for both diseases from six short finger-drawing tasks using only touch position and timing. Pressure-free kinematic, temporal and geometric features feed soft-voting ensembles of random forest, support vector machine and gradient-boosted trees; a clock analyser combining a convolutional digit reader with geometric rules scores clock drawings; and SHAP values with drawing-level heatmaps explain every result. Under nested cross-validation, NeuroLens reached 90.0% accuracy (AUC 0.956, 95% CI 0.886–0.999) for PD on 58 people drawing with a finger on a phone, and 80.0% accuracy (AUC 0.875) for AD on 174 people using the two phone-reproducible tasks of the DARWIN dataset. The clock score detected impaired clocks with an AUC of 0.805 on 1,486 drawings from people not used in training. Label-permutation tests confirmed that all results were above chance (p = 0.01). We re-implemented two recent baseline methods on the same data: a 1D-CNN + BiGRU network reached 97.0% for PD but provides no feature-level explanation, while a per-task classifier vote reached 68.6% for AD under the same phone constraints. A clinical validation with patients and healthy volunteers is in preparation.</p>
+<p class="ni kw"><b><i>Index Terms</i></b>—Parkinson's disease, Alzheimer's disease, smartphone screening, drawing analysis, clock drawing test, explainable machine learning, SHAP.</p>
+
+<h2>I. Introduction</h2>
+<p>Parkinson's disease and Alzheimer's disease are the two most common neurodegenerative diseases, and both alter how people draw and write. In PD, tremor, bradykinesia and rigidity reduce the speed and smoothness of movement; in AD, impaired planning and memory produce hesitation, disorganised clock drawings and errors when reproducing shapes. Drawing tests such as the Archimedean spiral and the clock drawing test are therefore established parts of clinical assessment, and recorded drawing dynamics have been used to detect both diseases automatically [2], [3], [14], [16], [17].</p>
+<p>Two obstacles limit the use of such methods in routine screening, especially in low-resource settings. First, most published systems rely on digitising pen tablets that record pressure, pen tilt and in-air movement [2], [3], [12], equipment that is rarely available outside research laboratories; image-based methods instead require scanned paper drawings [13], [17]. Second, many high-accuracy models are deep networks whose outputs cannot be traced back to clinically meaningful properties of the drawing, which limits the trust of clinicians and users.</p>
+<p>A smartphone touch screen records only where and when the finger touches, but it is available to almost everyone. Zhu et al. [1] recently showed that finger drawings on a smartphone carry enough information to detect PD, reporting 91.2% accuracy with a hybrid 1D-CNN and BiGRU network. Their work addresses one disease and does not explain its predictions.</p>
+<p>This paper presents NeuroLens, which screens for both PD and AD in one smartphone session and explains every score. Our contributions are:</p>
+<ol>
+<li>A six-task smartphone drawing battery and capture pipeline (card-based millimetre calibration, quality checks) that uses no pressure, tilt or hover information, with the same feature code applied to research datasets and to phone recordings.</li>
+<li>Interpretable feature sets and soft-voting ensembles for PD and AD, a clock analyser and a memory analyser, combined into a hybrid AD output.</li>
+<li>Explanations at three levels: features (SHAP [9]), drawing tasks (summed SHAP) and locations on the user's own drawing (heatmaps).</li>
+<li>A leak-free evaluation with nested cross-validation [10], permutation tests, confidence intervals and a cross-device test, together with same-data re-implementations of two recent baseline methods [1], [3].</li>
+</ol>
+
+<h2>II. Related Work</h2>
+<h3>A. Drawing and handwriting analysis for Parkinson's disease</h3>
+<p>Drotár et al. [2] introduced the PaHaW tablet dataset and showed that kinematic, temporal and pressure features of handwriting discriminate PD; Impedovo et al. [14] reported 74.8% accuracy on PaHaW with dynamic handwriting features. Deep models applied to pen signals or images report higher accuracies on their own datasets, for example 97.9% with a multimodal CNN on fused handwriting signals [12] and 98.7% with EfficientNetV2-S on spiral images [13]. These results use tablets or scans rather than phones, and their datasets and protocols differ, so they are not directly comparable. The closest work to ours is Zhu et al. [1], who collected the ParkinsonHW smartphone finger-drawing dataset used in this study.</p>
+<h3>B. Handwriting and clock drawing for Alzheimer's disease</h3>
+<p>Cilia et al. [3] released DARWIN, the largest public handwriting dataset for AD (174 people, 25 tasks), with a benchmark that selects one classifier per task and combines the tasks by majority vote; a summary of their results reports 94.28% accuracy [19]. Gong et al. [15] reported 92.6% balanced accuracy on the raw DARWIN signals with a segment-level deep model, and Thebaud et al. [16] described interpretable handwriting features reaching up to 87% accuracy. For the clock drawing test, Chen et al. [17] reached 96.7% accuracy for dementia screening with a deep CNN on 1,315 scanned clocks. All of these use pen-on-paper or tablet recordings of many tasks.</p>
+<h3>C. Explainability</h3>
+<p>SHAP [9] attributes a model's output additively to its input features and is widely used to explain tree ensembles. We use it at the feature and task level and project the attributions onto the drawing itself.</p>
+
+<h2>III. Materials and Methods</h2>
+
+<figure class="wide">
+<svg viewBox="0 0 1000 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<g font-size="15" text-anchor="middle">
+<rect x="5" y="20" width="175" height="110" rx="10" fill="#E1F1EF" stroke="#0E6B66"/>
+<text x="92" y="45" font-weight="bold">Smartphone app</text><text x="92" y="68">6 drawing tasks</text><text x="92" y="88">card calibration (mm)</text><text x="92" y="108">x, y, t, finger up/down</text>
+<rect x="210" y="20" width="175" height="110" rx="10" fill="#F4F7F7" stroke="#555"/>
+<text x="297" y="45" font-weight="bold">Preprocessing</text><text x="297" y="68">quality gate</text><text x="297" y="88">resample 100 Hz</text><text x="297" y="108">Savitzky–Golay</text>
+<rect x="415" y="20" width="175" height="110" rx="10" fill="#F4F7F7" stroke="#555"/>
+<text x="502" y="45" font-weight="bold">Features</text><text x="502" y="68">PD: 38 movement</text><text x="502" y="88">AD: 14 timing, size</text><text x="502" y="108">clock 7 · memory 4</text>
+<rect x="620" y="20" width="175" height="110" rx="10" fill="#E6EDF8" stroke="#1F4E9C"/>
+<text x="707" y="45" font-weight="bold">Models</text><text x="707" y="68">RF + SVM + XGBoost</text><text x="707" y="88">clock: CNN digits + ridge</text><text x="707" y="108">hybrid AD level</text>
+<rect x="825" y="20" width="170" height="110" rx="10" fill="#E1F1EF" stroke="#0E6B66"/>
+<text x="910" y="45" font-weight="bold">Explained report</text><text x="910" y="68">risk level per disease</text><text x="910" y="88">SHAP per feature/task</text><text x="910" y="108">heatmap on drawing</text>
+</g>
+<g stroke="#333" stroke-width="2" marker-end="url(#ar)"><line x1="181" y1="75" x2="207" y2="75"/><line x1="386" y1="75" x2="412" y2="75"/><line x1="591" y1="75" x2="617" y2="75"/><line x1="796" y1="75" x2="822" y2="75"/></g>
+</svg>
+<figcaption>Fig. 1. NeuroLens pipeline. The same feature code processes research datasets during training and phone recordings at inference; no pressure, tilt or in-air information is used.</figcaption>
+</figure>
+
+<h3>A. Task battery and data capture</h3>
+<p>The app (React Native/Expo) presents six tasks (Table I). Before the tasks, the user resizes an on-screen rectangle to match the short edge of a standard ID-1 bank card (53.98 mm), which gives millimetres per pixel on any phone; if no card is available, the screen's reported density is used. Each touch sample is stored as (<i>x</i> mm, <i>y</i> mm, <i>t</i> ms, finger down/up) using the operating system's event timestamps. A server-side quality gate rejects recordings with fewer than 30 points, shorter than 1 s, smaller than 5 mm or sampled below 30 Hz, so that the user can redo the task. Recordings are encrypted with AES-256-GCM and linked only to a random session identifier.</p>
+
+<table>
+<caption>Table I. Drawing tasks and the data used for each</caption>
+<thead><tr><th>Task</th><th>Target</th><th>Training / validation data</th></tr></thead>
+<tbody>
+<tr><td>Archimedean spiral (trace)</td><td>PD</td><td>ParkinsonHW [1]</td></tr>
+<tr><td>Wave (trace)</td><td>PD</td><td>ParkinsonHW [1]</td></tr>
+<tr><td>Three straight lines</td><td>PD</td><td>measured only (no public data)</td></tr>
+<tr><td>Back-and-forth line</td><td>AD</td><td>DARWIN task 2 [3]</td></tr>
+<tr><td>Clock showing 11:10</td><td>AD</td><td>DARWIN task 24 [3]; CDT.v3 [4]</td></tr>
+<tr><td>Five shapes from memory (60 s)</td><td>AD</td><td>rule-based (no public data)</td></tr>
+</tbody></table>
+
+<h3>B. Datasets</h3>
+<p><b>ParkinsonHW</b> [1]: 58 people (28 PD, Hoehn &amp; Yahr 1–2.5; 30 healthy controls) drawing a spiral and a wave with a finger on a smartphone at about 59 Hz. <b>DARWIN</b> [3]: 174 people (89 AD, 85 controls) with 18 precomputed features for each of 25 pen-tablet tasks; we use task 2 (back-and-forth line) and task 24 (clock) and only the 7 features per task that a touch screen measures in the same way (total time, time on surface, time with the pen lifted, number of pen-downs, mean speed on surface, horizontal and vertical extent). App strokes are converted to DARWIN units (0.01 mm, axes swapped). <b>PaHaW</b> [2]: 72 people (36 PD, tested on medication) drawing on a tablet, used only for cross-device testing, with pressure and in-air data discarded. <b>CDT.v3</b> [4]: 2,980 scanned clock drawings from 2,592 people with NHATS-style quality scores (0–5) [18]; all splits are grouped by person. <b>MNIST</b> [5] digits for the clock digit reader.</p>
+
+<h3>C. Preprocessing and features</h3>
+<p>Each stroke is resampled to 100 Hz and differentiated with a Savitzky–Golay filter to obtain velocity, acceleration and jerk magnitudes. For each PD task we compute the 14 features of our design: seven kinematic (mean velocity, velocity variance, mean acceleration, mean jerk, jerk variance, maximum jerk and integrated squared jerk [11]), four temporal (total time, finger-lifted time ratio, pause count, mean pause duration) and three geometric (for the spiral: deviation from an ideal Archimedean spiral, tightness and symmetry; for the wave: shape deviation, amplitude and period inconsistency). Five additional movement measures per task (speed peaks per second, coefficient of variation of speed, share of spectral power in the 4–7 Hz tremor band, and two size measures) give 38 features for spiral and wave together. To check that these additions were not selected with knowledge of the test data, we repeated the evaluation with the selection performed inside the cross-validation (Section IV-D).</p>
+
+<h3>D. Classification models</h3>
+<p>For each disease we compared logistic regression, random forest [6], an RBF support vector machine [7], XGBoost [8] and a soft-voting ensemble of the last three, which averages their predicted probabilities. Median imputation and standardisation are fitted inside each training fold. The decision threshold is set on out-of-fold predictions to give at least 80% sensitivity, a screening-oriented choice. If three or more inputs of a new recording fall outside the range seen in training, the result is reported as <i>inconclusive</i> rather than extrapolated; this protects against non-finger input such as a mouse.</p>
+
+<h3>E. Clock analyser</h3>
+<p>Clock drawings, whether scanned or rendered from app strokes, are processed by the same image pipeline: ink segmentation, robust circle fitting, removal of the clock face, segmentation of number glyphs, and reading of each glyph by a small CNN (two convolutional layers, eleven outputs including a "not a digit" class). The reader was trained on MNIST [5] together with 35,859 digits cut from the CDT.v3 drawings of one half of the people; all clock results are reported on the other half. Hands are detected as long strokes from the centre. Seven content features (numbers present, number order, hands present, hands at 11:10, spacing evenness, left–right balance, number-size consistency) are combined by ridge regression into a score on the 0–5 NHATS scale. From app strokes, four timing features are added (completion time, pause before starting, pauses longer than 2 s, error rate).</p>
+
+<h3>F. Memory analyser and hybrid AD output</h3>
+<p>Strokes of the memory task are grouped into items, each recognised as a circle, square, triangle, diamond or cross from convex-hull geometry, and matched to the five shapes shown. Four features (recall accuracy, position accuracy, size accuracy, completion) give a 0–100 score against design thresholds, since no public dataset contains this task. The AD timing model sees only durations, pen lifts, speed and size, so a wrong clock drawn at a normal pace would appear healthy to it. The final AD level therefore combines the three outputs: a clock score of 3 or less (impaired on the NHATS scale, the cut-off used in Section IV-C) raises the level to at least <i>moderate</i>, and a score of 2 or less, or an impaired clock together with a low memory score, raises it to <i>elevated</i>.</p>
+
+<h3>G. Explanations</h3>
+<p>SHAP values [9] are computed on the model's standardised input, so the base value plus the sum of attributions equals the predicted probability. Attributions are summed per task to show how much each drawing contributed. For the heatmap, every point of a drawing receives local scores for tremor (local jerk above the 90th percentile of healthy drawings), slowness (speed below the healthy 10th percentile) and hesitation (pauses below 5 mm/s for at least 0.15 s); these channels are weighted by how much the corresponding features increased the person's risk, so a drawing the model finds typical shows no highlighted regions.</p>
+
+<h3>H. Evaluation protocol</h3>
+<p>All models are evaluated by nested cross-validation [10]: an inner stratified 5-fold grid search selects hyper-parameters by AUC and an outer stratified 10-fold split, repeated three times, measures performance; all folds are split by person. We report accuracy, AUC, sensitivity and specificity (mean over folds), 95% bootstrap confidence intervals of the pooled out-of-fold predictions, and label-permutation tests with 100 shuffles. Clock scoring is evaluated with person-grouped 5-fold cross-validation on the held-out half of CDT.v3, using Spearman correlation, quadratic weighted kappa (QWK) and AUC for impaired clocks (score ≤ 3).</p>
+
+<h3>I. Baseline re-implementations</h3>
+<p>The evaluation panel of this project asked for the base methods to be reproduced on the same data. For PD we re-implemented Zhu et al. [1]: eight signals (position, velocity, acceleration and jerk in <i>x</i> and <i>y</i>), z-scored on the training people, 32-sample windows with 75% overlap, two multi-branch 1D-CNN blocks (kernels 1, 3 and 5 plus a max-pool branch, with residual concatenation), a bidirectional GRU (64 units), dropout 0.3, Adam (learning rate 10<sup>−3</sup>, batch 4, 20 epochs); window probabilities are averaged per drawing and spiral and wave are fused. For AD we re-implemented the DARWIN benchmark protocol [3], [19]: for each task the best of eight classifiers (RF, logistic regression, k-NN, LDA, Gaussian naive Bayes, SVM, decision tree, MLP) is chosen by inner cross-validation, and tasks are combined by majority vote; we ran it with all 25 tasks and all 18 features (the original pen-tablet setting) and with the two phone-like tasks and phone-measurable features used by NeuroLens. Both baselines use the same outer 10-fold × 3 protocol as NeuroLens.</p>
+
+<h2>IV. Results</h2>
+<h3>A. Parkinson's disease</h3>
+<p>Table II compares the classifiers on spiral and wave. The ensemble achieved the highest AUC (0.956) and 90.0% accuracy; at the screening threshold its out-of-fold sensitivity and specificity were 85.7% and 96.7%. With the spiral alone, performance was almost unchanged (89.9%, AUC 0.948), which matters when a user skips the wave. The 14 designed features alone reached 79.7% (AUC 0.837); the additional movement measures contributed most of the gain.</p>
+<table>
+<caption>Table II. PD classification on ParkinsonHW (58 people), nested CV</caption>
+<thead><tr><th>Model / features</th><th class="n">Acc.</th><th class="n">AUC</th><th class="n">Sens.</th><th class="n">Spec.</th></tr></thead>
+<tbody>
+<tr><td>Logistic regression</td><td class="n">0.899</td><td class="n">0.939</td><td class="n">0.861</td><td class="n">0.933</td></tr>
+<tr><td>Random forest</td><td class="n">0.882</td><td class="n">0.935</td><td class="n">0.872</td><td class="n">0.889</td></tr>
+<tr><td>XGBoost</td><td class="n">0.877</td><td class="n">0.907</td><td class="n">0.872</td><td class="n">0.878</td></tr>
+<tr><td>SVM (RBF)</td><td class="n">0.833</td><td class="n">0.926</td><td class="n">0.878</td><td class="n">0.789</td></tr>
+<tr class="ours"><td>Ensemble, spiral + wave (38)</td><td class="n">0.900</td><td class="n">0.956</td><td class="n">0.922</td><td class="n">0.878</td></tr>
+<tr><td>Ensemble, spiral only (19)</td><td class="n">0.899</td><td class="n">0.948</td><td class="n">0.911</td><td class="n">0.889</td></tr>
+<tr><td>Ensemble, designed features only (28)</td><td class="n">0.797</td><td class="n">0.837</td><td class="n">0.822</td><td class="n">0.767</td></tr>
+</tbody></table>
+
+<h3>B. Alzheimer's disease</h3>
+<p>On DARWIN with the two phone-reproducible tasks (Table III), the ensemble again gave the best accuracy (80.0%) and tied with the random forest on AUC (0.875). Including the back-and-forth line task in addition to the clock raised the AUC from 0.76 to 0.87 in development experiments, which is why it is part of the battery.</p>
+<table>
+<caption>Table III. AD classification on DARWIN tasks 2 and 24 (174 people, 14 features)</caption>
+<thead><tr><th>Model</th><th class="n">Acc.</th><th class="n">AUC</th><th class="n">Sens.</th><th class="n">Spec.</th></tr></thead>
+<tbody>
+<tr><td>Logistic regression</td><td class="n">0.733</td><td class="n">0.824</td><td class="n">0.666</td><td class="n">0.803</td></tr>
+<tr><td>Random forest</td><td class="n">0.793</td><td class="n">0.875</td><td class="n">0.805</td><td class="n">0.783</td></tr>
+<tr><td>XGBoost</td><td class="n">0.784</td><td class="n">0.870</td><td class="n">0.798</td><td class="n">0.771</td></tr>
+<tr><td>SVM (RBF)</td><td class="n">0.779</td><td class="n">0.848</td><td class="n">0.767</td><td class="n">0.792</td></tr>
+<tr class="ours"><td>Ensemble</td><td class="n">0.800</td><td class="n">0.875</td><td class="n">0.809</td><td class="n">0.791</td></tr>
+</tbody></table>
+
+<h3>C. Clock drawing score</h3>
+<p>On 1,486 drawings from 1,326 people not used to train the digit reader, every content feature except hands present (ρ = 0.03) correlated with the NHATS score in the expected direction, with |Spearman ρ| between 0.15 (number-size consistency) and 0.38 (number order). The composite score reached ρ = 0.469, QWK = 0.480, exact agreement 50.1%, agreement within one point 94.5%, and an AUC of 0.805 for impaired clocks. Development steps raised this AUC from 0.759 (MNIST-only reader) to 0.761 (adding real clock digits), 0.797 (a hand detector robust to arrowheads and equal-length hands) and 0.805 (correction for faint pencil scans).</p>
+
+<h3>D. Verification of the results</h3>
+<p>Retraining on shuffled labels 100 times reduced the AUC to chance (PD: 0.493 ± 0.111 versus 0.939; AD: 0.509 ± 0.064 versus 0.870; both p = 0.01), indicating that performance does not come from leakage. The 95% bootstrap intervals were 81.0–96.6% accuracy and 0.886–0.999 AUC for PD, and 74.1–85.6% and 0.826–0.928 for AD. When the additional PD measures were selected inside the cross-validation instead of in advance, the unbiased estimate was 91.1% (AUC 0.959), in line with the deployed 90.0%.</p>
+<p>To estimate behaviour on a different device, we trained on PaHaW (pen on tablet) and tested on ParkinsonHW (finger on phone) using the spiral. The AUC was 0.824, showing that the features transfer, but at the original threshold accuracy was only 56.9%. Re-referencing the features to 10 healthy people of the target device raised accuracy to 71.3% ± 6.4%. Device-specific calibration with healthy users is therefore part of the planned clinical study.</p>
+
+<h3>E. Comparison with the baseline methods</h3>
+<table>
+<caption>Table IV. Baselines re-implemented on the same data (10-fold × 3)</caption>
+<thead><tr><th>Method</th><th>Data</th><th class="n">Acc.</th><th class="n">AUC</th></tr></thead>
+<tbody>
+<tr><td>Zhu et al. [1], as reported</td><td>ParkinsonHW</td><td class="n">0.912</td><td class="n">0.949</td></tr>
+<tr><td>Zhu et al. [1], our re-run</td><td>ParkinsonHW</td><td class="n">0.970</td><td class="n">0.993</td></tr>
+<tr><td>&nbsp;&nbsp;without screen position<sup>a</sup></td><td>ParkinsonHW</td><td class="n">0.963</td><td class="n">1.000</td></tr>
+<tr class="ours"><td>NeuroLens</td><td>ParkinsonHW</td><td class="n">0.900</td><td class="n">0.956</td></tr>
+<tr><td>Cilia et al. [3], as reported [19]</td><td>DARWIN, 25 tasks</td><td class="n">0.943</td><td class="n">–</td></tr>
+<tr><td>Cilia et al. [3], our re-run</td><td>DARWIN, 25 tasks</td><td class="n">0.883</td><td class="n">0.971</td></tr>
+<tr><td>Cilia et al. [3], our re-run</td><td>DARWIN, 2 tasks<sup>b</sup></td><td class="n">0.686</td><td class="n">0.862</td></tr>
+<tr class="ours"><td>NeuroLens</td><td>DARWIN, 2 tasks<sup>b</sup></td><td class="n">0.800</td><td class="n">0.875</td></tr>
+</tbody></table>
+<p class="ni" style="font-size:7.6pt;margin-top:-4pt;margin-bottom:6pt"><sup>a</sup> Six movement signals only, 10-fold × 1. <sup>b</sup> Phone-measurable features only.</p>
+<p>Table IV summarises the baselines. Our re-implementation of the 1D-CNN + BiGRU model outperformed both its published result and NeuroLens on ParkinsonHW (97.0%, AUC 0.993). Removing the absolute screen position left its accuracy almost unchanged (96.3%), so it does not rely on where people drew on the screen. Its confidence interval overlaps ours, given 58 people, but the gap is consistent. For AD, the per-task voting benchmark reached 88.3% with all 25 pen-tablet tasks, below the 94.28% reported for it [19]. Restricted to the two tasks and the features a phone can measure, it fell to 68.6%, mainly because a majority vote over two classifiers requires both to agree and sensitivity dropped to 46.1%; NeuroLens reached 80.0% on the same data.</p>
+
+<h3>F. Explanations</h3>
+<p>For PD, the most influential feature was the variability of drawing speed in the spiral, followed by speed peaks per second, speed variability in the wave and tremor-band power. The spiral accounted for 64% and the wave for 36% of the total attribution. For AD, the time to finish and the time with the pen lifted dominated, with the clock (50.5%) and the line task (49.5%) contributing equally. In heatmaps, drawings of people with PD had on average 5–6 times more highlighted line length than drawings of controls (Fig. 2).</p>
+<figure>
+<img src="../presentation/img/heatmap_compare.png" style="width:100%">
+<figcaption>Fig. 2. Heatmaps on spiral drawings from ParkinsonHW. Left: person with PD (risk score 97/100, 15% of the line highlighted). Right: healthy control (risk score 1/100, 2% highlighted). Red marks segments behind features that raised the risk; the orange circle marks a pause.</figcaption>
+</figure>
+
+<h2>V. Clinical Validation (in preparation)</h2>
+<div class="todo">
+<p><b>Planned study.</b> A cross-sectional diagnostic accuracy study at <span class="fill">[hospital]</span> with 30 people with PD, 30 with AD or mild cognitive impairment and 30 age-matched healthy volunteers (age ≥ 50), diagnosed by a neurologist using standard criteria. Each participant completes the six tasks on a study phone (10–15 min). Primary outcomes: sensitivity, specificity and AUC of the frozen models against the clinical diagnosis. Secondary: retraining with subject-level nested cross-validation comparing the ensemble, the 1D-CNN + BiGRU model and their combination; clock and memory scores against MMSE/MoCA; cross-device and test–retest consistency; and a neurologist's rating of the explanations. Ethics approval: <span class="fill">[committee, reference number]</span>.</p>
+<p><b>Results:</b> <span class="fill">[to be added after data collection — Table V, Fig. 3]</span></p>
+</div>
+
+<h2>VI. Discussion</h2>
+<p>NeuroLens reaches accuracies close to published tablet-based results while using only what a phone screen measures, and it is, to our knowledge, the first system to screen for both PD and AD from one smartphone drawing session with feature-, task- and location-level explanations.</p>
+<p><b>Accuracy and explainability.</b> The re-implemented deep sequence model is more accurate for PD on ParkinsonHW. It learns directly from the movement signal and is not limited by hand-designed features. However, it cannot state which property of the drawing raised the risk, while each NeuroLens result decomposes exactly into named features whose meaning a clinician can check. A natural next step is a hybrid: adding learned sequence representations or the network's output as an input to the explainable ensemble, and testing whether the gap closes without losing the explanation. For AD under phone constraints, the ensemble on pooled features was clearly better than per-task voting, which suffers when only two tasks are available.</p>
+<p><b>Limitations.</b> The training datasets are small (58 and 174 people), were collected outside Pakistan, and, for AD, were recorded with a pen on a tablet; the AD model therefore uses only features with a direct touch-screen equivalent. The clock score was validated against a clock-quality scale, not against a diagnosis. The three-line and memory tasks have no public data, so their outputs rely on design thresholds. The cross-device test shows that features transfer but that thresholds need per-device calibration. Finally, all results so far come from research datasets; the clinical study in Section V is required before any claim about screening performance in practice.</p>
+
+<h2>VII. Conclusion</h2>
+<p>We presented NeuroLens, an explainable, pressure-free smartphone tool that screens for Parkinson's and Alzheimer's disease from six finger drawings. On public datasets it reached 90.0% accuracy for PD and 80.0% for AD under nested cross-validation, with results confirmed by permutation tests and compared with re-implemented baseline methods. Every result is explained at the level of features, tasks and the drawing itself. Clinical validation with patients and healthy volunteers, device calibration and a hybrid of deep and interpretable models are the next steps.</p>
+
+<h2>Acknowledgment</h2>
+<p>The authors thank the creators of the ParkinsonHW, DARWIN, PaHaW and CDT.v3 datasets for making their data available, and <span class="fill">[clinical collaborators]</span>.</p>
+
+<h2>References</h2>
+<ol class="refs">
+<li>Z. Zhu, E. Wu, P. Leng, J. Sun, M. Ma, and Z. Pan, "Finger drawing on smartphone screens enables early Parkinson's disease detection through hybrid 1D-CNN and BiGRU deep learning architecture," <i>PLOS One</i>, vol. 20, no. 7, e0327733, 2025.</li>
+<li>P. Drotár, J. Mekyska, I. Rektorová, L. Masarová, Z. Smékal, and M. Faundez-Zanuy, "Evaluation of handwriting kinematics and pressure for differential diagnosis of Parkinson's disease," <i>Artif. Intell. Med.</i>, vol. 67, pp. 39–46, 2016.</li>
+<li>N. D. Cilia, G. De Gregorio, C. De Stefano, F. Fontanella, A. Marcelli, and A. Parziale, "Diagnosing Alzheimer's disease from on-line handwriting: A novel dataset and performance benchmarking," <i>Eng. Appl. Artif. Intell.</i>, vol. 111, 104822, 2022.</li>
+<li>CDT – v3 (icloud_robo), clock drawing dataset, Roboflow Universe, CC BY 4.0, universe.roboflow.com/cdt-acaci/cdt-ejwb1, exported Apr. 2024.</li>
+<li>Y. LeCun, L. Bottou, Y. Bengio, and P. Haffner, "Gradient-based learning applied to document recognition," <i>Proc. IEEE</i>, vol. 86, no. 11, pp. 2278–2324, 1998.</li>
+<li>L. Breiman, "Random forests," <i>Mach. Learn.</i>, vol. 45, no. 1, pp. 5–32, 2001.</li>
+<li>C. Cortes and V. Vapnik, "Support-vector networks," <i>Mach. Learn.</i>, vol. 20, no. 3, pp. 273–297, 1995.</li>
+<li>T. Chen and C. Guestrin, "XGBoost: A scalable tree boosting system," in <i>Proc. 22nd ACM SIGKDD</i>, 2016, pp. 785–794.</li>
+<li>S. M. Lundberg and S.-I. Lee, "A unified approach to interpreting model predictions," in <i>Adv. Neural Inf. Process. Syst. 30</i>, 2017.</li>
+<li>S. Varma and R. Simon, "Bias in error estimation when using cross-validation for model selection," <i>BMC Bioinformatics</i>, vol. 7, 91, 2006.</li>
+<li>N. Hogan and D. Sternad, "Sensitivity of smoothness measures to movement duration, amplitude, and arrests," <i>J. Motor Behav.</i>, vol. 41, no. 6, pp. 529–534, 2009.</li>
+<li>E. Sahin and E. Akman Aydin, "A multimodal convolutional neural network model for Parkinson's disease diagnosis based on fused handwriting dynamics signals," <i>J. Med. Syst.</i>, vol. 49, 132, 2025.</li>
+<li>A. Razaq, S. Ramzan, S. Jabbar, M. M. Iqbal, M. A. Habib, and U. Raza, "A deep learning framework for early Parkinson's disease detection: Leveraging spiral and wave handwriting tasks with EfficientNetV2-S," <i>Diagnostics</i>, vol. 15, no. 21, 2795, 2025.</li>
+<li>D. Impedovo, G. Pirlo, and G. Vessio, "Dynamic handwriting analysis for supporting earlier Parkinson's disease diagnosis," <i>Information</i>, vol. 9, no. 10, 247, 2018.</li>
+<li>C. Gong, H. Qin, and M. A. El-Yacoubi, "Segment-level risk discovery in online handwriting for Alzheimer's disease detection," arXiv:2609.29384, 2026.</li>
+<li>T. Thebaud, A. Favaro, C. Chen, G. Chavez, L. Moro-Velazquez, A. Butala, and N. Dehak, "Interpretable features for the assessment of neurodegenerative diseases through handwriting analysis," arXiv:2409.08303, 2024.</li>
+<li>S. Chen, D. Stromer, H. A. Alabdalrahim, S. Schwab, M. Weih, and A. Maier, "Automatic dementia screening and scoring by applying deep learning on clock-drawing tests," <i>Sci. Rep.</i>, vol. 10, 20854, 2020.</li>
+<li>National Health and Aging Trends Study (NHATS), Johns Hopkins Bloomberg School of Public Health, www.nhats.org.</li>
+<li>S. Ul Rehman and U. Mitra, "Cognitive handwriting insights for Alzheimer's diagnosis: A hybrid framework," <i>Information</i>, vol. 16, no. 3, 249, 2025.</li>
+</ol>
+
+</div>
+</body>
+</html>
