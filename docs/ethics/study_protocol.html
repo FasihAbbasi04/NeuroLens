@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NeuroLens Study Protocol</title>
+<style>
+@page { size: A4; margin: 17mm 17mm 17mm 17mm; }
+:root { --ink:#15222B; --ink2:#44525C; --muted:#78858E; --line:#CDD6DA; --accent:#0E6B66; --soft:#E1F1EF; --warnbg:#FBF0DC; }
+* { box-sizing: border-box; }
+body { font: 10.3pt/1.5 "Segoe UI", Calibri, Arial, sans-serif; color: var(--ink); margin: 0; }
+h1 { font-size: 19pt; margin: 0 0 4pt; color: var(--accent); line-height: 1.25; }
+h2 { font-size: 12.5pt; margin: 14pt 0 5pt; color: var(--accent); border-bottom: 1.3pt solid var(--accent); padding-bottom: 2pt; break-after: avoid; }
+h3 { font-size: 10.8pt; margin: 9pt 0 3pt; break-after: avoid; }
+p { margin: 0 0 6pt; }
+ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
+li { margin-bottom: 2pt; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; font-size: 9.2pt; }
+tr { break-inside: avoid; }
+th, td { border: 0.6pt solid var(--line); padding: 3.5pt 5pt; text-align: left; vertical-align: top; }
+th { background: var(--soft); font-weight: 600; }
+.cover { display: flex; justify-content: space-between; gap: 12pt; border-left: 5pt solid var(--accent); padding: 6pt 0 6pt 12pt; margin-bottom: 8pt; }
+.meta { color: var(--ink2); font-size: 9.4pt; }
+.fill { background: #FFF3B0; padding: 0 2pt; }
+.box { border: 0.8pt solid var(--line); border-radius: 4pt; padding: 7pt 9pt; margin: 6pt 0 8pt; break-inside: avoid; }
+.box.key { background: var(--soft); border-color: var(--accent); }
+.small { font-size: 8.6pt; color: var(--muted); }
+.pb { break-before: page; }
+.form td { height: 20pt; }
+.form td.l { width: 38%; background: #F7F9F9; font-weight: 600; }
+.sig { display: flex; gap: 18pt; margin-top: 14pt; }
+.sig div { flex: 1; border-top: 0.8pt solid var(--ink); padding-top: 3pt; font-size: 9pt; color: var(--ink2); }
+.opt { display: inline-block; margin-right: 12pt; }
+.opt::before { content: "\2610  "; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div>
+    <div class="meta" style="font-weight:600;letter-spacing:1pt;color:var(--accent)">RESEARCH STUDY PROTOCOL · VERSION 1.0 · <span class="fill">[date]</span></div>
+    <h1>Validation of NeuroLens, a smartphone drawing-based screening tool for Parkinson's disease and Alzheimer's disease: a cross-sectional diagnostic accuracy study</h1>
+    <div class="meta">FAST School of Computing, National University of Computer &amp; Emerging Sciences (NUCES), Islamabad<br>
+    Clinical site: <span class="fill">[hospital / department]</span></div>
+  </div>
+  <img src="../brand/nuces_logo.png" style="width:66pt;height:66pt" alt="NUCES">
+</div>
+
+<h2>1. Investigators</h2>
+<table>
+<tr><th style="width:28%">Role</th><th>Name and affiliation</th><th style="width:27%">Contact</th></tr>
+<tr><td>Principal investigator (supervisor)</td><td>Dr. Qurat Ul Ain, Assistant Professor, Dept. of Artificial Intelligence &amp; Data Science, FAST-NUCES Islamabad</td><td><span class="fill">[email]</span></td></tr>
+<tr><td>Co-investigator</td><td>Mr. Muhammad Owais Idrees, FAST-NUCES Islamabad</td><td><span class="fill">[email]</span></td></tr>
+<tr><td>Clinical co-investigator</td><td><span class="fill">[Dr. name, designation, department, hospital]</span></td><td><span class="fill">[email / phone]</span></td></tr>
+<tr><td>Student investigators</td><td>Hamza Ijaz (22I-2330), Fasih Shahid Abbasi (22I-2235), Ifrah Naseem (22I-2354), BS Final Year Project S26-022-R</td><td>i222330@nu.edu.pk</td></tr>
+</table>
+
+<h2>2. Background and rationale</h2>
+<p>Parkinson's disease (PD) and Alzheimer's disease (AD) are the two most common neurodegenerative diseases. Both change how people draw and write, often early: PD through tremor, slowness and reduced smoothness of movement, and AD through planning errors, hesitation and mistakes in tasks such as clock drawing and copying shapes from memory. Most published drawing-based screening methods use pressure-sensitive pen tablets or scanned paper, which are not available in routine care in Pakistan.</p>
+<p>NeuroLens is a smartphone app developed in this project. The participant completes six short finger-drawing tasks (spiral, wave, three straight lines, back-and-forth line, clock set to 11:10, and five shapes redrawn from memory). The app records only the position and timing of touches. It computes movement and content features (speed, jerk, tremor-band power, pauses, spiral and wave geometry, clock numbers and hands, recalled shapes), estimates a risk level for each disease with machine-learning models, and explains each result (which drawing and which feature raised the risk, shown on the drawing).</p>
+<p>On public research datasets, NeuroLens reached 90.0% accuracy (AUC 0.956) for PD on 58 people drawing with a finger on a phone, and 80.0% accuracy (AUC 0.875) for AD on 174 people. These datasets are small, recorded abroad and partly with pen tablets. The FAST-NUCES evaluation panel therefore required that the tool be tested with real patients and healthy people, with cross-validation and evaluation by a domain doctor. This study provides that validation.</p>
+
+<h2>3. Objectives</h2>
+<h3>Primary objective</h3>
+<p>To measure the diagnostic accuracy (sensitivity, specificity, accuracy and area under the ROC curve, AUC) of NeuroLens for distinguishing (a) people with PD from healthy controls and (b) people with AD or mild cognitive impairment (MCI) from healthy controls, using the treating clinician's diagnosis as the reference standard.</p>
+<h3>Secondary objectives</h3>
+<ol>
+<li>To compare the current models (trained on public data) with models retrained on the new phone data using subject-level cross-validation, including the deep-learning model of the base paper (1D-CNN + BiGRU, Zhu et al. 2025) and the explainable ensemble (Random Forest + SVM + XGBoost).</li>
+<li>To measure agreement between the NeuroLens clock and memory scores and standard cognitive tests (MMSE or MoCA) where available.</li>
+<li>To measure cross-device consistency (target: less than 10% variation in features between two phones) and test–retest reliability.</li>
+<li>To obtain a neurologist's evaluation of whether the app's explanations (feature contributions and heatmaps) are clinically sensible.</li>
+<li>To record usability: completion rate and time per session.</li>
+</ol>
+
+<h2>4. Study design and setting</h2>
+<ul>
+<li><b>Design:</b> cross-sectional, observational, diagnostic accuracy study. No treatment, medication or clinical decision is changed.</li>
+<li><b>Setting:</b> <span class="fill">[neurology outpatient clinic / memory clinic, hospital name, city]</span>. Healthy volunteers may also be recruited from accompanying family members, university staff and senior-citizen groups.</li>
+<li><b>Duration:</b> about 8 weeks of data collection after ethics approval (<span class="fill">[start date]</span> to <span class="fill">[end date]</span>).</li>
+</ul>
+
+<h2>5. Participants</h2>
+<table>
+<tr><th style="width:18%">Group</th><th style="width:9%">Target n</th><th>Inclusion criteria</th></tr>
+<tr><td>Parkinson's disease</td><td>30</td><td>Diagnosis of idiopathic PD by a neurologist (MDS clinical criteria); Hoehn &amp; Yahr stage 1–3; able to touch a phone screen with the index finger.</td></tr>
+<tr><td>Alzheimer's disease / MCI</td><td>30</td><td>Diagnosis of AD dementia or MCI by a neurologist or psychiatrist (NIA-AA criteria); able to follow simple instructions (MMSE ≥ 10 where measured).</td></tr>
+<tr><td>Healthy controls</td><td>30</td><td>No known neurological or psychiatric disease; normal cognition (MMSE ≥ 27 or MoCA ≥ 26 where measured); similar age range to the patient groups.</td></tr>
+</table>
+<p><b>All groups:</b> age 50 years or older; written informed consent (for participants who cannot consent, consent from a legally authorised representative plus the participant's assent).</p>
+<p><b>Exclusion criteria:</b> severe visual impairment that prevents seeing the screen; injury, amputation or paralysis of the dominant hand unrelated to the disease studied (for example after a stroke); other neurological disease that affects hand movement (for example essential tremor in the control or AD groups); acute illness on the day of testing; unwillingness to take part.</p>
+<p><b>Sample size:</b> 30 participants per group (90 in total) is a pilot validation size, comparable to the public datasets used for development (58 people for PD). With 30 patients, an observed sensitivity of 85% is estimated with a 95% confidence interval of about ±13 percentage points, which is enough to check whether the accuracy found on public data holds on local phone data. Recruitment may be extended if time allows.</p>
+
+<h2>6. Recruitment</h2>
+<p>Patients are approached by their treating clinician (or clinic staff) during routine visits and told about the study. Only those who agree are introduced to the research team. Healthy controls are invited through accompanying family members, notices at the university and senior-citizen groups. No payment or incentive is offered. Declining has no effect on anyone's care.</p>
+
+<h2>7. Study procedure</h2>
+<ol>
+<li><b>Consent</b> (5 minutes): a researcher explains the information sheet in Urdu or English and answers questions; the participant (or representative) signs or gives a thumbprint with a witness. Each participant receives a study code (for example NL-PD-007).</li>
+<li><b>Clinical data</b> (by the clinician, Appendix A): diagnosis, disease duration, PD stage (Hoehn &amp; Yahr; MDS-UPDRS part III if available), medication state (ON/OFF and time since the last levodopa dose), MMSE/MoCA score if available, dominant hand, years of education.</li>
+<li><b>Drawing session</b> (10–15 minutes, Appendix B): seated at a table, the participant uses the index finger of the dominant hand on a study smartphone. A one-time card calibration sets the screen size in millimetres. The participant completes the six tasks; each can be redone once if the app reports a recording problem. The researcher does not help with the drawing itself.</li>
+<li><b>Optional repeat</b> (subset of about 10 per group, with consent): the same tasks on a second phone model on the same day (cross-device), and/or again after 1–2 weeks (test–retest).</li>
+<li><b>Doctor evaluation</b> (after data collection, Appendix C): the clinical co-investigator reviews anonymised NeuroLens reports and rates the explanations.</li>
+</ol>
+<p>The app shows no result to the participant during the study. Results are not given to participants or used for clinical decisions, because the tool is not yet validated.</p>
+
+<h2>8. Data collected</h2>
+<table>
+<tr><th style="width:30%">Collected</th><th>Not collected</th></tr>
+<tr><td>Touch samples (x and y position in mm, time in ms, finger down/up) for each drawing; device model and screen size; age, sex, dominant hand, years of education; clinical data in Appendix A.</td><td>Name, CNIC, phone number, address, photographs, audio or video. The consent form (which has the name) is kept on paper, separately from the study data, and is not entered into the app.</td></tr>
+</table>
+
+<h2>9. Analysis plan</h2>
+<ul>
+<li><b>Primary analysis:</b> the NeuroLens Parkinson's and Alzheimer's results are compared with the clinician's diagnosis. We report sensitivity, specificity, accuracy and AUC with 95% bootstrap confidence intervals, at the screening threshold set in advance on public data (sensitivity ≥ 80%). The models and thresholds are frozen before data collection starts and the app computes results automatically, so knowing a participant's group cannot influence the score.</li>
+<li><b>Retraining with cross-validation:</b> models are retrained on the new phone data with subject-level, stratified 10-fold cross-validation repeated 3 times, with all tuning inside the training folds (nested cross-validation), so no person appears in both training and test data. We compare the explainable ensemble (RF + SVM + XGBoost), the deep sequence model of the base paper (1D-CNN + BiGRU) and their combination.</li>
+<li><b>Validity checks:</b> label-permutation test (models retrained on shuffled diagnoses must fall to chance); results by age and education group.</li>
+<li><b>Secondary analyses:</b> Spearman correlation of clock and memory scores with MMSE/MoCA; intraclass correlation (ICC) for cross-device and test–retest consistency, and the share of features varying by less than 10%; mean and agreement of the doctor's ratings (Appendix C).</li>
+</ul>
+
+<h2>10. Risks, benefits and incidental findings</h2>
+<p><b>Risks:</b> minimal. The study involves only drawing with a finger on a phone. Some participants may feel tired or frustrated, especially with the memory task; they can rest, skip a task or stop at any time. There is a small risk to privacy, which is reduced by the measures in Section 11.</p>
+<p><b>Benefits:</b> no direct benefit or payment to participants. The study may help develop a low-cost screening tool for early detection in Pakistan.</p>
+<p><b>Individual results:</b> not disclosed, because the tool is not validated. Any participant with health concerns is advised to consult their own doctor; patients continue their usual care.</p>
+
+<h2>11. Data protection and confidentiality</h2>
+<ul>
+<li>Drawings are linked only to a random session ID and the study code; they are encrypted (AES-256-GCM) and stored on storage controlled by the research team at FAST-NUCES, with access limited to the investigators.</li>
+<li>The paper list linking study codes to consent forms is kept by the clinical co-investigator in a locked place and is never entered into the app or shared.</li>
+<li>Participants may withdraw at any time; on request (using the study code) their data are deleted unless already included in published, anonymised results.</li>
+<li>Data are kept for 5 years after the end of the study and then deleted. Only aggregated, anonymous results are published; no images that could identify a person are used.</li>
+</ul>
+
+<h2>12. Ethical considerations</h2>
+<ul>
+<li>The study follows the Declaration of Helsinki. No data will be collected before written approval from <span class="fill">[ethics review committee / IRB of the hospital]</span><span class="fill"> [and FAST-NUCES, if required]</span>.</li>
+<li>Participation is voluntary; refusal or withdrawal does not affect care.</li>
+<li>Participants with cognitive impairment are included only with consent from a legally authorised representative (spouse, adult child or other caregiver) and with the participant's own assent; a participant who shows unwillingness or distress is not tested.</li>
+<li>Information sheets and consent forms are provided in Urdu and English; for participants who cannot read, the form is read aloud and an independent witness signs.</li>
+</ul>
+
+<div style="break-inside:avoid">
+<h2>13. Timeline</h2>
+<table>
+<tr><th style="width:18%">Weeks</th><th>Activity</th></tr>
+<tr><td>1–2</td><td>Ethics submission and approval; staff briefing at the clinic; final test of the app on study phones</td></tr>
+<tr><td>3–8</td><td>Recruitment and drawing sessions; optional repeat sessions</td></tr>
+<tr><td>9–10</td><td>Data analysis; doctor evaluation of reports</td></tr>
+<tr><td>11–12</td><td>Report to the hospital, thesis and research paper</td></tr>
+</table>
+
+</div>
+
+<h2>14. Resources and dissemination</h2>
+<p>Study phones and software are provided by the research team; there is no cost to participants or the hospital. Results will be shared with the clinical site, included in the FYP thesis and submitted for publication, with the clinical collaborators as co-authors as agreed.</p>
+
+<h2>15. References</h2>
+<ol class="small">
+<li>Z. Zhu et al., "Finger drawing on smartphone screens enables early Parkinson's disease detection through hybrid 1D-CNN and BiGRU deep learning architecture," PLOS One 20(7):e0327733, 2025.</li>
+<li>N. D. Cilia et al., "Diagnosing Alzheimer's disease from on-line handwriting: A novel dataset and performance benchmarking," Engineering Applications of Artificial Intelligence 111:104822, 2022.</li>
+<li>R. B. Postuma et al., "MDS clinical diagnostic criteria for Parkinson's disease," Movement Disorders 30(12):1591–1601, 2015.</li>
+<li>G. M. McKhann et al., "The diagnosis of dementia due to Alzheimer's disease: recommendations from the NIA-AA workgroups," Alzheimer's &amp; Dementia 7(3):263–269, 2011.</li>
+<li>World Medical Association, "Declaration of Helsinki: ethical principles for medical research involving human participants," 2024.</li>
+</ol>
+
+<!-- ============================ Appendices ============================ -->
+<div class="pb"></div>
+<h2>Appendix A. Clinical data sheet (completed by the clinician)</h2>
+<table class="form">
+<tr><td class="l">Study code</td><td>NL-____-____</td></tr>
+<tr><td class="l">Date / site</td><td></td></tr>
+<tr><td class="l">Group</td><td><span class="opt">Parkinson's disease</span><span class="opt">Alzheimer's disease</span><span class="opt">MCI</span><span class="opt">Healthy control</span></td></tr>
+<tr><td class="l">Age (years) / sex</td><td><span style="display:inline-block;width:120pt"></span><span class="opt">Male</span><span class="opt">Female</span></td></tr>
+<tr><td class="l">Dominant hand / years of education</td><td><span class="opt">Right</span><span class="opt">Left</span> &nbsp; Education: ______ years</td></tr>
+<tr><td class="l">Diagnosis and criteria used</td><td></td></tr>
+<tr><td class="l">Disease duration (years since diagnosis)</td><td></td></tr>
+<tr><td class="l">PD: Hoehn &amp; Yahr stage / MDS-UPDRS III (if available)</td><td></td></tr>
+<tr><td class="l">PD: medication state at testing</td><td><span class="opt">ON</span><span class="opt">OFF</span> &nbsp; Time since last levodopa dose: ______ h</td></tr>
+<tr><td class="l">MMSE / MoCA score (if available)</td><td>MMSE: ______ /30 &nbsp;&nbsp; MoCA: ______ /30</td></tr>
+<tr><td class="l">Other conditions affecting the dominant hand or vision</td><td><span class="opt">None</span><span class="opt">Yes:</span></td></tr>
+<tr><td class="l">Current medications relevant to movement or cognition</td><td></td></tr>
+</table>
+<div class="sig"><div>Clinician name</div><div>Signature</div><div>Date</div></div>
+
+<h2 style="margin-top:22pt">Appendix B. Drawing session sheet (completed by the researcher)</h2>
+<table class="form">
+<tr><td class="l">Study code / NeuroLens session ID</td><td>NL-____-____ &nbsp; / &nbsp; Session: __________</td></tr>
+<tr><td class="l">Phone model / app version</td><td></td></tr>
+<tr><td class="l">Card calibration done</td><td><span class="opt">Yes</span><span class="opt">No (screen DPI used)</span></td></tr>
+<tr><td class="l">Tasks completed</td><td><span class="opt">Spiral</span><span class="opt">Wave</span><span class="opt">Lines</span><span class="opt">Back-and-forth</span><span class="opt">Clock</span><span class="opt">Memory</span></td></tr>
+<tr><td class="l">Tasks repeated or skipped (reason)</td><td></td></tr>
+<tr><td class="l">Session start / end time</td><td></td></tr>
+<tr><td class="l">Repeat session</td><td><span class="opt">Second phone (model: ______ )</span><span class="opt">Retest on date: ______</span></td></tr>
+<tr><td class="l">Observations (fatigue, glasses, interruptions)</td><td style="height:40pt"></td></tr>
+</table>
+<div class="sig"><div>Researcher name</div><div>Signature</div><div>Date</div></div>
+
+<div class="pb"></div>
+<h2>Appendix C. Doctor evaluation of NeuroLens reports</h2>
+<p>For each anonymised report (study code only), the clinical co-investigator rates the statements below from 1 (strongly disagree) to 5 (strongly agree). The clinician sees the drawings, the risk levels and the explanations, after the primary analysis is complete.</p>
+<table>
+<tr><th style="width:12%">Study code</th><th>The risk level is consistent with my clinical impression</th><th>The features named as raising risk are clinically plausible</th><th>The heatmap marks sensible parts of the drawing</th><th>The clock and memory findings match the patient's cognition</th><th>This report would be useful for screening</th></tr>
+<tr><td>NL-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>NL-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>NL-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>NL-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>NL-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>NL-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>NL-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>NL-</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+<p><b>Overall comments</b> (what the app gets right, what is misleading, what a clinician would want to see):</p>
+<div class="box" style="height:110pt"></div>
+<div class="sig"><div>Clinician name</div><div>Signature</div><div>Date</div></div>
+
+</body>
+</html>
