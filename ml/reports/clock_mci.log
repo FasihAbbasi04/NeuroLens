@@ -1,0 +1,49 @@
+people 918 (267 MCI, MoCA < 25)
+  clock features 0/918
+  clock features 100/918
+  clock features 200/918
+  clock features 300/918
+  clock features 400/918
+  clock features 500/918
+  clock features 600/918
+  clock features 700/918
+  clock features 800/918
+  clock features 900/918
+fold 1: Explainable 0.703  Deep 0.683  Hybrid 0.730
+fold 2: Explainable 0.675  Deep 0.723  Hybrid 0.724
+fold 3: Explainable 0.679  Deep 0.724  Hybrid 0.725
+fold 4: Explainable 0.629  Deep 0.636  Hybrid 0.667
+fold 5: Explainable 0.667  Deep 0.708  Hybrid 0.738
+fold 6: Explainable 0.595  Deep 0.638  Hybrid 0.649
+fold 7: Explainable 0.679  Deep 0.722  Hybrid 0.730
+fold 8: Explainable 0.705  Deep 0.721  Hybrid 0.746
+fold 9: Explainable 0.665  Deep 0.651  Hybrid 0.688
+fold 10: Explainable 0.725  Deep 0.770  Hybrid 0.784
+fold 11: Explainable 0.742  Deep 0.699  Hybrid 0.743
+fold 12: Explainable 0.667  Deep 0.744  Hybrid 0.747
+fold 13: Explainable 0.629  Deep 0.697  Hybrid 0.700
+fold 14: Explainable 0.703  Deep 0.698  Hybrid 0.721
+fold 15: Explainable 0.613  Deep 0.622  Hybrid 0.639
+# Clock drawing vs MCI (MCI-multiple-drawings, Ruengchaijatuporn et al. 2022)
+
+918 people, 267 MCI (MoCA < 25). One clock drawing (11:10) per person.
+
+## 1. Deployed clock score, no retraining
+
+AUC for MCI = **0.673** (score trained on CDT.v3 clock-quality labels only). Mean score: healthy 4.42, MCI 4.04 (0–5 scale).
+
+- clock_completeness: AUC 0.629 (lower in MCI)
+- number_sequence_correct: AUC 0.665 (lower in MCI)
+- hands_present: AUC 0.504 (lower in MCI)
+- hands_correct: AUC 0.602 (lower in MCI)
+- number_spatial_distribution: AUC 0.601 (higher in MCI)
+- left_right_balance: AUC 0.574 (higher in MCI)
+- number_size_consistency: AUC 0.551 (higher in MCI)
+
+## 2. Trained on this data (stratified 5-fold × 3, identical folds)
+
+| Model | AUC | Balanced acc. | Sensitivity | Specificity |
+|---|---|---|---|---|
+| Explainable (7 clock features) | 0.672 ± 0.041 | 0.625 | 0.527 | 0.723 |
+| Deep (EfficientNet-B0 embeddings) | 0.696 ± 0.043 | 0.640 | 0.525 | 0.755 |
+| Hybrid (mean) | 0.715 ± 0.040 | 0.655 | 0.546 | 0.763 |

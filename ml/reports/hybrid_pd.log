@@ -1,0 +1,39 @@
+people 58 (28 PD), features 38
+fold 3/30: ensemble 1.000  deep 1.000  hybrid 1.000  (795 s)
+fold 5/30: ensemble 1.000  deep 1.000  hybrid 1.000  (800 s)
+fold 6/30: ensemble 0.667  deep 1.000  hybrid 1.000  (801 s)
+fold 4/30: ensemble 1.000  deep 1.000  hybrid 1.000  (810 s)
+fold 2/30: ensemble 0.833  deep 1.000  hybrid 0.833  (810 s)
+fold 1/30: ensemble 0.833  deep 0.833  hybrid 0.833  (814 s)
+fold 7/30: ensemble 0.833  deep 1.000  hybrid 1.000  (1573 s)
+fold 11/30: ensemble 1.000  deep 1.000  hybrid 1.000  (1577 s)
+fold 9/30: ensemble 1.000  deep 1.000  hybrid 1.000  (1583 s)
+fold 8/30: ensemble 1.000  deep 1.000  hybrid 1.000  (1589 s)
+fold 12/30: ensemble 0.667  deep 1.000  hybrid 1.000  (1611 s)
+fold 10/30: ensemble 1.000  deep 1.000  hybrid 1.000  (1619 s)
+fold 15/30: ensemble 0.833  deep 1.000  hybrid 1.000  (2379 s)
+fold 14/30: ensemble 1.000  deep 1.000  hybrid 1.000  (2385 s)
+fold 13/30: ensemble 1.000  deep 0.833  hybrid 1.000  (2385 s)
+fold 16/30: ensemble 0.833  deep 1.000  hybrid 0.833  (2394 s)
+fold 17/30: ensemble 0.833  deep 1.000  hybrid 1.000  (2434 s)
+fold 18/30: ensemble 0.667  deep 1.000  hybrid 0.833  (2445 s)
+fold 19/30: ensemble 1.000  deep 1.000  hybrid 1.000  (3195 s)
+fold 21/30: ensemble 1.000  deep 1.000  hybrid 1.000  (3210 s)
+fold 20/30: ensemble 1.000  deep 1.000  hybrid 1.000  (3224 s)
+fold 22/30: ensemble 0.833  deep 0.833  hybrid 0.833  (3234 s)
+fold 23/30: ensemble 0.667  deep 0.833  hybrid 0.833  (3280 s)
+fold 24/30: ensemble 0.833  deep 1.000  hybrid 0.833  (3295 s)
+fold 25/30: ensemble 0.833  deep 1.000  hybrid 1.000  (4005 s)
+fold 27/30: ensemble 1.000  deep 1.000  hybrid 1.000  (4009 s)
+fold 26/30: ensemble 1.000  deep 0.833  hybrid 1.000  (4028 s)
+fold 28/30: ensemble 0.833  deep 1.000  hybrid 1.000  (4055 s)
+fold 29/30: ensemble 1.000  deep 1.000  hybrid 1.000  (4082 s)
+fold 30/30: ensemble 1.000  deep 1.000  hybrid 1.000  (4090 s)
+Traceback (most recent call last):
+  File "D:\desktop\Desktop\FYP\NeuroLens-FYP\ml\scripts\run_hybrid.py", line 125, in <module>
+    main()
+  File "D:\desktop\Desktop\FYP\NeuroLens-FYP\ml\scripts\run_hybrid.py", line 121, in main
+    print("\n".join(lines))
+  File "C:\Users\A\AppData\Local\Programs\Python\Python310\lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2212' in position 809: character maps to <undefined>

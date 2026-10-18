@@ -78,8 +78,11 @@ def channel_weights(shap_rows: list[dict], task: str) -> dict[str, float]:
     return {c: round(v, 3) for c, v in w.items()}
 
 
-def heatmap(rec: Recording, task: str, weights: dict[str, float]) -> dict:
+def heatmap(rec: Recording, task: str, weights: dict[str, float], deep_spans=None, deep_base: float = 0.5) -> dict:
     """Points [x_mm, y_mm, intensity 0-1, stroke index] (at most MAX_POINTS) and pause markers [x_mm, y_mm, seconds].
+
+    With deep_spans (from models.sequence.SeqModel.window_spans), each point gets a fifth value: how far the deep
+    network's PD probability for the windows covering that moment rises above its average (deep_base), 0-1.
 
     Pauses are slow-downs inside a stroke and lifts of LONG_LIFT_S or more between strokes (marked where the
     next stroke starts)."""
@@ -98,12 +101,22 @@ def heatmap(rec: Recording, task: str, weights: dict[str, float]) -> dict:
         wsum = sum(weights.values())
         inten = np.clip((weights["tremor"] * tremor + weights["slowness"] * slowness
                          + weights["hesitation"] * pause.astype(float)) / wsum, 0, 1) if wsum > 0 else np.zeros_like(v)
-        pts.append(np.c_[x, y, inten, np.full(len(x), k)])
+        cols = [x, y, inten, np.full(len(x), k)]
+        if deep_spans is not None:
+            deep = np.zeros(len(tu))
+            for t0, t1, q, *_ in deep_spans:
+                inside = (tu >= t0) & (tu <= t1)
+                deep[inside] = np.maximum(deep[inside], q)
+            cols.append(np.clip((deep - deep_base) / max(1 - deep_base, 1e-6), 0, 1))
+        pts.append(np.column_stack(cols))
         edges = np.diff(np.r_[0, pause.astype(int), 0])
         for a, b in zip(np.flatnonzero(edges == 1), np.flatnonzero(edges == -1)):
             pauses.append([float(np.mean(x[a:b])), float(np.mean(y[a:b])), round((b - a) / RESAMPLE_HZ, 2)])
     allp = np.concatenate(pts)
     if len(allp) > MAX_POINTS:
         allp = allp[np.linspace(0, len(allp) - 1, MAX_POINTS).astype(int)]
-    return {"task": task, "points": np.round(allp, 2).tolist(), "pauses": pauses, "weights": weights,
-            "hot_share": round(float(np.mean(allp[:, 2] > 0.5)), 3)}
+    out = {"task": task, "points": np.round(allp, 2).tolist(), "pauses": pauses, "weights": weights,
+           "hot_share": round(float(np.mean(allp[:, 2] > 0.5)), 3)}
+    if deep_spans is not None:
+        out["deep_share"] = round(float(np.mean(allp[:, 4] > 0.5)), 3)
+    return out

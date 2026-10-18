@@ -85,6 +85,12 @@ function ResultCard({ title, r, children }: { title: string; r: DiseaseResult | 
       <Text style={styles.meta}>
         {r.model_level ? "Timing model score" : "Screening score"} {Math.round(r.probability * 100)} / 100 (flag at {Math.round(r.threshold * 100)})
       </Text>
+      {r.components && (
+        <Text style={styles.meta}>
+          Hybrid model: explainable features {Math.round(r.components.ensemble * 100)} / 100 · deep movement model{" "}
+          {Math.round(r.components.deep * 100)} / 100
+        </Text>
+      )}
       {r.notes?.map((n, i) => <Text key={i} style={styles.note}>{n}</Text>)}
       {r.by_task && r.by_task.length > 0 && <SectionHead icon="git-branch-outline" text="How each activity contributed" />}
       {r.by_task?.map((t) => (

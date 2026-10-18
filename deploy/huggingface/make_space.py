@@ -62,7 +62,7 @@ EXPOSE 7860
 CMD ["uvicorn", "neurolens_api.main:app", "--host", "0.0.0.0", "--port", "7860"]
 """
 
-ARTIFACTS = ["pd_plus.joblib", "pd_plus_spiral.joblib", "ad_proposal.joblib", "clock_composite.joblib",
+ARTIFACTS = ["pd_plus.joblib", "pd_plus_spiral.joblib", "pd_hybrid.joblib", "ad_proposal.joblib", "clock_composite.joblib",
              "digit_cnn.pt", "heatmap_reference.json"]
 
 

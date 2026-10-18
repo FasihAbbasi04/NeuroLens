@@ -1,0 +1,48 @@
+{
+  "name": "pd_hybrid",
+  "version": "0.1.0",
+  "trained_at": "2026-10-18T18:27:48",
+  "ensemble": "pd_plus",
+  "w_deep": 0.5,
+  "threshold": 0.683,
+  "deep_base": 0.4862386893302565,
+  "cv": {
+    "ensemble": {
+      "accuracy": 0.9,
+      "auc": 0.952,
+      "sensitivity": 0.922,
+      "specificity": 0.878,
+      "pooled_auc": 0.955,
+      "auc_ci_low": 0.88,
+      "auc_ci_high": 0.999
+    },
+    "deep": {
+      "accuracy": 0.972,
+      "auc": 1.0,
+      "sensitivity": 0.956,
+      "specificity": 0.989,
+      "pooled_auc": 0.994,
+      "auc_ci_low": 0.978,
+      "auc_ci_high": 1.0
+    },
+    "hybrid": {
+      "accuracy": 0.961,
+      "auc": 0.996,
+      "sensitivity": 0.956,
+      "specificity": 0.967,
+      "pooled_auc": 0.994,
+      "auc_ci_low": 0.978,
+      "auc_ci_high": 1.0
+    }
+  },
+  "at_threshold_oof": {
+    "sensitivity": 0.8214285714285714,
+    "specificity": 1.0
+  },
+  "disease": "PD",
+  "algorithm": "Hybrid: RF+SVM+XGBoost ensemble + 1D-CNN/BiGRU",
+  "dataset": "ParkinsonHW (finger on phone, 28 PD / 30 HC): ensemble on 38 spiral + wave features, deep networks on 6 movement signals per task",
+  "validation": "stratified 10-fold x 3, identical folds for ensemble, deep and hybrid (run_hybrid.py)",
+  "n": 58,
+  "n_positive": 28
+}

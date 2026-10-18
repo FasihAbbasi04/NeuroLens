@@ -1,8 +1,11 @@
 """Turns uploaded strokes into the proposal's screening report (proposal V3, sections 3.3-3.5).
 
-Parkinson's: RF+SVM+XGBoost ensemble on the 14 proposal PD features of the spiral and wave plus 5 additional
-             measures per task (ParkinsonHW; team decision, labelled "additional" in the report); the 14 line
-             features are measured and shown, but no public PD dataset has line drawings to train on.
+Parkinson's: hybrid model (team decision after the FYP-2 mid evaluation): 0.5 x the RF+SVM+XGBoost ensemble on the
+             14 proposal PD features of the spiral and wave plus 5 additional measures per task + 0.5 x deep
+             1D-CNN/BiGRU networks on the raw movement signals (models/sequence.py). The ensemble keeps its SHAP
+             explanation; the deep part is reported as one more contributor and shown on the drawing. With the
+             spiral only, the ensemble alone is used. The 14 line features are measured and shown, but no public
+             PD dataset has line drawings to train on.
 Alzheimer's: ensemble on DARWIN-compatible timing, pen-lift, speed and size features of the lines and clock
              tasks, plus two scores shown beside the risk: the clock score (8 proposal clock-content features,
              validated on CDT.v3) and the memory score (4 proposal memory features, design thresholds).
@@ -11,13 +14,14 @@ Every model result carries SHAP values, split by activity.
 from __future__ import annotations
 
 import os
+import re
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
 from neurolens_ml.explain.heatmap import channel_weights, heatmap
-from neurolens_ml.explain.shap_explain import explain_one
+from neurolens_ml.explain.shap_explain import explain_one, risk_level
 from neurolens_ml.features import proposal_pd
 from neurolens_ml.features.darwin_like import ad_feature_row
 from neurolens_ml.io.strokes import Recording
@@ -28,13 +32,76 @@ from .tasks import AD_TASKS
 
 ARTIFACTS = Path(os.environ.get("NEUROLENS_ARTIFACTS", Path(__file__).resolve().parents[2] / "ml" / "artifacts"))
 MIN_POINTS, MIN_SECONDS, MIN_EXTENT_MM, MIN_RATE_HZ = 30, 1.0, 5.0, 30.0
-PD_MODEL, PD_SPIRAL_MODEL, AD_MODEL = "pd_plus", "pd_plus_spiral", "ad_proposal"
+PD_MODEL, PD_SPIRAL_MODEL, AD_MODEL, PD_HYBRID = "pd_plus", "pd_plus_spiral", "ad_proposal", "pd_hybrid"
 MODELS = (PD_MODEL, PD_SPIRAL_MODEL, AD_MODEL)
 
 
 @lru_cache
 def bundle(name: str) -> ModelBundle:
     return ModelBundle.load(ARTIFACTS / f"{name}.joblib")
+
+
+@lru_cache
+def hybrid_bundle() -> dict | None:
+    """Deep networks + settings of the hybrid PD model (scripts/train_hybrid.py), or None if not available."""
+    path = ARTIFACTS / f"{PD_HYBRID}.joblib"
+    if not path.exists():
+        return None
+    import joblib
+
+    return joblib.load(path)
+
+
+def _apply_hybrid(res: dict, recs: dict[str, Recording]) -> tuple[dict, dict | None]:
+    """Turn the ensemble result into the hybrid result. Returns (result, deep shading spans per task or None).
+
+    The hybrid score is (1 - w) x ensemble + w x deep. Its explanation stays additive: the ensemble part is
+    (1 - w) x its SHAP values, the deep part is w x (deep output - the deep model's average output), so each
+    activity's share and the deep model's share add up to 100%."""
+    hb = hybrid_bundle()
+    if hb is None:
+        return res, None
+    try:
+        spans = {t: hb["seq"][t].window_spans(recs[t]) for t in ("spiral", "wave")}
+    except Exception:                                    # e.g. PyTorch missing on this server: keep the ensemble
+        return res, None
+    p_task = {t: float(np.mean([q for _, _, q, _ in sp])) for t, sp in spans.items() if sp}
+    if len(p_task) < 2:
+        return res, None
+    w, p_ens = hb["w_deep"], res["probability"]
+    p_deep = float(np.mean(list(p_task.values())))
+    p = (1 - w) * p_ens + w * p_deep
+    ens_abs = (1 - w) * sum(abs(f["shap"]) for f in res["all_features"])
+    deep_delta = w * (p_deep - hb["deep_base"])
+    deep_share = round(100 * abs(deep_delta) / ((ens_abs + abs(deep_delta)) or 1.0))
+    for t in res["by_task"]:
+        t["share_pct"] = round(t["share_pct"] * (100 - deep_share) / 100)
+        t["summary"] = re.sub(r"accounts for \d+% of", f"accounts for {t['share_pct']}% of", t["summary"])
+    raised = deep_delta > 0
+    res["by_task"].append({
+        "task": "deep movement model", "share_pct": deep_share, "shap_sum": round(deep_delta, 4),
+        "effect": "raises risk" if raised else "lowers risk", "main_feature": "learned movement patterns",
+        "summary": f"The deep movement model (a neural network that reads the raw speed, acceleration and jerk of "
+                   f"your spiral and wave) {'raised' if raised else 'lowered'} the risk estimate and accounts for "
+                   f"{deep_share}% of the explanation. Blue shading shows where it reacted most."})
+    res["components"] = {"ensemble": round(p_ens, 3), "deep": round(p_deep, 3),
+                         "deep_by_task": {t: round(v, 3) for t, v in p_task.items()}, "w_deep": w}
+    res.update(model=PD_HYBRID, algorithm="Hybrid (RF+SVM+XGBoost ensemble + deep 1D-CNN/BiGRU)",
+               probability=round(p, 3), threshold=round(hb["threshold"], 3), model_output=round(p, 4))
+    # Where to shade: when the deep model raised the risk, the 30% of each drawing it found most abnormal (ranked by
+    # log-odds, so a confident network still points somewhere specific); nothing when it lowered the risk.
+    shade = {}
+    for t, sp in spans.items():
+        z = np.array([s[3] for s in sp])
+        pct = (np.argsort(np.argsort(z)) + 0.5) / max(len(z), 1)
+        inten = np.clip((pct - 0.7) / 0.3, 0, 1) if raised else np.zeros(len(z))
+        shade[t] = [(a, b, float(i)) for (a, b, _, _), i in zip(sp, inten)]
+    spans = shade
+    if res["reliability"] == "out_of_range":             # stays Inconclusive; report the hybrid score in the note
+        res["notes"] = [re.sub(r"The score \(\d+/100\)", f"The score ({round(p * 100)}/100)", n) for n in res["notes"]]
+    else:
+        res["level"] = risk_level(p, hb["threshold"])
+    return res, spans
 
 
 def to_recording(task_id: str, payload: dict) -> Recording:
@@ -81,8 +148,18 @@ def pd_result(tasks: dict[str, dict]) -> dict | None:
     extra = {f"sp_{k}" for k in proposal_pd.EXTRAS["spiral"]} | {f"wv_{k}" for k in proposal_pd.EXTRAS["wave"]}
     for item in res["top_biomarkers"] + res["all_features"]:
         item["additional"] = item["feature"] in extra        # not one of the proposal's 14 features
-    res["heatmaps"] = [heatmap(to_recording(t, tasks[t]), t, channel_weights(res["all_features"], t))
-                       for t in ("spiral", "wave") if t in tasks]
+    recs = {t: to_recording(t, tasks[t]) for t in ("spiral", "wave") if t in tasks}
+    spans = None
+    if "wave" in tasks:
+        res, spans = _apply_hybrid(res, recs)
+    else:
+        res["notes"] = res["notes"] + ["Only the spiral was drawn, so the explainable model was used without the deep "
+                                       "movement model, which needs both the spiral and the wave."]
+    hb = hybrid_bundle()
+    res["heatmaps"] = [heatmap(recs[t], t, channel_weights(res["all_features"], t),
+                               deep_spans=spans[t] if spans else None,
+                               deep_base=0.0)
+                       for t in recs]
     res["tasks_used"] = [t for t in ("spiral", "wave") if t in tasks]
     if "lines" in tasks:                       # proposal 3-line task
         res["lines_measurements"] = {
@@ -111,6 +188,9 @@ def ad_result(tasks: dict[str, dict]) -> dict | None:
 
 def model_versions() -> dict:
     out = {}
+    hb = hybrid_bundle()
+    out[PD_HYBRID] = ({"algorithm": "Hybrid (ensemble + deep)", "version": hb["version"], "trained_at": hb["trained_at"]}
+                      if hb else None)
     for name in MODELS:
         try:
             b = bundle(name)

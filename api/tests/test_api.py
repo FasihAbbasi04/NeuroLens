@@ -161,13 +161,18 @@ def test_end_to_end_on_real_phone_recordings(client, subject_label):
         assert q["accepted"], (task, q)
     rep = client.post(f"/v1/sessions/{sid}/analyze", headers=auth).json()
     pd_ = rep["parkinsons"]
-    assert pd_["model"] == "pd_plus" and pd_["tasks_used"] == ["spiral", "wave"]
+    assert pd_["model"] == "pd_hybrid" and pd_["tasks_used"] == ["spiral", "wave"]
     assert len(pd_["top_biomarkers"]) == 3 and all(b["summary"] for b in pd_["top_biomarkers"])
     # These subjects were in training, so this checks the plumbing, not generalisation.
     assert (pd_["level"] == "Elevated") == bool(subject_label)
+    c = pd_["components"]
+    assert abs(pd_["probability"] - (1 - c["w_deep"]) * c["ensemble"] - c["w_deep"] * c["deep"]) < 0.01
+    shares = {t["task"]: t["share_pct"] for t in pd_["by_task"]}
+    assert set(shares) == {"spiral", "wave", "deep movement model"} and abs(sum(shares.values()) - 100) <= 2
     assert pd_["lines_measurements"]["features"]["mean_velocity"] > 0
     hm = {h["task"]: h for h in pd_["heatmaps"]}
-    assert set(hm) == {"spiral", "wave"} and all(0 <= p[2] <= 1 for p in hm["spiral"]["points"])
+    assert set(hm) == {"spiral", "wave"} and all(0 <= p[2] <= 1 and 0 <= p[4] <= 1 for p in hm["spiral"]["points"])
+    assert (hm["spiral"]["deep_share"] > 0) == bool(subject_label)   # shading only where the deep model raised risk
     assert {h["task"] for h in rep["alzheimers"]["heatmaps"]} == {"lines_repeat", "clock"}
     assert rep["alzheimers"]["tasks_used"] == ["lines_repeat", "clock"]
     clock = rep["clock_score"]

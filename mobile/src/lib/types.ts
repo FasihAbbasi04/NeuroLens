@@ -45,10 +45,11 @@ export interface Biomarker {
 
 export interface HeatmapData {
   task: string;
-  points: [number, number, number, number][];   // x_mm, y_mm, intensity 0-1, stroke index
+  points: number[][];                            // x_mm, y_mm, intensity 0-1, stroke index[, deep model 0-1]
   pauses: [number, number, number][];            // x_mm, y_mm, seconds
   weights: Record<string, number>;
   hot_share: number;
+  deep_share?: number;                           // share of the line the deep model reacted to (hybrid PD only)
 }
 
 export interface DiseaseResult {
@@ -61,6 +62,8 @@ export interface DiseaseResult {
   model_level?: "Low" | "Moderate" | "Elevated" | "Inconclusive";
   level_reasons?: string[];
   level_note?: string;
+  /** Parkinson's hybrid only: the two halves of the score. */
+  components?: { ensemble: number; deep: number; deep_by_task: Record<string, number>; w_deep: number };
   notes?: string[];
   by_task?: { task: string; share_pct: number; effect: "raises risk" | "lowers risk"; summary: string }[];
   top_biomarkers: Biomarker[];
