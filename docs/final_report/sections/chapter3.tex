@@ -1,0 +1,79 @@
+\chapter{Proposed Approach}
+\label{ch:approach}
+NeuroLens consists of a mobile application that records drawings, a server that analyses them, and a machine-learning package that is used both to train the models on public datasets and to analyse phone uploads. The same feature code processes research data and phone recordings, so the models see identical features in both cases. No pressure, tilt or in-air information is used anywhere. Figure~\ref{fig:pipeline} shows the pipeline.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=0.45cm, box/.style={draw, rounded corners, align=center, minimum height=1.6cm, text width=2.35cm, font=\footnotesize}, >=Stealth]
+\node[box, fill=teal!10] (app) {\textbf{Smartphone app}\\6 drawing tasks\\card calibration\\x, y, t, finger};
+\node[box, right=of app] (pre) {\textbf{Preprocessing}\\quality gate\\resample\\Savitzky--Golay};
+\node[box, right=of pre] (fea) {\textbf{Features}\\PD: 38\\AD: 14\\clock 7, memory 4};
+\node[box, right=of fea, fill=blue!8] (mod) {\textbf{Models}\\RF+SVM+XGB\\+ 1D-CNN/BiGRU\\clock CNN};
+\node[box, right=of mod, fill=teal!10] (rep) {\textbf{Explained report}\\risk per disease\\SHAP per task\\heatmaps};
+\draw[->] (app) -- (pre); \draw[->] (pre) -- (fea); \draw[->] (fea) -- (mod); \draw[->] (mod) -- (rep);
+\end{tikzpicture}
+\caption{NeuroLens pipeline, from touch strokes to an explained report.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Module 1: Task Battery and Data Capture}
+The app presents six tasks (Table~\ref{tab:tasks}). Before the tasks, the user resizes an on-screen rectangle to match the short edge of a standard ID-1 bank card (53.98~mm), which gives millimetres per pixel on any phone. Each touch is stored as ($x$~mm, $y$~mm, $t$~ms, finger down or up) using the operating system's event timestamps. The server rejects recordings with fewer than 30 points, shorter than 1~s, smaller than 5~mm or sampled below 30~Hz, so that the user can redo them.
+
+\begin{table}[h]
+\centering
+\caption{Drawing tasks and the data used to train or validate each}
+\label{tab:tasks}
+\begin{tabular}{lll}
+\toprule
+Task & Target & Training / validation data \\ \midrule
+Archimedean spiral & PD & ParkinsonHW~\cite{zhu2025} \\
+Wave & PD & ParkinsonHW~\cite{zhu2025} \\
+Three straight lines & PD & measured only (no public data) \\
+Back-and-forth line & AD & DARWIN task 2~\cite{cilia2022} \\
+Clock showing 11:10 & AD & DARWIN task 24; CDT.v3~\cite{cdtv3} \\
+Five shapes from memory & AD & rule-based (no public data) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Module 2: Preprocessing and Feature Extraction}
+Each stroke is resampled to 100~Hz and differentiated with a Savitzky--Golay filter to obtain velocity, acceleration and jerk.
+\textbf{PD features (14 per task, as in the proposal):} seven kinematic (mean velocity, velocity variance, mean acceleration, mean jerk, jerk variance, maximum jerk, integrated squared jerk~\cite{hogan2009}), four temporal (total time, finger-lifted ratio, pause count, mean pause duration) and three geometric (spiral: deviation from an ideal spiral, tightness, symmetry; wave: shape deviation, amplitude and period inconsistency). Five additional movement measures per task (speed peaks per second, speed variability, 4--7~Hz tremor-band power and two size measures) give 38 features for spiral and wave.
+\textbf{AD features (14):} for each of the two DARWIN tasks, the seven features that a touch screen measures in the same way (total time, time on the surface, time with the finger lifted, number of touches, mean speed, horizontal and vertical extent), converted to DARWIN units.
+
+\section{Module 3: Classification Models}
+For each disease we compared logistic regression, random forest~\cite{breiman2001}, an RBF support vector machine~\cite{cortes1995}, XGBoost~\cite{chen2016xgb} and a soft-voting ensemble of the last three, which averages their predicted probabilities. Imputation and scaling are fitted inside each training fold. The decision threshold is chosen on out-of-fold predictions to give at least 80\% sensitivity, a screening-oriented choice. When three or more inputs fall far outside the training range (for example mouse input), the result is reported as inconclusive.
+
+\section{Module 4: Deep Sequence Network and Hybrid PD Model}
+Following the FYP-2 mid evaluation, which asked for deep learning, we added a deep branch with the architecture of Zhu et al.~\cite{zhu2025}: two multi-branch 1D-CNN blocks (kernels 1, 3 and 5 plus a max-pool branch, with residual concatenation), a bidirectional GRU (64 units) and a dense layer with dropout, applied to 32-sample windows with 75\% overlap. Unlike the base paper, the six input signals (velocity, acceleration and jerk in $x$ and $y$) are computed from the raw touch points after resampling to 60~Hz, so that phone uploads are processed exactly like the training data; screen position is not used. One network is trained per task and the outputs are averaged.
+
+The deployed PD model is the hybrid
+\begin{equation}
+p_{\mathrm{hybrid}} = 0.5\, p_{\mathrm{ensemble}} + 0.5\, p_{\mathrm{deep}},
+\end{equation}
+with fixed weights so that nothing is tuned on test data. Its explanation remains additive: the ensemble's SHAP values are scaled by 0.5 and the deep branch contributes one term, $0.5\,(p_{\mathrm{deep}} - \bar p_{\mathrm{deep}})$, so task shares and the deep share sum to 100\%. On the drawing, the windows the network found most abnormal are shaded in blue when it raised the risk.
+
+\section{Module 5: Clock Analyser}
+Clock drawings, scanned or rendered from app strokes, pass through the same image pipeline: ink segmentation, circle fitting, removal of the clock face, segmentation of number glyphs and recognition of each glyph by a small CNN~\cite{lecun1998} with an extra ``not a digit'' class, trained on MNIST and 35,859 digits cut from half of the CDT.v3 people. Hands are detected as long strokes from the centre. Seven content features (numbers present, number order, hands present, hands at 11:10, spacing evenness, left--right balance, number-size consistency) are combined by ridge regression into a 0--5 score; from app strokes, four timing features are added.
+
+\section{Module 6: Memory Analyser and Combined AD Level}
+Memory-task strokes are grouped into items, recognised as circle, square, triangle, diamond or cross from convex-hull geometry, and matched to the five shapes shown, giving four features (recall, position, size, completion) and a 0--100 score. Because the AD timing model cannot see drawing content, the final AD level combines three tests (Algorithm~\ref{alg:ad}).
+
+\begin{algorithm}[h]
+\caption{Combined Alzheimer's level}
+\label{alg:ad}
+\KwIn{timing-model level $L$, clock score $c$ (0--5), memory score $m$ and flags}
+\KwOut{final AD level and reasons}
+\If{$c \le 3$}{
+  $L' \leftarrow$ \textit{Moderate}\;
+  \If{$c \le 2$ \textbf{or} memory is below the expected level}{$L' \leftarrow$ \textit{Elevated}\;}
+  \If{$L'$ is higher than $L$}{$L \leftarrow L'$; record the clock and memory errors as reasons\;}
+}
+\Return{$L$}
+\end{algorithm}
+
+\section{Module 7: Explanations}
+SHAP values~\cite{lundberg2017} are computed on each model's input, so that the base value plus the attributions equals the predicted probability. Attributions are summed per drawing task. For heatmaps, every point of a drawing receives local scores for tremor, slowness and hesitation relative to healthy drawings, weighted by how much the corresponding features increased the person's risk.
+
+\section{Module 8: System Architecture}
+The app is written in React Native with Expo and runs on Android, iOS and the web. The FastAPI server validates uploads, stores them encrypted (AES-256-GCM) in MongoDB or local files, protects each session with its own JWT, runs the models and also serves the web app from the same address, so that a phone opening the public link needs no configuration. Demonstrations use a public link with a QR code through a Cloudflare tunnel; a Docker package for an always-on host is included.

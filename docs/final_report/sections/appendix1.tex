@@ -1,0 +1,32 @@
+\chapter{Clinical Validation Protocol and System Setup}
+\label{app:protocol}
+
+\section{Clinical Validation Protocol (summary)}
+\textbf{Design:} cross-sectional, observational diagnostic accuracy study; no treatment or clinical decision is changed.
+\textbf{Participants:} 30 people with Parkinson's disease (MDS criteria, Hoehn and Yahr 1--3), 30 with Alzheimer's disease or mild cognitive impairment (NIA-AA criteria), and 30 healthy controls, all aged 50 or older; written informed consent (English or Urdu), with consent from a legal representative and the participant's assent for those who cannot consent.
+\textbf{Procedure:} the clinician records the diagnosis, disease stage, medication state and MMSE/MoCA score; the participant completes the six tasks on a study phone (10--15 minutes); a subset repeats the tasks on a second phone and after 1--2 weeks.
+\textbf{Analysis:} sensitivity, specificity and AUC of the frozen models against the clinical diagnosis with bootstrap confidence intervals; retraining with subject-level nested cross-validation comparing the ensemble, the deep model and the hybrid; agreement of clock and memory scores with MMSE/MoCA; intraclass correlation for cross-device and test--retest consistency; a neurologist's rating of the explanations.
+\textbf{Privacy:} no names or identifiers in the app; encrypted storage; consent forms kept separately; individual results not disclosed.
+The full protocol, consent forms (English and Urdu) and data sheets are provided as separate documents.
+
+\section{System Setup}
+\begin{enumerate}
+\item Install Git, Python 3.10--3.12 and Node.js LTS; clone the project repository.
+\item Run \texttt{SETUP.bat} once: it creates a Python environment, installs the packages and builds the web version of the app.
+\item Run \texttt{RUN DEMO.bat} to open the app at \texttt{http://localhost:8000}, or \texttt{RUN PUBLIC DEMO.bat} to also obtain a public link and QR code for phones.
+\item Run the automated tests with \texttt{pytest} in the \texttt{ml} and \texttt{api} folders (38 tests).
+\end{enumerate}
+
+\section{Repository Structure}
+\begin{longtable}{p{4cm}p{10cm}}
+\toprule
+Folder & Contents \\ \midrule
+\texttt{mobile/} & React Native (Expo) application \\
+\texttt{api/} & FastAPI server: sessions, uploads, analysis, security, storage \\
+\texttt{ml/neurolens\_ml/} & Feature extraction, models (ensemble and deep network), clock and memory analysers, explanations \\
+\texttt{ml/scripts/} & Training, validation and base-paper re-implementation scripts \\
+\texttt{ml/artifacts/} & Trained models and model cards \\
+\texttt{ml/reports/} & Results of every experiment \\
+\texttt{docs/} & Setup guide, codebase guide, paper draft, ethics documents, slides and video builders \\
+\bottomrule
+\end{longtable}

@@ -1,0 +1,66 @@
+\documentclass{fast-nuces-bs}
+
+\usepackage{blindtext}
+\usepackage{mathptmx}% Times Roman font
+\usepackage[T1]{fontenc}
+\usepackage{lipsum}
+\usepackage{sectsty}
+\usepackage{tikz-uml}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{algorithm2e}[ruled]
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usetikzlibrary{arrows.meta,positioning}
+
+\RestyleAlgo{ruled}
+
+% Information about the Thesis
+% Fields marked [to confirm] must be checked against the department's records before submission.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\department{Department of Artificial Intelligence and Data Science}
+\faculty{Computing}
+\degreeyear{2026}
+\degreemonth{December}
+\degreename{[Degree name, to confirm]}
+\campuscity{Islamabad}
+\authorone{Hamza Ijaz}{22I-2330}
+\authortwo{Fasih Shahid Abbasi}{22I-2235}
+\authorthree{Ifrah Naseem}{22I-2354}
+\supervisor{Dr. Qurat Ul Ain}
+\sessionduration{2022-2026}
+\cosupervisor{Mr. Muhammad Owais Idrees}
+\deanname{[Dean of Computing, to confirm]}
+\directorname{[Director of the Campus, to confirm]}
+\hodname{[Head of Department, to confirm]}
+\fypcoordinatorname{[FYP Coordinator, to confirm]}
+\title{NeuroLens: Explainable Smartphone Drawing-Based Screening for Parkinson's and Alzheimer's Disease}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+\begin{acknowledgements}
+We thank our supervisor, Dr.~Qurat Ul Ain, and our co-supervisor, Mr.~Muhammad Owais Idrees, for their guidance throughout this project, and the FYP evaluation panels whose feedback shaped its final form. We are grateful to the creators of the ParkinsonHW, DARWIN, PaHaW, CDT.v3 and MCI-multiple-drawings datasets for making their data available for research.
+\end{acknowledgements}
+
+\begin{abstract}
+Parkinson's disease (PD) and Alzheimer's disease (AD) change how people draw, often before a diagnosis is made, yet automated drawing tests usually need pressure-sensitive pen tablets and return scores without explanation. This project presents NeuroLens, a smartphone application and analysis pipeline that screens for both diseases from six short finger-drawing tasks (spiral, wave, three lines, back-and-forth line, clock at 11:10 and shape memory) using only touch position and time. Pressure-free kinematic, temporal and geometric features feed soft-voting ensembles of random forest, support vector machine and XGBoost; a deep 1D-CNN and BiGRU network reads the raw movement signals; a clock analyser combines a convolutional digit reader with geometric rules; and SHAP values with heatmaps explain every result on the user's own drawing. Under nested cross-validation on public datasets, the explainable ensemble reached 90.0\% accuracy for PD (58 people) and 80.0\% for AD (174 people), and the deployed hybrid of the ensemble and the deep network raised PD accuracy to 96.1\% (AUC 0.996) while keeping feature-level explanations. Two recent base methods were re-implemented on the same data for comparison, permutation tests confirmed all results were above chance, and the clock score was tested on 918 independent drawings labelled by cognitive tests. The complete system (mobile app, secure server and models) is working, and a clinical validation with patients and healthy volunteers has been prepared.
+\end{abstract}
+
+\include{sections/chapter1}
+\include{sections/chapter2}
+\include{sections/chapter3}
+\include{sections/chapter4}
+\include{sections/conclusions}
+
+\appendix
+\include{sections/appendix1}
+
+\bibliographystyle{plain}
+\bibliography{bib}
+\addcontentsline{toc}{chapter}{References}
+
+\end{document}

@@ -1,0 +1,66 @@
+\chapter{Introduction}
+\label{sec:introduction}
+Parkinson's disease (PD) and Alzheimer's disease (AD) are the two most common neurodegenerative diseases. Both change the way people move and think long before many patients reach a specialist: PD through tremor, slowness and reduced smoothness of movement, and AD through problems with planning, memory and visuospatial skills. Simple drawing tests such as the Archimedean spiral and the clock drawing test are already part of clinical assessment because these changes become visible on paper.
+
+This project, NeuroLens, turns these drawing tests into a smartphone application. A user completes six short drawing tasks with a finger, the phone records every touch point, and a server computes measurable features of the drawing, runs trained machine-learning models and returns an explained screening report for both diseases. The project was carried out as a research and development final year project (S26-022-R) at FAST School of Computing, NUCES Islamabad.
+
+\section{Background}
+Automated analysis of handwriting and drawing has been studied for both diseases. For PD, digitising tablets record pen position, pressure, tilt and in-air movement, from which kinematic and temporal features discriminate patients from healthy people~\cite{drotar2016, impedovo2018}; deep networks on pen signals or drawing images report high accuracies on their own datasets~\cite{sahin2025, razaq2025}. For AD, the DARWIN dataset of 25 handwriting tasks from 174 people established a public benchmark~\cite{cilia2022}, and deep models on clock drawings have been used for dementia screening~\cite{chen2020cdt}.
+
+Three gaps limit the use of these methods in routine screening, particularly in Pakistan. First, most systems depend on pressure-sensitive pen tablets or scanned paper, equipment that is rarely available outside research laboratories. Second, most target a single disease, although both diseases share an at-risk age group and both affect drawing. Third, many high-accuracy models are deep networks whose outputs cannot be traced back to properties of the drawing, which limits the trust of clinicians and users. Zhu et al.~\cite{zhu2025} recently showed that finger drawings on an ordinary smartphone carry enough information to detect PD, but their model addresses one disease and does not explain its decisions.
+
+\section{Problem Statement}
+There is no accessible, low-cost tool that can screen for early signs of both Parkinson's and Alzheimer's disease using only an ordinary smartphone and that explains its results in terms a clinician or user can check. The research problem addressed in this project is therefore: \textit{can pressure-free finger drawings recorded on a smartphone, analysed with explainable machine learning, screen for PD and AD with accuracy comparable to published tablet-based methods, while showing which drawing and which movement properties drove each result?}
+
+\section{Objectives}
+\begin{enumerate}
+\item Design a six-task smartphone drawing battery and a capture pipeline that records touch position and time in physical units on any phone, without pressure, tilt or hover information.
+\item Extract interpretable PD features (kinematic, temporal and geometric) and AD features (timing, clock content and memory), and train classifiers for each disease, including the soft-voting ensemble of random forest, SVM and XGBoost specified in the proposal and a deep learning model.
+\item Explain every result at the level of features, drawing tasks and locations on the user's own drawing.
+\item Validate the models rigorously (nested cross-validation, permutation tests, confidence intervals, external and cross-device tests) and compare them with re-implemented base methods.
+\item Deliver an integrated, secure mobile application and server, and prepare a clinical validation with patients and healthy volunteers.
+\end{enumerate}
+
+\section{Software Requirements Specification}
+\subsection{Functional Requirements}
+\begin{longtable}{p{1.5cm}p{12.5cm}}
+\toprule
+\textbf{ID} & \textbf{Requirement} \\ \midrule
+FR1 & The app shall present information about the screening and obtain the user's consent before any data are recorded. \\
+FR2 & The app shall collect optional demographic information (age band, sex, dominant hand) without collecting names or identifiers. \\
+FR3 & The app shall calibrate the screen size in millimetres using a standard bank card, or fall back to the screen's reported density. \\
+FR4 & The app shall present six drawing tasks with instructions and templates: spiral, wave, three lines, back-and-forth line, clock at 11:10 and five shapes from memory (shown for 60 seconds). \\
+FR5 & The app shall record each touch as position (mm), time (ms) and finger state, and allow a task to be cleared, redone or skipped. \\
+FR6 & The server shall check the quality of each upload (minimum points, duration, size and sampling rate) and ask the user to redo invalid drawings. \\
+FR7 & The server shall compute a Parkinson's risk level and an Alzheimer's risk level, a clock score (0--5) and a memory score (0--100). \\
+FR8 & The report shall explain each risk with the contribution of each drawing task, the most influential features in plain language, and heatmaps on the user's drawings. \\
+FR9 & The system shall report a result as inconclusive when the input is far outside the range of the training data. \\
+FR10 & The user shall be able to delete all data of a session. \\
+FR11 & The system shall be usable from a phone browser through a public link or QR code, without installing an app. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Non-Functional Requirements}
+\textbf{Performance:} one screening session takes 10--15 minutes; after the server has loaded its models, a full analysis returns within a few seconds on a laptop CPU.
+
+\textbf{Security and privacy:} each session is protected by its own token (JWT); personal data and drawings are encrypted at rest with AES-256-GCM; no names or identifiers are stored.
+
+\textbf{Accuracy and validity:} reported performance must come from validation that never uses the test data for training or tuning (nested cross-validation, person-level splits).
+
+\textbf{Explainability:} every model output must be decomposable into named features and drawing tasks.
+
+\textbf{Usability:} large touch targets, plain-language results and a clear statement that the tool is for screening, not diagnosis.
+
+\textbf{Portability:} one code base runs on Android, iOS and the web (React Native with Expo); features are in physical units so that they are comparable across devices.
+
+\textbf{Maintainability:} automated tests cover the feature extraction, models, explanations, security and a full end-to-end session.
+
+\section{Work Distribution}
+\begin{longtable}{p{4cm}p{10cm}}
+\toprule
+\textbf{Team member} & \textbf{Main responsibilities [to confirm by the team]} \\ \midrule
+Hamza Ijaz (22I-2330) & [e.g., machine-learning models, hybrid deep model, validation, research paper] \\
+Fasih Shahid Abbasi (22I-2235) & [e.g., mobile application, deployment, setup and demonstration] \\
+Ifrah Naseem (22I-2354) & [e.g., literature review, datasets, clock and memory analysers, documentation] \\
+\bottomrule
+\end{longtable}

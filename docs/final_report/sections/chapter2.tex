@@ -1,0 +1,80 @@
+\chapter{Literature Review}
+This chapter reviews the studies most relevant to NeuroLens: the two base papers selected after the FYP-1 evaluation (Zhu et al.~2025 for PD and Cilia et al.~2022 for AD), representative tablet- and image-based methods, clock drawing analysis, and interpretable handwriting features. Each item is summarised, critically analysed and related to this project.
+
+\section{Related Research}
+
+\subsection{Smartphone finger drawing for PD with a hybrid 1D-CNN and BiGRU (base paper for PD)}
+\textit{Zhu et al., PLOS One, 2025~\cite{zhu2025}}
+\subsubsection{Summary of the research item}
+The authors recorded spiral and wave drawings made with a finger on a smartphone by 58 people (28 with PD, Hoehn and Yahr 1--2.5, and 30 controls), released as the ParkinsonHW dataset. Eight signals (position, velocity, acceleration and jerk in $x$ and $y$) are cut into 32-sample windows with 75\% overlap and classified by two multi-branch 1D-CNN blocks followed by a bidirectional GRU. Window probabilities are averaged per drawing and the two tasks are fused, giving 91.2\% accuracy (AUC 0.949).
+\subsubsection{Critical analysis of the research item}
+The work shows that an ordinary phone is sufficient for PD screening, a major practical advantage. Its limitations are a small cohort from a single source, a single disease, and a black-box model that cannot say which property of the drawing raised the risk. Its inputs are columns pre-computed by the dataset's own app, which makes direct deployment on other phones difficult.
+\subsubsection{Relationship to the proposed research work}
+ParkinsonHW is the main PD dataset of NeuroLens. We re-implemented this model on the same data (Chapter~\ref{ch:results}) and adopted its architecture as the deep branch of our hybrid PD model, with inputs computed from raw touch points by our own pipeline.
+
+\subsection{DARWIN: diagnosing AD from on-line handwriting (base paper for AD)}
+\textit{Cilia et al., Engineering Applications of AI, 2022~\cite{cilia2022}}
+\subsubsection{Summary of the research item}
+The DARWIN dataset contains 25 handwriting and drawing tasks from 174 people (89 with AD, 85 controls), recorded with a pen on a tablet, with 18 features per task. The benchmark selects the best of several classifiers for each task and combines the tasks by majority vote; a later summary reports 94.28\% accuracy~\cite{ulrehman2025}.
+\subsubsection{Critical analysis of the research item}
+DARWIN is the largest public handwriting dataset for AD and its protocol is well documented. However, the publicly shared version contains only precomputed features, many depending on pressure and in-air movement that a phone cannot record, and the benchmark relies on all 25 tasks, far more than a short screening session allows.
+\subsubsection{Relationship to the proposed research work}
+NeuroLens uses the two DARWIN tasks a phone can reproduce (back-and-forth line and clock) and only phone-measurable features. We re-implemented the benchmark protocol and compared it with NeuroLens under the same constraints.
+
+\subsection{Handwriting kinematics and pressure for PD (PaHaW)}
+\textit{Drot\'ar et al., Artificial Intelligence in Medicine, 2016~\cite{drotar2016}}
+\subsubsection{Summary of the research item}
+The PaHaW dataset (75 people) records handwriting and spiral drawing on a tablet; kinematic, temporal and pressure features distinguish PD from controls.
+\subsubsection{Critical analysis of the research item}
+The study established the value of dynamic handwriting features, but relies on pressure and tablet hardware; patients were tested on medication, which reduces visible symptoms.
+\subsubsection{Relationship to the proposed research work}
+We used PaHaW, with pressure and in-air data removed, to test how well phone-trained features transfer to another device.
+
+\subsection{Deep models on pen signals and drawing images for PD}
+\textit{Sahin and Akman Aydin, 2025~\cite{sahin2025}; Razaq et al., 2025~\cite{razaq2025}}
+\subsubsection{Summary of the research item}
+A multimodal CNN on fused handwriting signals reached 97.9\% accuracy, and EfficientNetV2-S on spiral and wave images reached 98.7\% on its dataset.
+\subsubsection{Critical analysis of the research item}
+These accuracies are high but obtained on small, different datasets with pen tablets or scanned images; the models provide no feature-level explanation, and their numbers are not directly comparable with phone data.
+\subsubsection{Relationship to the proposed research work}
+They motivate the inclusion of a deep model in NeuroLens, combined with an explainable model rather than replacing it.
+
+\subsection{Deep learning on clock drawings for dementia}
+\textit{Chen et al., Scientific Reports, 2020~\cite{chen2020cdt}; Ruengchaijatuporn et al., 2022~\cite{ruengchaijatuporn2022}}
+\subsubsection{Summary of the research item}
+A deep CNN on 1,315 scanned clock drawings reached 96.7\% accuracy for dementia screening. Ruengchaijatuporn et al.\ released digital clock, cube and trail-making drawings of 918 people with MoCA scores and proposed a self-attention network for MCI detection.
+\subsubsection{Critical analysis of the research item}
+Clock drawings carry strong cognitive information, but scan-based deep models depend on large labelled image sets and do not identify which errors drove the decision; mild impairment is harder to detect than dementia.
+\subsubsection{Relationship to the proposed research work}
+NeuroLens scores the clock with transparent content features (numbers, order, hands, spacing) read by a CNN digit reader. We used the 918-person dataset as an independent test of our clock score against cognitive labels.
+
+\subsection{Interpretable handwriting features for neurodegenerative diseases}
+\textit{Thebaud et al., 2024~\cite{thebaud2024}; Gong et al., 2026~\cite{gong2026}}
+\subsubsection{Summary of the research item}
+Thebaud et al.\ designed interpretable handwriting features reaching up to 87\% accuracy for AD; Gong et al.\ located risk-related segments in raw DARWIN handwriting with a deep model (92.6\% balanced accuracy).
+\subsubsection{Critical analysis of the research item}
+Both show growing interest in explanations, but they use pen recordings of many tasks.
+\subsubsection{Relationship to the proposed research work}
+NeuroLens follows the same direction on a phone and goes further by projecting explanations onto the user's drawing.
+
+\section{Summary and Research Gap}
+\begin{table}[h]
+\centering
+\caption{Comparison of related work with NeuroLens}
+\label{tab:litcompare}
+\small
+\begin{tabular}{p{3.2cm}p{3.4cm}p{2.6cm}p{1.2cm}p{1.2cm}}
+\toprule
+Study & Data & Result & Explains & Phone \\ \midrule
+Zhu 2025~\cite{zhu2025} & ParkinsonHW, PD & 91.2\% & No & Yes \\
+Cilia 2022~\cite{cilia2022} & DARWIN, 25 tasks, AD & 94.3\%~\cite{ulrehman2025} & No & No \\
+Sahin 2025~\cite{sahin2025} & Pen signals, PD & 97.9\% & No & No \\
+Razaq 2025~\cite{razaq2025} & Images, PD & 98.7\% & No & No \\
+Chen 2020~\cite{chen2020cdt} & Clock scans, dementia & 96.7\% & No & No \\
+Thebaud 2024~\cite{thebaud2024} & Handwriting, AD & up to 87\% & Yes & No \\
+\textbf{NeuroLens} & ParkinsonHW + DARWIN & \textbf{96.1\% PD, 80.0\% AD} & \textbf{Yes} & \textbf{Yes} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No reviewed study screens for both PD and AD from a single smartphone session, uses only touch position and time, and explains each result at the level of features, tasks and drawing locations. NeuroLens is designed to fill this gap.

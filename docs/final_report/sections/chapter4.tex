@@ -1,0 +1,129 @@
+\chapter{Experiments and Results}
+\label{ch:results}
+\section{Experimental Setup}
+All experiments ran on a Windows laptop with a 6-core CPU and no GPU, using Python 3.10 with scikit-learn 1.7, XGBoost 3.2, SHAP 0.49 and PyTorch 2 (CPU). The app was tested in the browser at phone size and through the public link on phones, with automated walkthroughs that replay real ParkinsonHW drawings with their original timing.
+
+\begin{table}[h]
+\centering
+\caption{Datasets}
+\label{tab:datasets}
+\begin{tabular}{p{4.2cm}p{3.5cm}p{4.5cm}}
+\toprule
+Dataset & Used for & Size \\ \midrule
+ParkinsonHW~\cite{zhu2025} (finger on phone) & PD models & 58 people (28 PD) \\
+DARWIN~\cite{cilia2022} (pen on tablet) & AD model & 174 people (89 AD) \\
+PaHaW~\cite{drotar2016} (pressure removed) & Cross-device test & 72 people (36 PD) \\
+CDT.v3~\cite{cdtv3} (clock scans, 0--5) & Clock score & 2,980 drawings, 2,592 people \\
+MCI-multiple-drawings~\cite{ruengchaijatuporn2022} & Clock vs MCI & 918 people (267 MCI) \\
+MNIST~\cite{lecun1998} + CDT.v3 digits & Digit reader & 35,859 real clock digits \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation Protocol and Metrics}
+All models were evaluated with nested cross-validation~\cite{varma2006}: an inner stratified 5-fold grid search chose hyper-parameters by AUC and an outer stratified 10-fold split, repeated three times, measured performance, with all splits made by person. We report accuracy, AUC, sensitivity and specificity (mean over folds), 95\% bootstrap confidence intervals, and label-permutation tests with 100 shuffles. The ensemble, deep branch and hybrid were evaluated on identical folds. Clock scoring was evaluated on people never used to train the digit reader, with Spearman correlation, quadratic weighted kappa (QWK) and AUC for impaired clocks (score $\le 3$).
+
+\section{Results}
+\subsection{Parkinson's Disease}
+\begin{table}[h]
+\centering
+\caption{PD classification on ParkinsonHW (58 people), nested cross-validation}
+\label{tab:pd}
+\begin{tabular}{lcccc}
+\toprule
+Model / features & Accuracy & AUC & Sensitivity & Specificity \\ \midrule
+Logistic regression & 0.899 & 0.939 & 0.861 & 0.933 \\
+Random forest & 0.882 & 0.935 & 0.872 & 0.889 \\
+XGBoost & 0.877 & 0.907 & 0.872 & 0.878 \\
+SVM (RBF) & 0.833 & 0.926 & 0.878 & 0.789 \\
+Ensemble, spiral + wave (38) & 0.900 & 0.956 & 0.922 & 0.878 \\
+Ensemble, spiral only (19) & 0.899 & 0.948 & 0.911 & 0.889 \\
+Ensemble, proposal features only (28) & 0.797 & 0.837 & 0.822 & 0.767 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Hybrid PD Model}
+\begin{table}[h]
+\centering
+\caption{Ensemble, deep branch and hybrid on identical folds (10-fold $\times$ 3)}
+\label{tab:hybrid}
+\begin{tabular}{lccccc}
+\toprule
+Model & Accuracy & AUC & Sens. & Spec. & Pooled AUC (95\% CI) \\ \midrule
+Ensemble (explainable) & 0.900 & 0.952 & 0.922 & 0.878 & 0.955 (0.880--0.999) \\
+Deep branch (1D-CNN + BiGRU) & 0.972 & 1.000 & 0.956 & 0.989 & 0.994 (0.978--1.000) \\
+\textbf{Hybrid (deployed)} & \textbf{0.961} & \textbf{0.996} & 0.956 & 0.967 & 0.994 (0.978--1.000) \\
+\bottomrule
+\end{tabular}
+\end{table}
+The hybrid was more accurate than the ensemble in 9 of 30 folds, equal in 21 and never worse (mean +6.1 percentage points). At the deployed threshold (0.683), its out-of-fold sensitivity and specificity were 82.1\% and 100\%; scores between 0.41 and 0.68 are reported as \textit{Moderate}, so borderline cases are still flagged.
+
+\subsection{Alzheimer's Disease}
+\begin{table}[h]
+\centering
+\caption{AD classification on DARWIN tasks 2 and 24 (174 people, 14 features)}
+\label{tab:ad}
+\begin{tabular}{lcccc}
+\toprule
+Model & Accuracy & AUC & Sensitivity & Specificity \\ \midrule
+Logistic regression & 0.733 & 0.824 & 0.666 & 0.803 \\
+Random forest & 0.793 & 0.875 & 0.805 & 0.783 \\
+XGBoost & 0.784 & 0.870 & 0.798 & 0.771 \\
+SVM (RBF) & 0.779 & 0.848 & 0.767 & 0.792 \\
+\textbf{Ensemble} & \textbf{0.800} & \textbf{0.875} & 0.809 & 0.791 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Clock Score}
+On 1,486 CDT.v3 drawings from 1,326 people not used to train the digit reader, the composite score reached Spearman $\rho = 0.469$, QWK 0.480, agreement within one point 94.5\% and AUC 0.805 for impaired clocks; improvements to the digit reader, hand detection and faint-scan handling raised this AUC from 0.759. On the independent MCI-multiple-drawings dataset (918 people), the clock score separated MCI from normal cognition without retraining (AUC 0.673); retrained on these data, the clock features reached AUC 0.672, pretrained CNN embeddings 0.696 and their average 0.715.
+
+\subsection{Verification}
+Retraining on shuffled labels reduced the AUC to chance (PD 0.493 vs 0.939; AD 0.509 vs 0.870; both $p = 0.01$). The 95\% bootstrap intervals were 81--97\% accuracy and 0.886--0.999 AUC for PD, and 74--86\% and 0.826--0.928 for AD. Choosing the additional PD measures inside cross-validation gave 91.1\% (AUC 0.959), in line with the deployed model. A model trained on tablet data (PaHaW) ranked phone patients at AUC 0.824, and calibrating with 10 healthy users of the target device raised accuracy from 56.9\% to 71.3\%.
+
+\subsection{Comparison with Base Papers}
+\begin{table}[h]
+\centering
+\caption{Base papers re-implemented on the same data (10-fold $\times$ 3)}
+\label{tab:base}
+\begin{tabular}{llcc}
+\toprule
+Method & Data & Accuracy & AUC \\ \midrule
+Zhu et al.~\cite{zhu2025}, as reported & ParkinsonHW & 0.912 & 0.949 \\
+Zhu et al., our re-run & ParkinsonHW & 0.970 & 0.993 \\
+\quad without screen position & ParkinsonHW & 0.963 & 1.000 \\
+\textbf{NeuroLens hybrid} & ParkinsonHW & \textbf{0.961} & \textbf{0.996} \\ \midrule
+Cilia et al.~\cite{cilia2022}, as reported~\cite{ulrehman2025} & DARWIN, 25 tasks & 0.943 & -- \\
+Cilia et al., our re-run & DARWIN, 25 tasks & 0.883 & 0.971 \\
+Cilia et al., our re-run & DARWIN, 2 phone tasks & 0.686 & 0.862 \\
+\textbf{NeuroLens} & DARWIN, 2 phone tasks & \textbf{0.800} & \textbf{0.875} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Explanations and Application}
+The most influential PD feature was the variability of drawing speed in the spiral, followed by speed peaks per second and tremor-band power; for AD, the time to finish and the time with the finger lifted. Drawings of people with PD had on average 5--6 times more highlighted line length than drawings of controls (Figure~\ref{fig:heat}). Figure~\ref{fig:app} shows the application.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{ThesisFigs/heatmap_compare.png}
+\caption{Heatmaps on spiral drawings: person with PD (left) and healthy control (right). Red marks segments behind features that raised the risk; the orange circle marks a pause.}
+\label{fig:heat}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.18\textwidth]{ThesisFigs/phone_00_intro.png}\hfill
+\includegraphics[width=0.18\textwidth]{ThesisFigs/phone_11_spiral_drawn.png}\hfill
+\includegraphics[width=0.18\textwidth]{ThesisFigs/phone_11_clock_drawn.png}\hfill
+\includegraphics[width=0.18\textwidth]{ThesisFigs/phone_10_memory_view.png}\hfill
+\includegraphics[width=0.18\textwidth]{ThesisFigs/phone_21_results_2.png}
+\caption{NeuroLens app: intro, spiral task, clock task, memory task and explained results with heatmaps (blue: where the deep model reacted).}
+\label{fig:app}
+\end{figure}
+
+\section{Analysis and Discussion}
+NeuroLens reaches accuracies comparable to published tablet-based results while using only what a phone screen measures. The deep sequence network is the most accurate single model for PD, but on its own it cannot state which property of the drawing raised the risk; the hybrid keeps most of its gain (96.1\% versus 97.2\%) while half of every score remains explained by named features. For AD under phone constraints, the ensemble clearly outperformed the per-task voting of the base paper, which suffers when only two tasks are available.
+
+The results have important limits. The training sets are small (58 and 174 people), were collected outside Pakistan, and the AD data were recorded with a pen on a tablet. The near-perfect PD results of the deep branch and the hybrid on one dataset may partly reflect how that dataset was recorded. The clock score detects mild impairment only moderately, the three-line and memory tasks have no public data, and thresholds need per-device calibration. All results so far come from research datasets; the clinical study described in Appendix~\ref{app:protocol} is required before any claim about screening performance in practice.

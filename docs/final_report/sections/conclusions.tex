@@ -1,0 +1,13 @@
+\chapter{Conclusions and Future Work}
+This project developed NeuroLens, an explainable smartphone tool that screens for early signs of Parkinson's and Alzheimer's disease from six short finger drawings, using only touch position and time. The complete system was delivered: a cross-platform mobile app with card-based calibration and six guided tasks, a secure server with per-session tokens and encryption at rest, and a machine-learning package with feature extraction, ensembles, a deep sequence network, a clock analyser, a memory analyser and explanations at the level of features, tasks and drawing locations.
+
+On public datasets, the explainable ensembles reached 90.0\% accuracy for PD and 80.0\% for AD under nested cross-validation, and the deployed hybrid of the ensemble and a 1D-CNN/BiGRU network raised PD accuracy to 96.1\% (AUC 0.996) while keeping its explanations. Re-implementations of the two base papers on the same data showed that the deep PD model is highly accurate but unexplained, and that NeuroLens outperforms the AD benchmark protocol under phone constraints (80.0\% versus 68.6\%). Permutation tests, confidence intervals, a cross-device test and an independent clock dataset with cognitive labels support the validity of these results within their limits. All feedback from the FYP evaluation panels was addressed, and the FYP-2 mid evaluation recommended the project for the incubation center.
+
+\textbf{Future work.}
+\begin{enumerate}
+\item \textbf{Clinical validation:} carry out the prepared study (30 PD, 30 AD/MCI and 30 healthy participants aged 50+) with a neurologist, after ethics approval, to measure real-world accuracy and obtain a clinician's evaluation of the explanations.
+\item \textbf{Deep model for AD:} train a sequence model on raw AD recordings (DARWIN raw signals, NHATS clock drawings with diagnoses, or our own data), and fine-tune the clock CNN.
+\item \textbf{Device robustness:} measure feature consistency on at least five phones and add per-device calibration with healthy users.
+\item \textbf{Product:} an installable Android build, always-on hosting and the incubation pathway, with commercial use of third-party data cleared with the dataset owners.
+\item \textbf{Publication:} complete and submit the research paper with the clinical results.
+\end{enumerate}
