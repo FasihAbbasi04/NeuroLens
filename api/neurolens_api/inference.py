@@ -32,6 +32,9 @@ from .tasks import AD_TASKS
 
 ARTIFACTS = Path(os.environ.get("NEUROLENS_ARTIFACTS", Path(__file__).resolve().parents[2] / "ml" / "artifacts"))
 MIN_POINTS, MIN_SECONDS, MIN_EXTENT_MM, MIN_RATE_HZ = 30, 1.0, 5.0, 30.0
+# Spiral and wave drawn faster than any healthy ParkinsonHW participant (fastest: 3.0 s and 2.8 s) fall outside the
+# models' training range and end up Inconclusive, so ask for a calmer redo instead.
+TRACE_MIN_SECONDS = {"spiral": 2.5, "wave": 2.5}
 PD_MODEL, PD_SPIRAL_MODEL, AD_MODEL, PD_HYBRID = "pd_plus", "pd_plus_spiral", "ad_proposal", "pd_hybrid"
 MODELS = (PD_MODEL, PD_SPIRAL_MODEL, AD_MODEL)
 
@@ -122,6 +125,9 @@ def quality(task_id: str, payload: dict) -> QualityReport:
         issues.append(f"Too few touch points ({int(down.sum())}); please redo the task.")
     if dur < MIN_SECONDS:
         issues.append("The drawing was too short; please take your time.")
+    elif dur < TRACE_MIN_SECONDS.get(task_id, 0):
+        issues.append(f"You drew this very fast ({dur:.1f} s). Please redo it slowly, at a calm and steady pace "
+                      "(about 5 seconds).")
     if down.any() and max(np.ptp(rec.x[down]), np.ptp(rec.y[down])) < MIN_EXTENT_MM:
         issues.append("The drawing is very small; please follow the template.")
     if rate is not None and rate < MIN_RATE_HZ:
