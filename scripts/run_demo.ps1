@@ -15,6 +15,10 @@ New-Item -ItemType Directory -Force $tools | Out-Null
 
 Write-Host "Starting NeuroLens (first start takes about 30 seconds)..." -ForegroundColor Cyan
 $env:NEUROLENS_WEB_DIR = "$Repo\mobile\dist"
+# Database: put a MongoDB Atlas connection string in database.txt (repo root, never committed) to store sessions there;
+# without it, sessions are stored encrypted in api\storage_data on this laptop.
+if (Test-Path "$Repo\database.txt") { $env:MONGODB_URI = (Get-Content "$Repo\database.txt" -Raw).Trim(); Write-Host "Database: MongoDB (from database.txt)" -ForegroundColor Cyan }
+else { Remove-Item Env:MONGODB_URI -ErrorAction SilentlyContinue; Write-Host "Database: encrypted files in api\storage_data" -ForegroundColor Cyan }
 Start-Process -FilePath $vpy -ArgumentList "-m", "uvicorn", "neurolens_api.main:app", "--host", "0.0.0.0", "--port", "8000" `
     -WorkingDirectory "$Repo\api" -WindowStyle Hidden -RedirectStandardOutput "$tools\server.log" -RedirectStandardError "$tools\server.err" | Out-Null
 $ok = $false

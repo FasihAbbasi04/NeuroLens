@@ -46,3 +46,7 @@ tools/
 DEMO_LINK.txt
 DEMO_QR.png
 docs/presentation/capture.log
+
+# Study database link and exported study data (health data: never commit)
+database.txt
+exports/
