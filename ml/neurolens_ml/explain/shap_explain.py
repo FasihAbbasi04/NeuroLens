@@ -104,6 +104,10 @@ TASK_ORDER = ["spiral", "wave", "lines", "line drawing", "clock drawing", "memor
 # If this many measurements fall outside the training range, the drawing is too unlike the training data
 # for the risk level to mean anything, so the result is reported as Inconclusive instead.
 MAX_OUT_OF_RANGE = 3
+# Measures that mostly reflect the template's size and shape (the app's spiral and wave templates differ slightly
+# from ParkinsonHW's). They are still capped to the training range, but they do not count towards Inconclusive,
+# which is meant to catch unusual movement (mouse input, many finger lifts), not template differences.
+TEMPLATE_DEPENDENT = {"sp_spiral_turns", "sp_spiral_growth_mm_per_turn", "wv_height_mm"}
 
 
 def _feature_row(bundle, f, val, sv_i, clipped):
@@ -165,7 +169,7 @@ def explain_one(bundle: ModelBundle, x: pd.Series | dict, top_k: int = 3) -> dic
     if clipped:
         measures = sorted({describe(bundle.features[i])["measure"] for i in clipped})
         tasks_hit = sorted({describe(bundle.features[i])["task"] for i in clipped})
-        if len(clipped) >= MAX_OUT_OF_RANGE:
+        if sum(bundle.features[i] not in TEMPLATE_DEPENDENT for i in clipped) >= MAX_OUT_OF_RANGE:
             level, reliability = "Inconclusive", "out_of_range"
             notes.append(f"Your {' and '.join(tasks_hit)} drawing{'s were' if len(tasks_hit) > 1 else ' was'} very different "
                          "from the drawings this model learned from (" + ", ".join(measures) + "). This often happens when "
