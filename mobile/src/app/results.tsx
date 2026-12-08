@@ -83,7 +83,7 @@ function ResultCard({ title, r, children }: { title: string; r: DiseaseResult | 
       {r.level_note && <Text style={styles.meta}>{r.level_note}</Text>}
       <ScoreBar p={r.probability} thr={r.threshold} color={s.fg} />
       <Text style={styles.meta}>
-        {r.model_level ? "Timing model score" : "Screening score"} {Math.round(r.probability * 100)} / 100 (flag at {Math.round(r.threshold * 100)})
+        {r.model_level ? "Timing model score" : "Screening score"} {Math.round(r.probability * 100)} / 100 · alert level {Math.round(r.threshold * 100)}
       </Text>
       {r.components && (
         <Text style={styles.meta}>
@@ -93,12 +93,19 @@ function ResultCard({ title, r, children }: { title: string; r: DiseaseResult | 
       )}
       {r.notes?.map((n, i) => <Text key={i} style={styles.note}>{n}</Text>)}
       {r.by_task && r.by_task.length > 0 && <SectionHead icon="git-branch-outline" text="How each activity contributed" />}
-      {r.by_task?.map((t) => (
-        <View key={t.task} style={styles.bio}>
-          <View style={[styles.dot, { backgroundColor: t.effect === "raises risk" ? colors.elevated : colors.low }]} />
-          <Text style={styles.bioText}>{t.summary}</Text>
-        </View>
-      ))}
+      {r.by_task?.map((t) => {
+        const up = t.effect === "raises risk";
+        return (
+          <View key={t.task} style={styles.shareRow} accessible accessibilityLabel={t.summary}>
+            <Text style={styles.shareLabel}>{t.task.replace(" drawing", "").replace(/^./, (c) => c.toUpperCase())}</Text>
+            <View style={styles.shareTrack}>
+              <View style={[styles.shareFill, { width: `${Math.max(4, t.share_pct)}%`, backgroundColor: up ? colors.elevated : colors.low }]} />
+            </View>
+            <Text style={[styles.sharePct, { color: up ? colors.elevated : colors.low }]}>{up ? "▲" : "▼"} {t.share_pct}%</Text>
+          </View>
+        );
+      })}
+      {r.by_task && r.by_task.length > 0 && <Text style={styles.meta}>▲ raised the score · ▼ lowered it · % = share of the explanation</Text>}
       <SectionHead icon="list-outline" text="What influenced this result" />
       {r.top_biomarkers.map((b) => (
         <View key={b.feature} style={styles.bio}>
@@ -122,6 +129,27 @@ const MEMORY_NAMES: Record<string, string> = {
 
 function Flag({ on }: { on: boolean }) {
   return <View style={[styles.dot, { backgroundColor: on ? colors.elevated : colors.low }]} />;
+}
+
+/** One clear action, based on the more serious of the two results. */
+function NextStep({ pd, ad }: { pd: DiseaseResult | null; ad: DiseaseResult | null }) {
+  const levels = [pd?.level, ad?.level];
+  const [icon, title, text]: [IconName, string, string] = levels.includes("Elevated")
+    ? ["medkit-outline", "What to do next", "Please book a check-up with a neurologist and show them this report. Only a doctor can make a diagnosis."]
+    : levels.includes("Moderate")
+      ? ["calendar-outline", "What to do next", "Some signs were found. Mention this report at your next doctor's visit, or repeat the test in a few weeks."]
+      : levels.includes("Inconclusive")
+        ? ["refresh-outline", "What to do next", "Some drawings were unusual (for example drawn with a mouse or with many finger lifts). Please repeat them slowly with one finger."]
+        : ["checkmark-circle-outline", "What to do next", "No strong signs were found. If you or your family notice changes, repeat the test in 6\u201312 months."];
+  return (
+    <View style={styles.next}>
+      <Ionicons name={icon} size={24} color={colors.accent} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={styles.subTitle}>{title}</Text>
+        <Text style={styles.bioText}>{text}</Text>
+      </View>
+    </View>
+  );
 }
 
 function fmtSec(s: number | null | undefined) {
@@ -220,6 +248,7 @@ export default function Results() {
         <SummaryTile label="Parkinson's" r={report.parkinsons} icon="pulse" />
         <SummaryTile label="Alzheimer's" r={report.alzheimers} icon="bulb-outline" />
       </View>
+      <NextStep pd={report.parkinsons} ad={report.alzheimers} />
       <ResultCard title="Parkinson's signs" r={report.parkinsons} />
       <ResultCard title="Alzheimer's signs" r={report.alzheimers}>
         <ClockSection c={report.clock_score} />
@@ -259,6 +288,12 @@ const styles = StyleSheet.create({
   subTitle: { fontSize: type.small + 2, fontWeight: "700", color: colors.ink },
   subScore: { fontSize: type.small + 2, fontWeight: "700", color: colors.accent },
   note: { fontSize: type.small, color: colors.moderate },
+  shareRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  shareLabel: { width: 118, fontSize: type.small + 1, fontWeight: "600", color: colors.ink },
+  shareTrack: { flex: 1, height: 10, borderRadius: 5, backgroundColor: colors.line },
+  shareFill: { height: 10, borderRadius: 5 },
+  sharePct: { width: 58, textAlign: "right", fontSize: type.small + 1, fontWeight: "700" },
+  next: { flexDirection: "row", gap: space.sm, backgroundColor: colors.card, borderRadius: radius.lg, padding: space.md, borderWidth: 1, borderColor: colors.accent, ...shadow },
   disclaimer: { flexDirection: "row", gap: space.sm, backgroundColor: colors.accentSoft, borderRadius: radius.md, padding: space.md },
   disclaimerText: { flex: 1, fontSize: type.small + 1, lineHeight: 23, color: colors.ink },
 });

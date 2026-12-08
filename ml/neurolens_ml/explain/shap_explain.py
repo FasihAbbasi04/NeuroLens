@@ -109,12 +109,20 @@ MAX_OUT_OF_RANGE = 3
 def _feature_row(bundle, f, val, sv_i, clipped):
     pct = healthy_percentile(bundle, f, val)
     d = describe(f)
-    where = {"high": "higher than 90% of healthy people", "low": "lower than 90% of healthy people",
-             "typical": "within the healthy range", "unknown": "not measured"}[band(pct)]
+    b, up = band(pct), sv_i > 0
+    if b == "high":
+        where = "higher than in 9 out of 10 healthy people"
+    elif b == "low":
+        where = "lower than in 9 out of 10 healthy people"
+    elif b == "typical":
+        where = f"in the normal range, a little {'above' if pct >= 50 else 'below'} the healthy average"
+    else:
+        where = "could not be measured"
+    effect = ("so it raised your score" if up else "so it lowered your score") if b in ("high", "low") else \
+             ("so it nudged your score up slightly" if up else "so it nudged your score down slightly")
     return {
         "feature": f, **d,
-        "summary": f"{d['biomarker']}: {d['measure']} in the {d['task']} task is {where}, "
-                   f"which {'raises' if sv_i > 0 else 'lowers'} the risk estimate.",
+        "summary": f"{d['biomarker']} \u2014 {d['measure']} ({d['task']}): {where}, {effect}.",
         "value": None if not np.isfinite(val) else round(val, 4),
         "healthy_percentile": None if pct is None else round(pct),
         "band": band(pct), "shap": round(float(sv_i), 4),
@@ -149,7 +157,7 @@ def explain_one(bundle: ModelBundle, x: pd.Series | dict, top_k: int = 3) -> dic
         tasks.append({**t, "shap_sum": round(t["shap_sum"], 4), "abs_sum": round(t["abs_sum"], 4),
                       "share_pct": share, "effect": "raises risk" if t["shap_sum"] > 0 else "lowers risk",
                       "main_feature": top["measure"],
-                      "summary": f"The {name} task {effect} the risk estimate and accounts for {share}% of the "
+                      "summary": f"Your {name} drawing {effect} the score and accounts for {share}% of the "
                                  f"explanation, mainly through {top['measure']}."})
     notes = []
     level = risk_level(prob, bundle.threshold)

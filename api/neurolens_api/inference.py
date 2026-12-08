@@ -82,7 +82,7 @@ def _apply_hybrid(res: dict, recs: dict[str, Recording]) -> tuple[dict, dict | N
         "task": "deep movement model", "share_pct": deep_share, "shap_sum": round(deep_delta, 4),
         "effect": "raises risk" if raised else "lowers risk", "main_feature": "learned movement patterns",
         "summary": f"The deep movement model (a neural network that reads the raw speed, acceleration and jerk of "
-                   f"your spiral and wave) {'raised' if raised else 'lowered'} the risk estimate and accounts for "
+                   f"your spiral and wave) {'raised' if raised else 'lowered'} the score and accounts for "
                    f"{deep_share}% of the explanation. Blue shading shows where it reacted most."})
     res["components"] = {"ensemble": round(p_ens, 3), "deep": round(p_deep, 3),
                          "deep_by_task": {t: round(v, 3) for t, v in p_task.items()}, "w_deep": w}
