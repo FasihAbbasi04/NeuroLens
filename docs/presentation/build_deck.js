@@ -1,4 +1,4 @@
-// NeuroLens FYP-2 mid evaluation deck. Run: node build_deck.js  ->  NeuroLens_FYP2_Mid.pptx
+// NeuroLens FYP-2 final evaluation deck. Run: node build_deck.js  ->  NeuroLens_FYP2_Final.pptx
 // Animations are added afterwards by add_animations.ps1 (PowerPoint COM), which pptxgenjs cannot write.
 const pptxgen = require("pptxgenjs");
 const React = require("react");
@@ -38,7 +38,7 @@ async function icon(name, color = "#FFFFFF", size = 256) {
 (async () => {
   const pres = new pptxgen();
   pres.layout = "LAYOUT_WIDE"; // 13.33 x 7.5
-  pres.title = "NeuroLens: FYP-2 Mid Evaluation";
+  pres.title = "NeuroLens: FYP-2 Final Evaluation";
   pres.author = "Fasih Shahid Abbasi, Hamza Ijaz, Ifrah Naseem";
   pres.company = "FAST-NUCES Islamabad";
   pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
@@ -94,7 +94,7 @@ async function icon(name, color = "#FFFFFF", size = 256) {
   s.addImage({ path: path.join(BRAND, "neurolens_logo.png"), x: 0.8, y: 0.9, w: 4.2, h: 1.4, objectName: "logo" });
   s.addImage({ path: path.join(BRAND, "nuces_logo.png"), x: 6.75, y: 0.95, w: 1.3, h: 1.3, objectName: "nuces" });
   s.addText("Smartphone drawing-based screening for Parkinson's and Alzheimer's disease with explainable machine learning", { placeholder: "title" });
-  credits(s, 0.8, 4.55, "FYP-2 Mid Evaluation  ·  S26-022-R (R&D)");
+  credits(s, 0.8, 4.55, "FYP-2 Final Evaluation  ·  S26-022-R (R&D)");
   s.addShape(pres.shapes.OVAL, { x: 8.55, y: 0.6, w: 6.6, h: 6.6, fill: { color: HEX.soft }, line: { color: HEX.soft }, objectName: "halo" });
   s.addImage({ path: IMG("phone_20_results_top.png"), x: 10.55, y: 0.75, w: 2.62, h: 5.6, objectName: "phone-results" });
   s.addImage({ path: IMG("phone_11_spiral_drawn.png"), x: 8.55, y: 1.35, w: 2.62, h: 5.6, objectName: "phone-spiral" });
@@ -134,27 +134,27 @@ async function icon(name, color = "#FFFFFF", size = 256) {
   // ---- 3. Faculty feedback (verbatim) ------------------------------------------------------------------------------
   pres.addSection({ title: "Feedback" });
   s = pres.addSlide({ masterName: "NL_CONTENT", sectionTitle: "Feedback" });
-  s.addText("Faculty feedback from the FYP-1 final evaluation", { placeholder: "title" });
+  s.addText("Panel feedback from the FYP-II mid evaluation", { placeholder: "title" });
   card(s, 0.6, 1.45, 12.15, 3.95, HEX.bg, "fb-pres-card");
-  s.addText("PRESENTATION COMMENTS", { x: 0.85, y: 1.6, w: 6, h: 0.3, fontSize: 11, bold: true, color: HEX.teal, charSpacing: 2, margin: 0, isTextBox: true, objectName: "fb-pres-h" });
-  s.addText('No results available. No implementation done. No demo. Work not up to the mark. They did not have any live demo, nor was there a proper division of iteration. Also, up till now, they have not done as much work as they had committed to. improve project idea as discussed during evalaution by fyp panel. The group has not implemented the base paper and its problematic. Significant issues with the project.for the next presentation, they need to show results from the base paper. No base paper implementation, No demonstration No live demo/or any sort of demo. just SLR was enhanced Incomplete Implementation (Speed up work progress) and No Demo (In the next presentation, show working demo). Some modules are still incomplete. The team is advised to complete the remaining modules according to the panel’s suggestions and recommendations. The group remained cooperative and responsive during meetings and evaluations. Further improvements in implementation quality, system evaluation, documentation, and presentation are required before the final submission. They have to work on the paper and then come up with something to present. Instead of only preparing a presentation, they should also bring an implemented version of their project for a live demo.', { x: 0.85, y: 1.95, w: 11.65, h: 3.35, fontSize: 11.5, color: HEX.ink, italic: true, margin: 0, valign: "top", isTextBox: true, objectName: "fb-pres-t" });
+  s.addText("PANEL COMMENTS  ·  SCORE 32.7 / 40", { x: 0.85, y: 1.6, w: 6, h: 0.3, fontSize: 11, bold: true, color: HEX.teal, charSpacing: 2, margin: 0, isTextBox: true, objectName: "fb-pres-h" });
+  s.addText('Outstanding work that should proceed to the incubation center, though gaps remain and current results are inaccurate and unreliable. The project relies on classical models rather than deep learning, so students should explore deep learning architectures and share the implementation of the base paper. Model detection performance and accuracy need improvement. Furthermore, testing must be conducted with real-time data from both healthy individuals and patients, incorporating cross-validation and evaluation by a domain doctor.', { x: 0.85, y: 1.95, w: 11.65, h: 3.35, fontSize: 18, color: HEX.ink, italic: true, margin: 0, valign: "top", isTextBox: true, objectName: "fb-pres-t" });
   card(s, 0.6, 5.55, 12.15, 1.3, HEX.bg, "fb-rep-card");
-  s.addText("REPORT COMMENTS", { x: 0.85, y: 5.68, w: 6, h: 0.3, fontSize: 11, bold: true, color: HEX.teal, charSpacing: 2, margin: 0, isTextBox: true, objectName: "fb-rep-h" });
-  s.addText('The group was regular in meetings and showed consistent progress throughout the semester. The base paper they used is from 2021, and now it is 2026, so using such an old base paper doesn’t make much sense. Was there no recent work available that they could have used as the base paper? Also, there are some minor issues in the report and references that they should review carefully.', { x: 0.85, y: 6.0, w: 11.65, h: 0.8, fontSize: 11.5, color: HEX.ink, italic: true, margin: 0, valign: "top", isTextBox: true, objectName: "fb-rep-t" });
+  s.addText("SUPERVISOR'S DIRECTION", { x: 0.85, y: 5.68, w: 6, h: 0.3, fontSize: 11, bold: true, color: HEX.teal, charSpacing: 2, margin: 0, isTextBox: true, objectName: "fb-rep-h" });
+  s.addText('Start writing the research paper, and collect data from real patients.', { x: 0.85, y: 6.0, w: 11.65, h: 0.8, fontSize: 15, color: HEX.ink, italic: true, margin: 0, valign: "top", isTextBox: true, objectName: "fb-rep-t" });
   notes(s, "Panel comments quoted exactly as received. Say: we took every point on board; the next slide shows what we did for each.");
 
   // ---- 3b. How we addressed the feedback ------------------------------------------------------------------------------
   s = pres.addSlide({ masterName: "NL_CONTENT", sectionTitle: "Feedback" });
   s.addText("How we addressed the feedback", { placeholder: "title" });
   const fixes = [
-    ["No results available", "Results on public datasets with nested cross-validation: Parkinson's 90.0% (AUC 0.956), Alzheimer's 80.0% (AUC 0.875), clock score AUC 0.805; checked with permutation tests and 95% confidence intervals"],
-    ["No implementation / modules incomplete", "All modules implemented and integrated: 6-task app, 30 proposal features, ensembles, SHAP, heatmaps, clock and memory analysers, secure backend; 34 automated tests"],
-    ["No live demo", "Working app shown live today; the panel can also try it on their own phones (public link + QR code)"],
-    ["No base paper implementation; show its results", "Re-implemented both base papers and compared them with NeuroLens on the same data (next slides)"],
-    ["Base paper from 2021 is too old", "Base paper updated from Tufail et al. (2021) to Zhu et al. (2025, PLOS One): same smartphone finger-drawing setting and dataset; Cilia et al. (2022) for Alzheimer's"],
-    ["No proper division of iteration", "Work split into 5 iterations, each with a deliverable: data & features → models → clock & memory analysers → app, explainability & backend → verification & deployment"],
-    ["Improve the project idea", "Focused scope: smartphone-only, pressure-free, both diseases, every score explained; limits stated (no patient trials)"],
-    ["Minor issues in report and references", "Every reference checked against Crossref / publisher; wrong proposal citations corrected"],
+    ["Explore deep learning", "Hybrid model: deep 1D-CNN + BiGRU network combined with our explainable ensemble, live in the app"],
+    ["Share the base paper implementation", "Zhu et al. 2025 re-implemented in code: 97.0% on the same data; its network is our deep branch"],
+    ["Improve performance and accuracy", "Parkinson's 90.0% \u2192 96.1% (AUC 0.996), never worse on any of 30 folds; Alzheimer's now combines clock + memory"],
+    ["Results inaccurate and unreliable", "Permutation tests, 95% CIs, identical-fold comparisons; clock score tested on 918 independent people (AUC 0.715)"],
+    ["Real-time data: healthy and patients", "Live test link + encrypted database on real phones; protocol and consent (English/Urdu) for 30 PD, 30 AD/MCI, 30 healthy"],
+    ["Cross-validation", "Subject-level nested 10-fold \u00d7 3 for every model; ensemble, deep and hybrid on identical folds"],
+    ["Evaluation by a domain doctor", "Neurologist evaluation form in the protocol; hospitals and Alzheimer's Pakistan contacted"],
+    ["Supervisor: write the paper", "Research paper draft (IEEE format) with all results, the hybrid model and the base-paper comparison"],
   ];
   for (let i = 0; i < fixes.length; i++) {
     const y = 1.45 + i * 0.66;
@@ -164,6 +164,26 @@ async function icon(name, color = "#FFFFFF", size = 256) {
     s.addText(fixes[i][1], { x: 4.7, y: y + 0.04, w: 7.9, h: 0.5, fontSize: 11, color: HEX.ink2, margin: 0, valign: "middle", isTextBox: true, objectName: `fix-t${i}` });
   }
   notes(s, "1 minute. Walk down the list: results, complete implementation, live demo, base paper re-implemented and updated to 2025, iterations, scope, references.");
+
+  // ---- 3c. Work since the mid evaluation ------------------------------------------------------------------------
+  s = pres.addSlide({ masterName: "NL_CONTENT", sectionTitle: "Feedback" });
+  s.addText("Work done since the mid evaluation", { placeholder: "title" });
+  const since = [
+    ["LuLayers", "Hybrid deep model", "1D-CNN + BiGRU + explainable ensemble. Parkinson's 90.0% \u2192 96.1%, AUC 0.996"],
+    ["LuBadgeCheck", "Base paper in code", "Zhu et al. 2025 re-implemented: 97.0% on the same 58 people; its network is our deep branch"],
+    ["LuBrain", "Alzheimer's level", "Timing model + clock score + memory score combined, so a wrong clock can no longer read as 'no signs'"],
+    ["LuClock", "External clock test", "918 people with MoCA scores (Thailand): MCI detected without retraining; hybrid AUC 0.715"],
+    ["LuDatabase", "Real-phone testing", "Live link + QR, encrypted database and dataset export; protocol and consent (English/Urdu) ready"],
+    ["LuListChecks", "Research paper", "IEEE-format draft with methods, results and the base-paper comparison"],
+  ];
+  for (let i = 0; i < since.length; i++) {
+    const x = 0.6 + (i % 3) * 4.1, y = 1.5 + Math.floor(i / 3) * 2.65;
+    card(s, x, y, 3.85, 2.45, i === 0 ? HEX.soft : HEX.bg, `since-card${i}`);
+    await iconDot(s, since[i][0], x + 0.25, y + 0.25, 0.6);
+    s.addText(since[i][1], { x: x + 1.0, y: y + 0.3, w: 2.7, h: 0.5, fontSize: 16, bold: true, color: HEX.ink, margin: 0, valign: "middle", isTextBox: true, objectName: `since-h${i}` });
+    s.addText(since[i][2], { x: x + 0.25, y: y + 1.0, w: 3.4, h: 1.3, fontSize: 13, color: HEX.ink2, margin: 0, valign: "top", isTextBox: true, objectName: `since-t${i}` });
+  }
+  notes(s, "2-4 minutes. The six pieces of work since the mid evaluation. Lead with the hybrid deep model, the panel's main request. Add the number of people tested on the live link.");
 
   // ---- 4. Pipeline ------------------------------------------------------------------------------------------------
   pres.addSection({ title: "Progress" });
@@ -257,13 +277,13 @@ async function icon(name, color = "#FFFFFF", size = 256) {
   // ---- 7. Working on now and goals for the final evaluation --------------------------------------------------------
   pres.addSection({ title: "Remaining work" });
   s = pres.addSlide({ masterName: "NL_CONTENT", sectionTitle: "Remaining work" });
-  s.addText("Working on now, and goals for the final evaluation", { placeholder: "title" });
-  step(s, "IN PROGRESS NOW", 0.6, 1.5, 4);
+  s.addText("Status and next steps", { placeholder: "title" });
+  step(s, "NEXT STEPS", 0.6, 1.5, 4);
   const now = [
-    ["LuMail", "Data access requests", "DARWIN-RAW (Univ. of Cassino), NHATS registration, Johns Hopkins handwriting data"],
-    ["LuShieldCheck", "Ethics approval", "Consent form and protocol for a healthy-volunteer pilot"],
-    ["LuRocket", "Deployment", "Always-on host (Hugging Face PRO or slimmed free tier), MongoDB Atlas, Android build"],
-    ["LuRuler", "Device robustness", "Per-device healthy calibration; wave height relative to the template"],
+    ["LuUsers", "Real-phone testing", "Live link and encrypted database: volunteers test on their own phones; dataset export ready"],
+    ["LuShieldCheck", "Ethics and hospitals", "Protocol and consent (English/Urdu) ready; Alzheimer's Pakistan, NARF and hospital neurology contacted"],
+    ["LuMail", "More data", "NHATS registration pending; DARWIN-RAW and Johns Hopkins requests for raw Alzheimer's signals"],
+    ["LuRuler", "Device robustness", "Per-device calibration with healthy users; study on at least 5 phones"],
   ];
   for (let i = 0; i < now.length; i++) {
     const y = 1.9 + i * 1.12;
@@ -271,13 +291,13 @@ async function icon(name, color = "#FFFFFF", size = 256) {
     s.addText(now[i][1], { x: 1.3, y: y - 0.04, w: 4.4, h: 0.36, fontSize: 15, bold: true, color: HEX.ink, margin: 0, isTextBox: true, objectName: `now-h${i}` });
     s.addText(now[i][2], { x: 1.3, y: y + 0.33, w: 4.4, h: 0.6, fontSize: 12, color: HEX.ink2, margin: 0, valign: "top", isTextBox: true, objectName: `now-t${i}` });
   }
-  step(s, "GOALS FOR THE FINAL EVALUATION", 6.25, 1.5, 6);
+  step(s, "FINAL DELIVERABLES", 6.25, 1.5, 6);
   const goalsF = [
-    ["Installable app on a real phone", "Android build connected to the cloud API; live demo on a phone", "Committed"],
-    ["Healthy-volunteer pilot (20–30 people)", "Normal ranges for three-line and memory tasks; per-device reference", "Committed"],
-    ["Cross-device study on ≥ 5 phones", "Same volunteers on different phones; target < 10% feature variation", "Committed"],
-    ["Clock score trained on diagnoses", "With NHATS data if access is granted in time; else CDT.v3 with stated limits", "If data arrives"],
-    ["Thesis with full results", "Methods, results with confidence intervals, limitations, comparison", "Committed"],
+    ["Hybrid deep model in the app", "Parkinson's 96.1%, explanations kept", "Done"],
+    ["Base papers implemented and compared", "Zhu 2025 and Cilia 2022 on the same data", "Done"],
+    ["Research paper", "IEEE draft ready; patient results to be added", "Draft ready"],
+    ["Patient study with a neurologist", "30 PD, 30 AD/MCI, 30 healthy after ethics approval", "In progress"],
+    ["Final report and documentation", "Report, codebase and setup guides, 38 automated tests", "Done"],
   ];
   for (let i = 0; i < goalsF.length; i++) {
     const y = 1.88 + i * 0.9;
@@ -304,7 +324,7 @@ async function icon(name, color = "#FFFFFF", size = 256) {
   const meth = [
     ["LuSmartphone", "1  Capture & preprocess", ["Card calibration → millimetres on any phone", "OS touch timestamps (ms), finger up/down", "Quality gate: ≥ 30 points, ≥ 1 s, ≥ 30 Hz", "Resample to 100 Hz, Savitzky–Golay smoothing"]],
     ["LuSigma", "2  Extract features", ["PD: 14 proposal features per task (7 kinematic, 4 temporal, 3 geometric) + 5 movement extras [11]", "AD: timing, pen lifts, speed, size (DARWIN-compatible)", "Clock: 8 content checks (CNN digit reader [5]) + 4 timing", "Memory: 4 recall features"]],
-    ["LuLayers", "3  Model & decide", ["Soft-voting RF [6] + SVM [7] + XGBoost [8] per disease", "Impute + scale inside each CV fold; hyper-parameters by inner CV [10]", "Threshold set for ≥ 80% sensitivity", "3 or more inputs outside the training range → Inconclusive"]],
+    ["LuLayers", "3  Model & decide", ["RF [6] + SVM [7] + XGBoost [8] ensemble; Parkinson's hybrid with 1D-CNN + BiGRU [1]", "Impute + scale inside each CV fold; hyper-parameters by inner CV [10]", "Threshold set for ≥ 80% sensitivity", "3 or more inputs outside the training range → Inconclusive"]],
     ["LuScanEye", "4  Explain", ["SHAP [9] per feature, summed per drawing", "Plain-language biomarker names, healthy percentiles", "Heatmap on the user's own line: tremor, slowness, pauses", "Weighted by the SHAP push towards risk"]],
   ];
   for (let i = 0; i < meth.length; i++) {
@@ -450,6 +470,26 @@ async function icon(name, color = "#FFFFFF", size = 256) {
     { x: 8.4, y: 5.35, w: 4.2, h: 0.95, margin: 0, valign: "middle", isTextBox: true, objectName: "share-t" });
   notes(s, "~40 s. SHAP splits each score across features and activities; it adds up exactly to the probability. The heatmap puts the explanation on the user's own drawing: compare the Parkinson's spiral with the healthy one.");
 
+  // ---- 13b. Hybrid PD model -----------------------------------------------------------------------------------------
+  s = pres.addSlide({ masterName: "NL_CONTENT", sectionTitle: "Results" });
+  s.addText("Hybrid deep model: Parkinson's 90.0% \u2192 96.1%", { placeholder: "title" });
+  s.addChart(pres.charts.BAR, [{ name: "Accuracy", labels: ["Ensemble (explainable)", "Deep 1D-CNN + BiGRU", "Hybrid (deployed)"], values: [0.900, 0.972, 0.961] }], {
+    x: 0.5, y: 1.45, w: 6.4, h: 4.5, barDir: "col", chartColors: ["9FC9C5", "7FA9C9", HEX.teal], showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.0%",
+    valAxisMinVal: 0.8, valAxisMaxVal: 1.0, valAxisLabelFormatCode: "0%", valGridLine: { color: "E4EAEC", size: 0.75 }, catGridLine: { style: "none" }, showLegend: false,
+    showTitle: true, title: "Accuracy on identical folds (58 people, 10-fold \u00d7 3)", titleFontSize: 13, titleColor: HEX.ink, ...chartText, objectName: "hy-chart" });
+  const hy = [["0.996", "AUC", "95% CI 0.978\u20131.000"], ["95.6 / 96.7%", "sensitivity / specificity", "out-of-fold"], ["30 / 30", "folds better or equal", "never worse than the ensemble"]];
+  for (let i = 0; i < hy.length; i++) {
+    const y = 1.5 + i * 1.55;
+    card(s, 7.15, y, 3.0, 1.35, i === 0 ? HEX.soft : HEX.bg, `hy-stat${i}`);
+    s.addText(hy[i][0], { x: 7.35, y: y + 0.12, w: 2.7, h: 0.6, fontSize: 24, bold: true, color: HEX.teal, margin: 0, isTextBox: true, objectName: `hy-n${i}` });
+    s.addText([{ text: hy[i][1], options: { bold: true, color: HEX.ink, breakLine: true } }, { text: hy[i][2], options: { color: HEX.ink2 } }],
+      { x: 7.35, y: y + 0.72, w: 2.7, h: 0.55, fontSize: 10.5, margin: 0, isTextBox: true, objectName: `hy-l${i}` });
+  }
+  s.addImage({ path: IMG("phone_20_results_top.png"), x: 10.45, y: 1.3, w: 2.45, h: 5.1, objectName: "phone-hybrid" });
+  s.addText("Explanations kept: half of each score comes from named features (SHAP), and blue shading shows where the deep model reacted.",
+    { x: 0.6, y: 6.2, w: 9.6, h: 0.55, fontSize: 12, color: HEX.ink2, margin: 0, isTextBox: true, objectName: "hy-note" });
+  notes(s, "~1 minute. The panel asked for deep learning. Same 58 people, same folds: ensemble 90.0%, deep network 97.2%, hybrid 96.1%. We deploy the hybrid because it keeps the explanation. Caveat: 58 people from one dataset; the patient study will confirm.");
+
   // ---- 14a. Base papers re-implemented -----------------------------------------------------------------------------
   s = pres.addSlide({ masterName: "NL_CONTENT", sectionTitle: "Results" });
   s.addText("Base papers re-implemented on the same data", { placeholder: "title" });
@@ -463,8 +503,8 @@ async function icon(name, color = "#FFFFFF", size = 256) {
   s.addText([{ text: "Parkinson's · Zhu et al. 2025 [1]", options: { bold: true, color: HEX.teal, breakLine: true } },
     { text: "1D-CNN + BiGRU on motion signals; ParkinsonHW, 58 people (our data)", options: { color: HEX.ink2, fontSize: 11 } }],
     { x: 0.8, y: 1.5, w: 5.6, h: 0.72, fontSize: 14, margin: 0, valign: "middle", isTextBox: true, objectName: "bp-pd-h" });
-  bpChart(0.5, "Accuracy, spiral + wave", ["NeuroLens (ours)", "Zhu, re-run by us", "Zhu, paper reports"],
-    [0.900, z.ours.accuracy, z.reported.accuracy], [HEX.teal, "7FA9C9", "B9C7CC"], "bp-pd-chart");
+  bpChart(0.5, "Accuracy, spiral + wave", ["NeuroLens hybrid", "Zhu, re-run by us", "Zhu, paper reports"],
+    [0.961, z.ours.accuracy, z.reported.accuracy], [HEX.teal, "7FA9C9", "B9C7CC"], "bp-pd-chart");
   card(s, 6.8, 1.45, 5.95, 0.82, HEX.soft, "bp-ad-card");
   s.addText([{ text: "Alzheimer's · Cilia et al. 2022 [3]", options: { bold: true, color: HEX.teal, breakLine: true } },
     { text: "Best classifier per task + majority vote; DARWIN, 174 people", options: { color: HEX.ink2, fontSize: 11 } }],
@@ -486,7 +526,7 @@ async function icon(name, color = "#FFFFFF", size = 256) {
     [hdr("Study"), hdr("Data"), hdr("Method"), hdr("Result"), hdr("Explains"), hdr("Phone")],
     fill([base("Zhu et al. 2025 [1] — base paper"), "ParkinsonHW, 58 people", "1D-CNN + BiGRU", "91.2% · AUC 0.949", no, yes], HEX.bg),
     fill([base("Zhu et al. 2025 — re-run by us"), "ParkinsonHW, 58 people", "1D-CNN + BiGRU", res(z.ours), no, yes], HEX.bg),
-    fill([ours("NeuroLens (Parkinson's)"), "ParkinsonHW, 58 people", "RF+SVM+XGB, pressure-free", ours("90.0% · AUC 0.956"), yes, yes], HEX.soft),
+    fill([ours("NeuroLens hybrid (Parkinson's)"), "ParkinsonHW, 58 people", "Ensemble + 1D-CNN/BiGRU", ours("96.1% · AUC 0.996"), yes, yes], HEX.soft),
     fill([base("Cilia et al. 2022 [3] — base paper"), "DARWIN, 25 pen tasks", "Per-task classifiers + vote", "94.3% acc [19]", no, no], HEX.bg),
     fill([base("Cilia et al. 2022 — re-run by us"), "DARWIN, 2 phone-like tasks", "Per-task classifiers + vote", res(c.ours_phone), no, yes], HEX.bg),
     fill([ours("NeuroLens (Alzheimer's)"), "DARWIN, 2 phone-like tasks", "RF+SVM+XGB", ours("80.0% · AUC 0.875"), yes, yes], HEX.soft),
@@ -536,12 +576,12 @@ async function icon(name, color = "#FFFFFF", size = 256) {
   s.addImage({ path: path.join(BRAND, "neurolens_logo.png"), x: 0.8, y: 0.9, w: 4.2, h: 1.4, objectName: "logo" });
   s.addImage({ path: path.join(BRAND, "nuces_logo.png"), x: 6.75, y: 0.95, w: 1.3, h: 1.3, objectName: "nuces" });
   s.addText("Thank you", { x: 0.8, y: 2.6, w: 7, h: 0.9, fontSize: 44, bold: true, color: HEX.ink, margin: 0, isTextBox: true, objectName: "thanks" });
-  credits(s, 0.8, 4.3, "FYP-2 Mid Evaluation  ·  S26-022-R (R&D)");
+  credits(s, 0.8, 4.3, "FYP-2 Final Evaluation  ·  S26-022-R (R&D)");
   s.addShape(pres.shapes.OVAL, { x: 8.55, y: 0.6, w: 6.6, h: 6.6, fill: { color: HEX.soft }, line: { color: HEX.soft }, objectName: "halo" });
   s.addImage({ path: IMG("phone_21_results_2.png"), x: 9.6, y: 1.0, w: 2.62, h: 5.6, objectName: "phone-heat" });
   notes(s, "Thank the panel; open questions.");
 
-  const out = path.join(HERE, "NeuroLens_FYP2_Mid.pptx");
+  const out = path.join(HERE, "NeuroLens_FYP2_Final.pptx");
   await pres.writeFile({ fileName: out });
   await applyTheme(out, THEME);
   console.log("wrote", out);
