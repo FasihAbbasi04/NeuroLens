@@ -151,7 +151,7 @@ async function icon(name, color = "#FFFFFF", size = 256) {
     ["Share the base paper implementation", "Zhu et al. 2025 re-implemented in code: 97.0% on the same data; its network is our deep branch"],
     ["Improve performance and accuracy", "Parkinson's 90.0% \u2192 96.1% (AUC 0.996), never worse on any of 30 folds; Alzheimer's now combines clock + memory"],
     ["Results inaccurate and unreliable", "Permutation tests, 95% CIs, identical-fold comparisons; clock score tested on 918 independent people (AUC 0.715)"],
-    ["Real-time data: healthy and patients", "Live test link + encrypted database on real phones; protocol and consent (English/Urdu) for 30 PD, 30 AD/MCI, 30 healthy"],
+    ["Real-time data: healthy and patients", "Pilot on real phones with healthy volunteers (live link + encrypted database); patient protocol and consent (English/Urdu) ready"],
     ["Cross-validation", "Subject-level nested 10-fold \u00d7 3 for every model; ensemble, deep and hybrid on identical folds"],
     ["Evaluation by a domain doctor", "Neurologist evaluation form in the protocol; hospitals and Alzheimer's Pakistan contacted"],
     ["Supervisor: write the paper", "Research paper draft (IEEE format) with all results, the hybrid model and the base-paper comparison"],
@@ -173,7 +173,7 @@ async function icon(name, color = "#FFFFFF", size = 256) {
     ["LuBadgeCheck", "Base paper in code", "Zhu et al. 2025 re-implemented: 97.0% on the same 58 people; its network is our deep branch"],
     ["LuBrain", "Alzheimer's level", "Timing model + clock score + memory score combined, so a wrong clock can no longer read as 'no signs'"],
     ["LuClock", "External clock test", "918 people with MoCA scores (Thailand): MCI detected without retraining; hybrid AUC 0.715"],
-    ["LuDatabase", "Real-phone testing", "Live link + QR, encrypted database and dataset export; protocol and consent (English/Urdu) ready"],
+    ["LuDatabase", "Real-phone testing", "Pilot with healthy volunteers on their own phones via live link + QR; two issues found and fixed"],
     ["LuListChecks", "Research paper", "IEEE-format draft with methods, results and the base-paper comparison"],
   ];
   for (let i = 0; i < since.length; i++) {
@@ -489,6 +489,37 @@ async function icon(name, color = "#FFFFFF", size = 256) {
   s.addText("Explanations kept: half of each score comes from named features (SHAP), and blue shading shows where the deep model reacted.",
     { x: 0.6, y: 6.2, w: 9.6, h: 0.55, fontSize: 12, color: HEX.ink2, margin: 0, isTextBox: true, objectName: "hy-note" });
   notes(s, "~1 minute. The panel asked for deep learning. Same 58 people, same folds: ensemble 90.0%, deep network 97.2%, hybrid 96.1%. We deploy the hybrid because it keeps the explanation. Caveat: 58 people from one dataset; the patient study will confirm.");
+
+  // ---- 13c. Pilot test on real phones ------------------------------------------------------------------------------
+  s = pres.addSlide({ masterName: "NL_CONTENT", sectionTitle: "Results" });
+  s.addText("Pilot test on real phones (healthy volunteers)", { placeholder: "title" });
+  const pilot = [
+    [hdr("#"), hdr("Age"), hdr("Spiral time"), hdr("Parkinson's"), hdr("Alzheimer's"), hdr("Note")],
+    ["1", "60\u201369", "2.4 s", "Inconclusive", "Low", "Drawn far too fast \u2192 app now asks for a slower redo"],
+    ["2", "< 40", "6.0 s", { text: "Low \u2713", options: { color: HEX.green, bold: true } }, "Moderate", "Clock drawn carelessly (numbers misplaced)"],
+    ["3", "< 40", "7.8 s", { text: "Low \u2713", options: { color: HEX.green, bold: true } }, "Moderate", "Borderline: score 31, Moderate starts at 30"],
+  ];
+  s.addTable(pilot, { x: 0.6, y: 1.5, w: 7.6, colW: [0.4, 0.8, 1.05, 1.25, 1.2, 2.9], fontSize: 11.5, color: HEX.ink,
+    border: { type: "solid", pt: 0.75, color: HEX.line }, rowH: 0.55, margin: [3, 5, 3, 5], objectName: "pilot-table" });
+  card(s, 0.6, 4.05, 7.6, 1.0, HEX.soft, "pilot-sum");
+  s.addText([{ text: "Parkinson's: 2 of 2 valid tests correctly Low.  ", options: { bold: true, color: HEX.teal } },
+    { text: "Alzheimer's is cautious on young phone users: its model was trained on elderly people writing with a pen on a tablet.", options: { color: HEX.ink2 } }],
+    { x: 0.8, y: 4.1, w: 7.2, h: 0.9, fontSize: 12.5, margin: 0, valign: "middle", isTextBox: true, objectName: "pilot-sum-t" });
+  step(s, "FIXED AFTER REAL TESTING", 8.55, 1.5, 4.2);
+  const learned = [
+    ["LuTimer", "Too-fast drawings", "Spiral or wave under 2.5 s now triggers a calm redo (fastest healthy reference: 2.8 s)"],
+    ["LuRuler", "Template differences", "Template-size measures no longer cause a false Inconclusive"],
+    ["LuSmartphone", "Next: device calibration", "Healthy reference per phone, the step already planned on our roadmap"],
+  ];
+  for (let i = 0; i < learned.length; i++) {
+    const y = 1.9 + i * 1.3;
+    await iconDot(s, learned[i][0], 8.55, y, 0.52, HEX.soft, "#0E6B66");
+    s.addText(learned[i][1], { x: 9.25, y: y - 0.04, w: 3.5, h: 0.36, fontSize: 14, bold: true, color: HEX.ink, margin: 0, isTextBox: true, objectName: `learn-h${i}` });
+    s.addText(learned[i][2], { x: 9.25, y: y + 0.32, w: 3.5, h: 0.8, fontSize: 11.5, color: HEX.ink2, margin: 0, valign: "top", isTextBox: true, objectName: `learn-t${i}` });
+  }
+  s.addText("Pilot usability test: anonymous, verbal consent, healthy volunteers. Testing with patients requires ethics approval; the protocol and consent forms are ready.",
+    { x: 0.6, y: 6.25, w: 12.15, h: 0.5, fontSize: 11, italic: true, color: HEX.ink2, margin: 0, isTextBox: true, objectName: "pilot-note" });
+  notes(s, "~1 minute. The panel asked for real-time data. Healthy volunteers tested the live app on their own phones. Parkinson's was correct on both valid tests. Real testing exposed two issues (too-fast drawings, template-size mismatch) that we fixed the same day. Be honest that the Alzheimer's model is cautious on young phone users and that device calibration is the next step.");
 
   // ---- 14a. Base papers re-implemented -----------------------------------------------------------------------------
   s = pres.addSlide({ masterName: "NL_CONTENT", sectionTitle: "Results" });
