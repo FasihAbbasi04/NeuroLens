@@ -14,7 +14,7 @@ Supervisor: Dr. Qurat Ul Ain. Co-supervisor: Mr. Muhammad Owais Idrees.
 Full step-by-step instructions, with screenshots of what to expect: **[docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md)**.
 
 1. Install **Git**, **Python 3.10–3.12** (tick "Add to PATH") and **Node.js LTS**.
-2. `git clone https://github.com/bobmediamarketing-glitch/FYP.git` and open the folder.
+2. `git clone https://github.com/FasihAbbasi04/NeuroLens.git` and open the folder.
 3. Double-click **`SETUP.bat`** (one time, 5–10 minutes).
 4. Double-click **`RUN DEMO.bat`** (opens the app at http://localhost:8000) or **`RUN PUBLIC DEMO.bat`**
    (also prints a public link and a QR code for phones, saved in `DEMO_LINK.txt` and `DEMO_QR.png`).

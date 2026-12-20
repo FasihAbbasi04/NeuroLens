@@ -7,11 +7,7 @@ public link online. Written for team members who did not build the project thems
 
 ## 0. Access to the repository
 
-The repository is **private**. The owner must first give the partner access:
-
-1. On GitHub, open **github.com/bobmediamarketing-glitch/FYP → Settings → Collaborators → Add people**.
-2. Enter the partner's GitHub username and send the invite.
-3. The partner accepts the invitation from the email or from github.com/notifications.
+The repository is **public** at **github.com/FasihAbbasi04/NeuroLens**, so no invite or GitHub account is needed to download it.
 
 ---
 
@@ -32,11 +28,11 @@ Restart the laptop after installing if the check commands are "not recognized".
 Open **Command Prompt** in the folder where you want the project (for example Documents) and run:
 
 ```
-git clone https://github.com/bobmediamarketing-glitch/FYP.git NeuroLens
+git clone https://github.com/FasihAbbasi04/NeuroLens.git NeuroLens
 cd NeuroLens
 ```
 
-GitHub asks you to sign in the first time (a browser window opens). Use the account that accepted the invite.
+The repository is public, so no sign-in is needed.
 
 ---
 
